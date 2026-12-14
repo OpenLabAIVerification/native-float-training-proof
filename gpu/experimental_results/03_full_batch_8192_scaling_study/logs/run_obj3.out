@@ -1,0 +1,4 @@
+./run.sh: line 17: bc: command not found
+RUN_END name=base rc=0 wall_s= smi_peak_mib=62807
+./run.sh: line 17: bc: command not found
+RUN_END name=free rc=0 wall_s= smi_peak_mib=68949

@@ -1,0 +1,57 @@
+Tiny compiled Marin transformer reference — reproduction
+
+Public metadata uses portable location placeholders; set EVIDENCE_ROOT and MARIN_SOURCE locally.
+PUBLIC_PROFILE_PROVENANCE.json distinguishes the recorded and normalized identities.
+No new native capture is claimed by this metadata normalization.
+Target: one fresh native update,12 trainable tensors/792 parameters.
+No cryptographic proof is generated at this stage.
+
+The runtime is isolated in:
+${EVIDENCE_ROOT}/.venv
+It reuses the earlier numerical package set read-only and adds the real model
+imports in a new site-packages directory. Numerical package versions and binary
+hashes are enforced by CPU_REFERENCE.json. The earlier linear environment and
+reference files remain intact.
+
+Pinned upstream source:
+${MARIN_SOURCE}
+Additional upstream workspace imports are extracted unchanged from that same
+commit into ${SOURCE_DEPENDENCIES}.
+SOURCE_PYTHONPATH.txt records the import roots. No fake modules or source edits.
+Full dependencies are recorded in requirements.lock; workspace source hashes
+are separately pinned. dependencies.in and dependency_extra.in record added
+third-party packages selected from upstream uv.lock. numerical_constraints.txt
+keeps the established JAX/Optax/EQX/NumPy versions fixed.
+
+Replay ordinary fixture, keeping all exact outputs:
+python3 cpu/python/marin_fp8_cpu/tiny_transformer/reproduce.py \
+  --evidence-root ${EVIDENCE_ROOT} \
+  --fixture ordinary \
+  --output ${EVIDENCE_ROOT}/ordinary-reproduction-new
+
+Replay repeated-token fixture:
+python3 cpu/python/marin_fp8_cpu/tiny_transformer/reproduce.py \
+  --evidence-root ${EVIDENCE_ROOT} \
+  --fixture repeated-token \
+  --output ${EVIDENCE_ROOT}/repeated-reproduction-new
+
+Each output directory must be new. Each invocation makes three executions from
+identical initial state; it does not chain three optimizer updates.
+
+This is a local machine/environment pin. Moving to another installation or
+changing packages, source, compiler context, output tuple or hardware requires
+an explicitly reviewed new reference profile, not silent acceptance here.
+Host capacity details are omitted from public metadata; this is not hardware attestation.
+
+Artifacts per successful run:
+- PARAMETERS.json: actual names, axis layouts, dtypes, sizes and decay mask.
+- initial/tree.json and *.bin: exact native initialization, optimizer, tokens/key.
+- repetition-*/outputs.json and *.bin: exact loss, raw gradients, updated model,
+  optimizer state, applied updates and next key.
+- INITIAL_NAMED_LAYOUT.json,OUTPUT_NAMED_LAYOUT.json,COMPUTE_DTYPES.json.
+- jaxpr.txt,stablehlo.mlir,optimized_hlo.txt,PRIMITIVES.json,COMPILER_COST.json.
+- RESULT.json: repeatability, genuine updates, state checks and timings.
+Native CPU objects and HLO dumps are in ${EVIDENCE_ROOT}/native-dumps.
+
+All saved tensors are intentionally public deterministic development fixtures.
+No final private-run artifact policy or cryptographic claim is implied.

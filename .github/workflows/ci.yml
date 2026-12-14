@@ -1,0 +1,92 @@
+# CPU gate. Deliberately NOT the full suite — see the warning step below.
+#
+# WHY THIS EXISTS: on 2026-09-25 the shared branch was 65 commits, 32 merges and
+# 31 Rust files past its last green suite (`8a39280`) with NO automated gate at
+# all. Most of that risk is compile breakage, which is cheap to catch and was
+# not being caught.
+#
+# WHAT IT DOES NOT COVER, and you must not read a green tick as covering:
+#   * the full workspace suite (`cargo test --workspace`, BOTH profiles) — it is
+#     a CPU-box job, not a hosted-runner job, until someone measures it
+#   * the `#[ignore]`d tests (44 in the last green open run), several of which
+#     are the real-width gates
+#   * anything behind `cuda` or `cuda_kernels` — a hosted runner has no GPU and
+#     no CUDA toolkit, so those cfg-gated paths are NEVER COMPILED here
+#     (issue #16: 74 mutants in the commitment path have no evidence at all)
+name: ci
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [integration-*, share-inference, main]
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: cpu
+
+# Never spend hosted-runner minutes; superseded work must release the CPU box.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  # Bound concurrency on the approved self-hosted CPU runner.
+  RAYON_NUM_THREADS: 4
+
+jobs:
+  check:
+    name: cargo check (workspace, all targets)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, cpu]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cpu -> target
+      # --all-targets so tests and examples compile too: a test that no longer
+      # builds is the most common way a refactor rots a gate without anyone
+      # noticing, and it costs nothing extra to catch here.
+      - run: cargo check --workspace --all-targets --locked
+
+  test-lib:
+    name: cargo test --lib (A SUBSET, NOT THE SUITE)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, cpu]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: cpu -> target
+      - name: Say plainly what this does not run
+        run: |
+          echo '::warning::This job is `cargo test --workspace --lib`. It SKIPS tests/,'
+          echo '::warning::skips the #[ignore]d tests, and skips every cuda/cuda_kernels path.'
+          echo '::warning::A green tick here is NOT a green suite. See docs/CI.md.'
+      - run: cargo test --workspace --lib --locked
+
+  # ---------------------------------------------------------------------------
+  # GPU. Manual, because the GPU box is rented per session and is usually OFF —
+  # an always-on GPU runner would bill for idling. Register a runner on the box
+  # when one is up (docs/CI.md), then dispatch this workflow.
+  # ---------------------------------------------------------------------------
+  gpu:
+    name: cuda_kernels (self-hosted, manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, gpu]
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse early if this is not actually a GPU box
+        run: |
+          nvidia-smi --query-gpu=name --format=csv,noheader
+          test -x /usr/local/cuda/bin/nvcc || { echo "no nvcc — the cuda_kernels feature will not build"; exit 1; }
+      - run: PATH=/usr/local/cuda/bin:$PATH cargo test --features cuda_kernels --locked

@@ -1,0 +1,24 @@
+# C2' KAT-MSC2: transcript tags and order of the masked sum-check (msc/root6, msc/mu_t, msc/eps)
+# version: c2p-kat v14 v1 (RPCS C2' reference, V14-E; spec v1.4.3 (INT/spec_v1.4.3_frozen.md sha 8ed22e66: 11.4, 11.5, 11.6 (b), 11.7 (d)))
+# field: Goldilocks p = 2^64 - 2^32 + 1; E = GF(p)[X]/(X^3 - 7), (c0,c1,c2) as 16 hex digits each;
+#   bytes of an E value: 3 limbs, u64 little-endian, c0 first. sha256 over LE bytes unless stated.
+# NOTE: C2' PCS level only (no SB14 row 13, no format-6 header): an n_g = 1 run equals this reference's layer opening, not a whole
+#   version-4 proof made before v1.4.3. n_g = layers per group (11.7 (d) item 1); n_g = 1 is the per-layer opening.
+# input rule: cell i = canon(splitmix64 output i) from state S (kat.rs header); SEED = bytes 0..31.
+# Events (v1.4.4 candidate 11.6 (d)): ABSORB msc/root6 (32-byte oracle-6 root, 1 frame per proof, before the first msc/mu_t);
+#   per masked instance: ABSORB msc/mu_t (1 E element, 3 u64 LE limbs, 24 B), then SQUEEZE msc/eps (1 squeeze of 3 coordinates = 1 E challenge;
+#   coordinate i = F_p of the i-th digest, c0 first). Frame: kind 0xA5 (absorb) or 0x5A (squeeze), u8 len(tag), tag, u64 LE payload len.
+# Reading fixed by this KAT: msc/root6 is its own frame (not part of the BR14 global/root_trace frame); INT to confirm in the spec text.
+# Inputs: root6 = bytes 0..31; mu_t of instance j = e3(rng) with rng state 0x5C020000 + j (E value, coordinates c0 c1 c2).
+CHAIN minor=3 label=c2p-test hiding=1 field_id=0x474c0307 param_digest=0^32 init_digest=1ed5ac5e8f95c8c0d81964dcc2146d7c1e0d76028be83a8e2ccbf56d7a354800
+EVENT minor=3 n=0 ABSORB tag=msc/root6 payload_len=32 payload=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f digest=7ef1ea16511bceac478281fab922a8e3b29832c00ea0d787a7c0df80b1b102f1
+EVENT minor=3 n=1 ABSORB tag=msc/mu_t instance=0 payload_len=24 payload=da1fca19277e6d5251dbcf007305e4468e4496d4ad757968 mu_t=(526d7e2719ca1fda,46e4057300cfdb51,687975add496448e) digest=5735f167c297e8466b0043f723049b621072513f7a7a658872387a25adf2c0eb
+EVENT minor=3 n=2 SQUEEZE tag=msc/eps instance=0 coords=3 eps=(d353ea32ec6288f8,c92ff737c7d6f317,f052a7dabbf02370) digest=4ac4317ace79d0821717f0a4410d5629b4c700dab13ca727cc4e55ef7c1cf14c
+EVENT minor=3 n=3 ABSORB tag=msc/mu_t instance=1 payload_len=24 payload=0ab0cd10fcb0cbbfb9ddba3ea79266a7f586fcf050e57244 mu_t=(bfcbb0fc10cdb00a,a76692a73ebaddb9,4472e550f0fc86f5) digest=bbb566dca89dddf5c0d9b0ff21debc86d784a53b186f89cbb3c4f06f7eb5efc9
+EVENT minor=3 n=4 SQUEEZE tag=msc/eps instance=1 coords=3 eps=(d64cc5ef0ec14a25,bcd83cc26a519f02,4d0cbcf98acc8a42) digest=c50b9a7ec0edae24a8f564a044793c356a8f203ca061f7310ac6971058456a0d
+CHAIN minor=4 label=c2p-test hiding=1 field_id=0x474c0307 param_digest=0^32 init_digest=0015df33f88c0f5900d50baa80a7f449a6ef405e449ab62e489acdfd56e44dd1
+EVENT minor=4 n=0 ABSORB tag=msc/root6 payload_len=32 payload=000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f digest=fc56b90f77004bac611ef38447c904b95e266930d8a08a37569d320b95a4f3fb
+EVENT minor=4 n=1 ABSORB tag=msc/mu_t instance=0 payload_len=24 payload=da1fca19277e6d5251dbcf007305e4468e4496d4ad757968 mu_t=(526d7e2719ca1fda,46e4057300cfdb51,687975add496448e) digest=539d5b53c800e793bf46be489f198b3809cc2356c3bf8a8e57baf5fa1ab9e3be
+EVENT minor=4 n=2 SQUEEZE tag=msc/eps instance=0 coords=3 eps=(d8f06bc2ec602827,1997ab65a7633de4,bdff1da449cabb7b) digest=7f847318a96da3463ec273904d1f785f5569566f054e28d15507ed3ce62cec2e
+EVENT minor=4 n=3 ABSORB tag=msc/mu_t instance=1 payload_len=24 payload=0ab0cd10fcb0cbbfb9ddba3ea79266a7f586fcf050e57244 mu_t=(bfcbb0fc10cdb00a,a76692a73ebaddb9,4472e550f0fc86f5) digest=16c6706c777519a7e055c89f6e7444becdcfa8eb0f34e159f99b62a8c21e5b01
+EVENT minor=4 n=4 SQUEEZE tag=msc/eps instance=1 coords=3 eps=(224c40cffb259b91,e785d8596c4b5be4,87c0e365d5d4a7e0) digest=4c4be1415e4fb4f5f1e365c43fba7740fe3fee1fea271a9d4d4bfcc35691ad4d

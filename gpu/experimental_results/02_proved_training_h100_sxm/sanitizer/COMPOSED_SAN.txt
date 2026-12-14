@@ -1,0 +1,5 @@
+COMPOSED_SAN_PINS prove_bin_sha256=efcba7c48a41935d5a066e9e731bae3582b7a74a8aec145be2b457f4a42dbeb0 verify_bin_sha256=ce472b5aca52afcfc6ac1341ebbd88f27a8e64890eaf9548d1011a79009e7a77
+SAN_DONE composed memcheck exit=0 wall_s=334.8 ========= ERROR SUMMARY: 0 errors
+SAN_DONE composed synccheck exit=0 wall_s=127.3 ========= ERROR SUMMARY: 0 errors
+ARM_P poison=a5 exit=0 verified_oop=1 ozaki_poison_lines=1 ak3_poison_lines=24 wall_s=50.7 prove_bin_sha256=efcba7c48a41935d5a066e9e731bae3582b7a74a8aec145be2b457f4a42dbeb0 verify_bin_sha256=ce472b5aca52afcfc6ac1341ebbd88f27a8e64890eaf9548d1011a79009e7a77
+ARM_P poison=3c exit=0 verified_oop=1 ozaki_poison_lines=1 ak3_poison_lines=24 wall_s=50.6 prove_bin_sha256=efcba7c48a41935d5a066e9e731bae3582b7a74a8aec145be2b457f4a42dbeb0 verify_bin_sha256=ce472b5aca52afcfc6ac1341ebbd88f27a8e64890eaf9548d1011a79009e7a77

@@ -1,0 +1,21 @@
+/target
+
+.venv/
+python/__pycache__/
+*.bin
+
+bindings/target/
+distilgpt2.zkgpt
+*.zkgpt
+*.zkgpt2c
+*.zkll
+bindings/Cargo.lock
+__pycache__/
+
+# Claude Code agent worktrees (transient)
+.claude/worktrees/
+
+# cargo-mutants output (regenerable; see scripts/mutants.sh)
+mutants.out/
+.mutants-shard*/
+_*.log

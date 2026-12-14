@@ -1,0 +1,28 @@
+[workspace]
+resolver = "3"
+members = ["prover", "verifier/zkml-reduction", "verifier/zkml-verifier"]
+default-members = ["prover"]
+
+[profile.release]
+# Scaled proving runs are long; keep debug info out but enable full opt.
+lto = "thin"
+
+# Mutation testing: `cargo mutants` rebuilds the crate once PER MUTANT, so build
+# time is the dominant cost, not test time. This profile keeps the suite fast
+# (debug is 108s vs release 20s -- see GATE_DISCIPLINE.md) while dropping the
+# things that make a release rebuild slow and buy nothing for a mutant run.
+#
+# MEASURED on the 22-core dev box:
+#   suite runtime   dev 108s | release 20s | this profile 8s
+#   rebuild after a one-function edit    incremental=false 192s | true 11.8s
+# The 16x on rebuild is the whole difference between "affordable nightly" and
+# "unaffordable at any cadence": at 2297 mutants it is 30 CPU-hours vs 3.
+# `incremental` must be set EXPLICITLY here -- cargo disables it for non-dev
+# profiles otherwise, which is how the 192s number happened.
+[profile.mutants]
+inherits = "release"
+lto = false
+opt-level = 2
+codegen-units = 16
+debug-assertions = false
+incremental = true

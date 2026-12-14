@@ -1,0 +1,80 @@
+{
+  "author": "Deepak Buddha",
+  "date": "2026-12-03",
+  "model": {
+    "name": "Llama Nano 8M",
+    "conventions": "Llama 3.2 (pre-norm FP32 RMSNorm eps=1e-5, GQA, SwiGLU, no biases, tied embedding/unembedding)",
+    "note": "Distinct from Marin llama_nano (which is 2-layer width-32 untied 128k vocab)",
+    "n_layers": 8,
+    "d_model": 256,
+    "n_q_heads": 4,
+    "n_kv_heads": 1,
+    "head_dim": 64,
+    "d_ff": 1024,
+    "vocab_size": 4096,
+    "tied_embeddings": true,
+    "total_params": 8655104,
+    "trainable_weight_params": 8650752,
+    "rmsnorm_gain_params": 4352,
+    "n_rmsnorm_gains": 17,
+    "rope": {
+      "theta": 500000.0,
+      "factor": 32.0,
+      "low_freq_factor": 1.0,
+      "high_freq_factor": 4.0,
+      "original_max_position": 8192,
+      "proved_grid_dev": "fp8",
+      "k1_8_grid": "q14"
+    }
+  },
+  "recipe": {
+    "fp8_format": "OCP E4M3FN (max 448, RNE, saturate, no Inf/NaN)",
+    "tile_geometry": "DeepSeek-V3 tile geometry with power-of-2 scales (1x128 act, 128x128 weight, 128x1 bwd act)",
+    "scale_clamp_rule_d12": "K1-7 clamped_max_abs: per-operand max_k - 6 floor clamp (spread <= 12 binades, strict < 2^62 int64 sum)",
+    "exact_accumulation": "Ozaki-I exact int8 planes with K < 2^17 guard",
+    "optimizer": "AdamW (FP32 master weights, FP32 first/second moments, exact FP32 RNE gadgets)",
+    "lr": 0.0006,
+    "betas": [0.9, 0.95],
+    "eps": 1e-08,
+    "weight_decay": 0.1,
+    "weight_decay_excluded": ["embedding", "rmsnorm_gains"],
+    "grad_clip_max_norm": 1.0,
+    "grad_clip_eps": 1e-06,
+    "plan_tokens_per_step": 8192,
+    "plan_seq_len": 256,
+    "plan_batch_seqs": 32,
+    "plan_short_epoch_steps": 488,
+    "plan_short_epoch_tokens": 3997696
+  },
+  "proved_0xf9_dev_cuts_d32": {
+    "design_step": "0xf9",
+    "design_bwd": "0xb9",
+    "statement_byte": "0xf4",
+    "tokens_per_step": 256,
+    "batch_seqs": 1,
+    "rmsnorm_gains": "frozen at 1.0 (proved by GainFrozen on 4,352 chunk-18 rows)",
+    "weight_scales": "tensor-wide in [-9, 126] proved in-proof by A17 (57/57 DeclaredFracs57 = 9 + s_T)",
+    "rope_grid": "fp8",
+    "honest_claim_words": "closed weights, masked, conditions open (13), from a committed start [DEV 0xf4, not of record]"
+  },
+  "proof_system": {
+    "base_field": "Goldilocks (p = 2^64 - 2^32 + 1)",
+    "challenge_field": "GF(p^3)",
+    "arguments": ["masked sum-check", "LogUp-GKR", "WHIR-family C2' (fused NTT + BLAKE3)"],
+    "pcs_unique_decoding_queries": {"nano": 654, "llama_1b": 809},
+    "pcs_rate": "1/4 -> 1/8",
+    "pcs_pow_bits": 0,
+    "oracles": {
+      "MR14": {"shape": [26, 6], "pads_per_row": 524288},
+      "BR14_chained": {"shape": [25, 3], "pads_per_row": 4096},
+      "OR14": {"shape": [26, 6], "pads_per_row": 524288}
+    }
+  },
+  "reference_freeze_2026_12_02_pins": {
+    "tv_f8_m2_prove_sha256": "efcba7c48a41935d5a066e9e731bae3582b7a74a8aec145be2b457f4a42dbeb0",
+    "tv_m2_verify_sha256": "ce472b5aca52afcfc6ac1341ebbd88f27a8e64890eaf9548d1011a79009e7a77",
+    "nano8m_zkll_sha256": "e5de43d37f26fbd69cf31e205f1cc3ede746b10f89a6411cb5b57967cec01292",
+    "nano8m_manifest_sha256": "3521f71d43152fe70287877ec3558d0b4a4038ae95875a64b7910caf13fc4726",
+    "tinystories_train_bin_sha256": "6202c8931613cf8219d919a213a01d32172be1d0fd91458d1e798aa5f3c43e17"
+  }
+}

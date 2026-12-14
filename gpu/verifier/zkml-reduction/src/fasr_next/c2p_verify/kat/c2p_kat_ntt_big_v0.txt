@@ -1,0 +1,21 @@
+# C2' KAT: NTT outputs (radix-independent; a radix-16 kernel must match them)
+# version: c2p-kat v0 (RPCS C2' reference v0; spec of record v1.2.5, v1.3 not frozen)
+# field: Goldilocks p = 2^64 - 2^32 + 1. A value is a canonical u64 (< p), printed as 16 hex
+#   digits (the number, most significant digit first). Bytes of a value: u64 little-endian.
+# sha256 of a vector = sha256 over the LE bytes of its values in index order.
+# root rule: omega_d = 7^((p - 1) / 2^d) (port rule; omega_4 = 2^156, NOT 2^12).
+# domain rule: D_d = sigma_d * <omega_d>, sigma_d = 7^(2^(32 - d)), so D_d^2 = D_(d-1).
+# leaf order: leaf q of D_d holds y_q = sigma_d * omega_d^(bitrev_d(q)).
+# input rule: x[i] = canon(splitmix64 output i), state starts at S; splitmix64: state +=
+#   0x9E3779B97F4A7C15; z = state; z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9; z = (z ^ (z >> 27))
+#   * 0x94D049BB133111EB; out = z ^ (z >> 31) (wrapping u64); canon(x) = x - p if x >= p.
+# NTT d S: y[k] = sum_j x[j] omega_d^(j k), natural order, x from seed S.
+# COSET d S: y[k] = sum_j x[j] (sigma_d omega_d^k)^j, natural order.
+# LEAF d S: COSET in leaf order: out[q] = COSET[bitrev_d(q)].
+# Line: KIND d=<d> seed=<S> sha256=<hex> first4=<...> last4=<...>; FULL lines list every value.
+PARAM d=25 omega_d=4bbaf5976ecfefd8 sigma_d=a8c0042254470173
+INPUT d=25 seed=0x4e545419 sha256=af2289182b432b01f1e518deeeb32c34756c09ca06735c2fe41778c25d13385d
+NTT d=25 seed=0x4e545419 sha256=3c283a42fbc05a6dc4d84336fc5091dede4443524ee399685fc9658fd22e9d99 first4=7c3a725eb73718e9 311c631ebfe5a8dc 1134193714e46cf1 aabf5d3aa2b55fd4 last4=5f84d3a93d07f16a 39d51369213f45a7 0e40ce7a672cf858 1de05c3ea50a9bf2
+COSET d=25 seed=0x4e545419 sha256=085fe9c1575a824093084850091fb1fec8f1725896d2e606e038369543da3a31 first4=9c8f03d2818a0b61 4fe4c8d948e28cc4 f59b04518126c16c 207af7478770113a last4=c3a58abc6a84ef14 67af2dfcbe6a02fa 4559ee9caaa4e2a8 0dec8f14780f356e
+LEAF d=25 seed=0x4e545419 sha256=1ee23ad7dcbb82bf20a63d9ab795809c7ae6702176d0d8cf316da8adbbe7bcfd first4=9c8f03d2818a0b61 8aacec357d0ea7eb 9cc2394f6f33141f 2d1956fb646e51a4 last4=77feb806672775a5 c66c9d0c2c917bb2 120534c1cd12fd03 0dec8f14780f356e
+ROW25 seed=0x524f5700 d=27 LEAF sha256=aa62470e3a19d4f649160bc6ac26df94addc6d8b555fdd4130ab37d203b613f5 first4=fb59c1ccf8380f84 a88d15d213af11f6 979fc89af04f97dc 5397907eef841548 last4=765de7998533f0cf d475a4def2e3732c cfe76aa4e092f684 bccd9bf08dfd3a6c

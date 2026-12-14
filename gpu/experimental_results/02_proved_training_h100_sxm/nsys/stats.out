@@ -1,0 +1,3 @@
+Generating SQLite file /scratch/tv/wave4_seal/sxm3/nsys/step1.sqlite from /scratch/tv/wave4_seal/sxm3/nsys/step1.nsys-rep
+Processing [/scratch/tv/wave4_seal/sxm3/nsys/step1.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/reports/cuda_gpu_trace.py] to [/scratch/tv/wave4_seal/sxm3/nsys/gpu_trace_cuda_gpu_trace.csv]... PROCESSED
+

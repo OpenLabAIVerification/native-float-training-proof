@@ -1,0 +1,70 @@
+{
+  "author": "Deepak Buddha",
+  "source": "k1/results_fineweb/scoreboard.json",
+  "arms": {
+    "llama_nano_8m::K1-0": {
+      "shape": "llama_nano_8m",
+      "arm_id": "K1-0",
+      "arm_title": "BF16 baseline",
+      "n_seeds": 3,
+      "all_finite": true,
+      "mean_final_val_loss": 4.170975049336751,
+      "std_final_val_loss": 0.0007696341457740538,
+      "delta_vs_k1_0_pct": 0.0,
+      "kill_status": "BASELINE",
+      "peak_max_swiglu": 30.651172637939453,
+      "peak_scale_spread_binades": 0,
+      "total_spread_over_13_events": 0,
+      "total_clip_events": 257,
+      "total_saturation_events": 0
+    },
+    "llama_nano_8m::K1-1": {
+      "shape": "llama_nano_8m",
+      "arm_id": "K1-1",
+      "arm_title": "Exact E4M3 recipe (row of record candidate)",
+      "n_seeds": 3,
+      "all_finite": true,
+      "mean_final_val_loss": 4.18006925450431,
+      "std_final_val_loss": 0.013132731012428877,
+      "delta_vs_k1_0_pct": 0.21803547276085417,
+      "kill_status": "PASS",
+      "peak_max_swiglu": 31.17562484741211,
+      "peak_scale_spread_binades": 54,
+      "total_spread_over_13_events": 390673618,
+      "total_clip_events": 262,
+      "total_saturation_events": 0
+    },
+    "llama_nano_8m::K1-6": {
+      "shape": "llama_nano_8m",
+      "arm_id": "K1-6",
+      "arm_title": "Static public per-tensor scales ablation",
+      "n_seeds": 3,
+      "all_finite": true,
+      "mean_final_val_loss": 4.21209020084805,
+      "std_final_val_loss": 0.008205587429438305,
+      "delta_vs_k1_0_pct": 0.9857443649258227,
+      "kill_status": "PASS",
+      "peak_max_swiglu": 39.9748649597168,
+      "peak_scale_spread_binades": 0,
+      "total_spread_over_13_events": 0,
+      "total_clip_events": 483,
+      "total_saturation_events": 350628
+    },
+    "llama_nano_8m::K1-7": {
+      "shape": "llama_nano_8m",
+      "arm_id": "K1-7",
+      "arm_title": "Exact E4M3 with 12-binade clamped online tile scales (TV-C03)",
+      "n_seeds": 3,
+      "all_finite": true,
+      "mean_final_val_loss": 4.1704265342818365,
+      "std_final_val_loss": 0.010264659679026625,
+      "delta_vs_k1_0_pct": -0.013150763273007623,
+      "kill_status": "PASS",
+      "peak_max_swiglu": 31.87345314025879,
+      "peak_scale_spread_binades": 12,
+      "total_spread_over_13_events": 0,
+      "total_clip_events": 275,
+      "total_saturation_events": 0
+    }
+  }
+}

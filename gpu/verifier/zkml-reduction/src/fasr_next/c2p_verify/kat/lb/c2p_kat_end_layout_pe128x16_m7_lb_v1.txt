@@ -1,0 +1,194 @@
+# C2' KAT: PE(1, 128, 16) layout, mode 7 lever B pads, labels, 1 claim per slot size vs a direct MLE
+# version: c2p-kat v14 v1 (RPCS C2' reference, V14-E; spec v1.4.3 (INT/spec_v1.4.3_frozen.md sha 8ed22e66: 11.4, 11.5, 11.6 (b), 11.7 (d)))
+# field: Goldilocks p = 2^64 - 2^32 + 1; E = GF(p)[X]/(X^3 - 7), (c0,c1,c2) as 16 hex digits each;
+#   bytes of an E value: 3 limbs, u64 little-endian, c0 first. sha256 over LE bytes unless stated.
+# NOTE: C2' PCS level only (no SB14 row 13, no format-6 header): an n_g = 1 run equals this reference's layer opening, not a whole
+#   version-4 proof made before v1.4.3. n_g = layers per group (11.7 (d) item 1); n_g = 1 is the per-layer opening.
+# input rule: cell i = canon(splitmix64 output i) from state S (kat.rs header); SEED = bytes 0..31.
+# layout: spec v1.4.4 candidate 11.4 (l) (INT/spec_v1.4.4_candidate.md); every slot offset and size is cross-checked against that
+#   text by kat/check_pe_layout_kat.py. Boundary slots in decreasing size, listed order on ties (11.4 (c)).
+SLOT oracle=5 name=embedding offset=0 log_size=28 end=268435456
+SLOT oracle=5 name=unembedding offset=268435456 log_size=28 end=536870912
+SLOT oracle=5 name=gate_0 offset=536870912 log_size=24 end=553648128
+SLOT oracle=5 name=up_0 offset=553648128 log_size=24 end=570425344
+SLOT oracle=5 name=down_0 offset=570425344 log_size=24 end=587202560
+SLOT oracle=5 name=gate_1 offset=587202560 log_size=24 end=603979776
+SLOT oracle=5 name=up_1 offset=603979776 log_size=24 end=620756992
+SLOT oracle=5 name=down_1 offset=620756992 log_size=24 end=637534208
+SLOT oracle=5 name=gate_2 offset=637534208 log_size=24 end=654311424
+SLOT oracle=5 name=up_2 offset=654311424 log_size=24 end=671088640
+SLOT oracle=5 name=down_2 offset=671088640 log_size=24 end=687865856
+SLOT oracle=5 name=gate_3 offset=687865856 log_size=24 end=704643072
+SLOT oracle=5 name=up_3 offset=704643072 log_size=24 end=721420288
+SLOT oracle=5 name=down_3 offset=721420288 log_size=24 end=738197504
+SLOT oracle=5 name=gate_4 offset=738197504 log_size=24 end=754974720
+SLOT oracle=5 name=up_4 offset=754974720 log_size=24 end=771751936
+SLOT oracle=5 name=down_4 offset=771751936 log_size=24 end=788529152
+SLOT oracle=5 name=gate_5 offset=788529152 log_size=24 end=805306368
+SLOT oracle=5 name=up_5 offset=805306368 log_size=24 end=822083584
+SLOT oracle=5 name=down_5 offset=822083584 log_size=24 end=838860800
+SLOT oracle=5 name=gate_6 offset=838860800 log_size=24 end=855638016
+SLOT oracle=5 name=up_6 offset=855638016 log_size=24 end=872415232
+SLOT oracle=5 name=down_6 offset=872415232 log_size=24 end=889192448
+SLOT oracle=5 name=gate_7 offset=889192448 log_size=24 end=905969664
+SLOT oracle=5 name=up_7 offset=905969664 log_size=24 end=922746880
+SLOT oracle=5 name=down_7 offset=922746880 log_size=24 end=939524096
+SLOT oracle=5 name=gate_8 offset=939524096 log_size=24 end=956301312
+SLOT oracle=5 name=up_8 offset=956301312 log_size=24 end=973078528
+SLOT oracle=5 name=down_8 offset=973078528 log_size=24 end=989855744
+SLOT oracle=5 name=gate_9 offset=989855744 log_size=24 end=1006632960
+SLOT oracle=5 name=up_9 offset=1006632960 log_size=24 end=1023410176
+SLOT oracle=5 name=down_9 offset=1023410176 log_size=24 end=1040187392
+SLOT oracle=5 name=gate_10 offset=1040187392 log_size=24 end=1056964608
+SLOT oracle=5 name=up_10 offset=1056964608 log_size=24 end=1073741824
+SLOT oracle=5 name=down_10 offset=1073741824 log_size=24 end=1090519040
+SLOT oracle=5 name=gate_11 offset=1090519040 log_size=24 end=1107296256
+SLOT oracle=5 name=up_11 offset=1107296256 log_size=24 end=1124073472
+SLOT oracle=5 name=down_11 offset=1124073472 log_size=24 end=1140850688
+SLOT oracle=5 name=gate_12 offset=1140850688 log_size=24 end=1157627904
+SLOT oracle=5 name=up_12 offset=1157627904 log_size=24 end=1174405120
+SLOT oracle=5 name=down_12 offset=1174405120 log_size=24 end=1191182336
+SLOT oracle=5 name=gate_13 offset=1191182336 log_size=24 end=1207959552
+SLOT oracle=5 name=up_13 offset=1207959552 log_size=24 end=1224736768
+SLOT oracle=5 name=down_13 offset=1224736768 log_size=24 end=1241513984
+SLOT oracle=5 name=gate_14 offset=1241513984 log_size=24 end=1258291200
+SLOT oracle=5 name=up_14 offset=1258291200 log_size=24 end=1275068416
+SLOT oracle=5 name=down_14 offset=1275068416 log_size=24 end=1291845632
+SLOT oracle=5 name=gate_15 offset=1291845632 log_size=24 end=1308622848
+SLOT oracle=5 name=up_15 offset=1308622848 log_size=24 end=1325400064
+SLOT oracle=5 name=down_15 offset=1325400064 log_size=24 end=1342177280
+SLOT oracle=5 name=wq_0 offset=1342177280 log_size=22 end=1346371584
+SLOT oracle=5 name=wo_0 offset=1346371584 log_size=22 end=1350565888
+SLOT oracle=5 name=wq_1 offset=1350565888 log_size=22 end=1354760192
+SLOT oracle=5 name=wo_1 offset=1354760192 log_size=22 end=1358954496
+SLOT oracle=5 name=wq_2 offset=1358954496 log_size=22 end=1363148800
+SLOT oracle=5 name=wo_2 offset=1363148800 log_size=22 end=1367343104
+SLOT oracle=5 name=wq_3 offset=1367343104 log_size=22 end=1371537408
+SLOT oracle=5 name=wo_3 offset=1371537408 log_size=22 end=1375731712
+SLOT oracle=5 name=wq_4 offset=1375731712 log_size=22 end=1379926016
+SLOT oracle=5 name=wo_4 offset=1379926016 log_size=22 end=1384120320
+SLOT oracle=5 name=wq_5 offset=1384120320 log_size=22 end=1388314624
+SLOT oracle=5 name=wo_5 offset=1388314624 log_size=22 end=1392508928
+SLOT oracle=5 name=wq_6 offset=1392508928 log_size=22 end=1396703232
+SLOT oracle=5 name=wo_6 offset=1396703232 log_size=22 end=1400897536
+SLOT oracle=5 name=wq_7 offset=1400897536 log_size=22 end=1405091840
+SLOT oracle=5 name=wo_7 offset=1405091840 log_size=22 end=1409286144
+SLOT oracle=5 name=wq_8 offset=1409286144 log_size=22 end=1413480448
+SLOT oracle=5 name=wo_8 offset=1413480448 log_size=22 end=1417674752
+SLOT oracle=5 name=wq_9 offset=1417674752 log_size=22 end=1421869056
+SLOT oracle=5 name=wo_9 offset=1421869056 log_size=22 end=1426063360
+SLOT oracle=5 name=wq_10 offset=1426063360 log_size=22 end=1430257664
+SLOT oracle=5 name=wo_10 offset=1430257664 log_size=22 end=1434451968
+SLOT oracle=5 name=wq_11 offset=1434451968 log_size=22 end=1438646272
+SLOT oracle=5 name=wo_11 offset=1438646272 log_size=22 end=1442840576
+SLOT oracle=5 name=wq_12 offset=1442840576 log_size=22 end=1447034880
+SLOT oracle=5 name=wo_12 offset=1447034880 log_size=22 end=1451229184
+SLOT oracle=5 name=wq_13 offset=1451229184 log_size=22 end=1455423488
+SLOT oracle=5 name=wo_13 offset=1455423488 log_size=22 end=1459617792
+SLOT oracle=5 name=wq_14 offset=1459617792 log_size=22 end=1463812096
+SLOT oracle=5 name=wo_14 offset=1463812096 log_size=22 end=1468006400
+SLOT oracle=5 name=wq_15 offset=1468006400 log_size=22 end=1472200704
+SLOT oracle=5 name=wo_15 offset=1472200704 log_size=22 end=1476395008
+SLOT oracle=5 name=wk_0 offset=1476395008 log_size=20 end=1477443584
+SLOT oracle=5 name=wv_0 offset=1477443584 log_size=20 end=1478492160
+SLOT oracle=5 name=wk_1 offset=1478492160 log_size=20 end=1479540736
+SLOT oracle=5 name=wv_1 offset=1479540736 log_size=20 end=1480589312
+SLOT oracle=5 name=wk_2 offset=1480589312 log_size=20 end=1481637888
+SLOT oracle=5 name=wv_2 offset=1481637888 log_size=20 end=1482686464
+SLOT oracle=5 name=wk_3 offset=1482686464 log_size=20 end=1483735040
+SLOT oracle=5 name=wv_3 offset=1483735040 log_size=20 end=1484783616
+SLOT oracle=5 name=wk_4 offset=1484783616 log_size=20 end=1485832192
+SLOT oracle=5 name=wv_4 offset=1485832192 log_size=20 end=1486880768
+SLOT oracle=5 name=wk_5 offset=1486880768 log_size=20 end=1487929344
+SLOT oracle=5 name=wv_5 offset=1487929344 log_size=20 end=1488977920
+SLOT oracle=5 name=wk_6 offset=1488977920 log_size=20 end=1490026496
+SLOT oracle=5 name=wv_6 offset=1490026496 log_size=20 end=1491075072
+SLOT oracle=5 name=wk_7 offset=1491075072 log_size=20 end=1492123648
+SLOT oracle=5 name=wv_7 offset=1492123648 log_size=20 end=1493172224
+SLOT oracle=5 name=wk_8 offset=1493172224 log_size=20 end=1494220800
+SLOT oracle=5 name=wv_8 offset=1494220800 log_size=20 end=1495269376
+SLOT oracle=5 name=wk_9 offset=1495269376 log_size=20 end=1496317952
+SLOT oracle=5 name=wv_9 offset=1496317952 log_size=20 end=1497366528
+SLOT oracle=5 name=wk_10 offset=1497366528 log_size=20 end=1498415104
+SLOT oracle=5 name=wv_10 offset=1498415104 log_size=20 end=1499463680
+SLOT oracle=5 name=wk_11 offset=1499463680 log_size=20 end=1500512256
+SLOT oracle=5 name=wv_11 offset=1500512256 log_size=20 end=1501560832
+SLOT oracle=5 name=wk_12 offset=1501560832 log_size=20 end=1502609408
+SLOT oracle=5 name=wv_12 offset=1502609408 log_size=20 end=1503657984
+SLOT oracle=5 name=wk_13 offset=1503657984 log_size=20 end=1504706560
+SLOT oracle=5 name=wv_13 offset=1504706560 log_size=20 end=1505755136
+SLOT oracle=5 name=wk_14 offset=1505755136 log_size=20 end=1506803712
+SLOT oracle=5 name=wv_14 offset=1506803712 log_size=20 end=1507852288
+SLOT oracle=5 name=wk_15 offset=1507852288 log_size=20 end=1508900864
+SLOT oracle=5 name=wv_15 offset=1508900864 log_size=20 end=1509949440
+SLOT oracle=6 name=rowscale_mult offset=0 log_size=19 end=524288
+SLOT oracle=6 name=x0 offset=524288 log_size=18 end=786432
+SLOT oracle=6 name=msc offset=786432 log_size=18 end=1048576
+SLOT oracle=6 name=logit_col_0 offset=1048576 log_size=17 end=1179648
+SLOT oracle=6 name=logit_col_1 offset=1179648 log_size=17 end=1310720
+SLOT oracle=6 name=logit_col_2 offset=1310720 log_size=17 end=1441792
+SLOT oracle=6 name=logit_col_3 offset=1441792 log_size=17 end=1572864
+SLOT oracle=6 name=logit_col_4 offset=1572864 log_size=17 end=1703936
+SLOT oracle=6 name=logit_limb_mult offset=1703936 log_size=15 end=1736704
+SLOT oracle=6 name=rowscale_vec_0 offset=1736704 log_size=7 end=1736832
+SLOT oracle=6 name=rowscale_vec_1 offset=1736832 log_size=7 end=1736960
+SLOT oracle=6 name=rowscale_vec_2 offset=1736960 log_size=7 end=1737088
+SLOT oracle=6 name=rowscale_vec_3 offset=1737088 log_size=7 end=1737216
+SLOT oracle=6 name=rowscale_vec_4 offset=1737216 log_size=7 end=1737344
+SLOT oracle=6 name=rowscale_vec_5 offset=1737344 log_size=7 end=1737472
+SLOT oracle=6 name=rowscale_vec_6 offset=1737472 log_size=7 end=1737600
+SLOT oracle=6 name=rowscale_vec_7 offset=1737600 log_size=7 end=1737728
+SLOT oracle=6 name=rowscale_vec_8 offset=1737728 log_size=7 end=1737856
+SLOT oracle=6 name=rowscale_vec_9 offset=1737856 log_size=7 end=1737984
+SLOT oracle=6 name=rowscale_vec_10 offset=1737984 log_size=7 end=1738112
+SLOT oracle=6 name=rowscale_vec_11 offset=1738112 log_size=7 end=1738240
+SLOT oracle=6 name=rowscale_vec_12 offset=1738240 log_size=7 end=1738368
+SLOT oracle=6 name=rowscale_vec_13 offset=1738368 log_size=7 end=1738496
+SLOT oracle=6 name=rowscale_vec_14 offset=1738496 log_size=7 end=1738624
+SLOT oracle=6 name=rowscale_vec_15 offset=1738624 log_size=7 end=1738752
+SLOT oracle=6 name=rowscale_vec_16 offset=1738752 log_size=7 end=1738880
+SLOT oracle=6 name=rowscale_vec_17 offset=1738880 log_size=7 end=1739008
+SLOT oracle=6 name=rowscale_vec_18 offset=1739008 log_size=7 end=1739136
+SLOT oracle=6 name=rowscale_vec_19 offset=1739136 log_size=7 end=1739264
+SLOT oracle=6 name=rowscale_vec_20 offset=1739264 log_size=7 end=1739392
+SLOT oracle=6 name=rowscale_vec_21 offset=1739392 log_size=7 end=1739520
+SLOT oracle=6 name=rowscale_vec_22 offset=1739520 log_size=7 end=1739648
+SLOT oracle=6 name=rowscale_vec_23 offset=1739648 log_size=7 end=1739776
+SLOT oracle=6 name=rowscale_vec_24 offset=1739776 log_size=7 end=1739904
+SLOT oracle=6 name=rowscale_vec_25 offset=1739904 log_size=7 end=1740032
+SLOT oracle=6 name=rowscale_vec_26 offset=1740032 log_size=7 end=1740160
+SLOT oracle=6 name=rowscale_vec_27 offset=1740160 log_size=7 end=1740288
+SLOT oracle=6 name=rowscale_vec_28 offset=1740288 log_size=7 end=1740416
+SLOT oracle=6 name=rowscale_vec_29 offset=1740416 log_size=7 end=1740544
+SLOT oracle=6 name=rowscale_vec_30 offset=1740544 log_size=7 end=1740672
+SLOT oracle=6 name=rowscale_vec_31 offset=1740672 log_size=7 end=1740800
+SLOT oracle=6 name=rowscale_vec_32 offset=1740800 log_size=7 end=1740928
+CENSUS model_slots=114 model_cells=1509949440 boundary_slots=42 boundary_cells=1740928
+TABLE sha256=fcb139aea3c063e13a556e41975425f760f048900efc7ea09e8fad79bca0c7c0
+PADSLOT model log_n=31 log_m=6 pad_coeffs=524288 start=2113929216 end=2147483648
+PADBOUNDARY model pad_start=2113929216 last_data_cell=2113929215 pad_start_512_form=2147450880 cell_below_512_start_is_pad_here=2147450879 highest_slot_end=1509949440 slots_below_pad_start=true
+PADSLOT boundary log_n=21 log_m=3 pad_coeffs=2048 start=2080768 end=2097152
+PADBOUNDARY boundary pad_start=2080768 last_data_cell=2080767 pad_start_512_form=2093056 cell_below_512_start_is_pad_here=2093055 highest_slot_end=1740928 slots_below_pad_start=true
+SHAPES model=(31,6) boundary=(21,3) mask=(26,1) ell=25,18,25 stretch=0,7,0 layer_field=0x00010000
+DOMAINS base5=0xc2000005 base6=0xc2000006 mask7=0xc2000107 tail1=0xc2010101 tail2=0xc2010102
+SALT oracle=5 leaf=0 label=666173722e6332702e73616c742e763100000100050000000000000000000000 salt=5dfb1d769822452bc46ee43ab3c96e1c64bd73cfc218968102661b98361ee24c
+SALT oracle=6 leaf=0 label=666173722e6332702e73616c742e763100000100060000000000000000000000 salt=d9b07fbab494140c7a0dd4ce86da37f66833c08da08a044178f796c866ce9bf8
+SALT oracle=7 leaf=0 label=666173722e6332702e73616c742e763100000100070000000000000000000000 salt=4af5b009f61aeea6d5233782d6946c07ca05a1e85fd901903840cc2d752fe2ba
+SALT oracle=5 leaf=1234 label=666173722e6332702e73616c742e76310000010005000000d204000000000000 salt=b10fc45bf97bb5271fc9fb529a3228432ccce3948a423f6b147f900ff391282a
+PADCELL oracle=5 cell=0 label=666173722e6332702e7061642e76310000000100050000000000000000000000 value=8c6589305020feff
+PADCELL oracle=6 cell=1 label=666173722e6332702e7061642e76310000000100060000000100000000000000 value=aaae0ff6cc5f2ceb
+PADCELL oracle=7 cell=0 label=666173722e6332702e7061642e76310000000100070000000000000000000000 value=537040c19a81d572
+PADCELL oracle=7 cell=3 label=666173722e6332702e7061642e76310000000100070000000300000000000000 value=f28555b4788dd14e
+PADCELL oracle=7 cell=70000 label=666173722e6332702e7061642e76310000000100070000007011010000000000 value=e0c06163c16875da
+# SLOTCLAIM: 1 claim per slot size <= 2^20 (point from the E rng seed 0xC1A1_4000 + n) against the direct MLE
+#   of slot cells cell(offset + x), x < 2^log_size; value = sum_x eq(point, x) cell.
+SLOTCLAIM name=rowscale_vec_0 offset=1736704 log_size=7 cells_sha256=47d6a83a5d07955a490d3e6ac25ee27bcdafa7321015c90b63a4540f6c7ee601 point=[(e460fb538f329446,192d1e6ab1d172d7,3403f00231e0bc12),(68704b3ee9243609,df870fa975ca9eed,d8b0a17b25446827),(d5c72f79bedab48d,628cb4698a2be241,252b35aa5056d694),(4a5e48aff98419b1,951d839b8f79e671,3fb5afe411b45e37),(804e3fc90ba94688,5a7c681dc15c54f6,585cc0c67eac9728),(b0b300c40032999c,4629336d8c9deb49,6c87310118826ae4),(e3558c14a83126fa,93d34052a119d360,a359b9d0442299c7)] value=(1017ff64f8c930f0,e04936ace26ddd8c,b22af8893efbc6bd)
+SLOTCLAIM name=rowscale_vec_32 offset=1740800 log_size=7 cells_sha256=eee8b6a0e8899530fe62df0990c883a3bfd48c37036b0c90264e3b2a1d708fac point=[(8a872214d07eefd2,45e1aa3afb1c290a,247e6b1f966590eb),(a116cfe742d4f3da,0652d1eff507a65a,65d1374ecc0188b8),(297424067016451d,c8e09c218ed65148,b95ee785c777bf4a),(7513cf924f6e3e9f,9f897fb45fac37a5,ec57578be37f44cb),(5c467122abb88eb8,d4661cb615d46aaf,5fb74c468a9169ca),(76079c92ec90d16d,aeadc52ea09b445b,ca5dc385461c4b98),(f6a84baf574f1ee6,0bfc139bef777817,1170d0ca57a75d61)] value=(d4a6b2afc590611b,7d825e179415f521,80f6eccfa83cd1d1)
+SLOTCLAIM name=logit_limb_mult offset=1703936 log_size=15 cells_sha256=7c64cf3561d070f541b29a0622216b342bb4580c615d54c7990b991ed0476c06 point=[(6c19bd4aa5eb12a9,9efd30c40c71e589,035c29cd71a0b85d),(46d4a78577a89a2b,fb31688377a6e026,1011ae7e96b418ea),(90ef2f6c443dbc5c,5e906fca554ea432,091d7eae238fefeb),(7cc203f091a6b9ae,b7bb8deb10473bfa,327094ae6b7d4c85),(7fa4dfe848845bb1,3a62461a5003e96f,20b07145d4135e31),(212afb93b19d8b10,b0138832d0d96a1a,0dc65014cba5e74d),(57618a0a4bf7f418,eee5b475821dd513,5b63635c02f51425),(6638ad05c147f357,109f0a06c1b706fb,d0a9454f4262d4a1),(2af6d08cc588e49b,1d4be97009c33c66,bb2885c067baa0cf),(c856f7f7a7e395b5,a326cc9cd11045ff,8d6f718c93400bae),(2c6308867e3a63ea,0ef6680fe5e682a6,bfa740dd78e8de0e),(f61b41adc43f2890,a1407d28fe21b031,bc4b074239e8e9a8),(9f0d050de0c9a2bc,6413346cf3c2f4ec,b9a8efc1d08ac80c),(bb8fac97eb9cd5a5,fe723f2c21aa05c5,46411e40fcdb29e9),(933961cd5ca264d4,e6c64621f1a00891,033fd94851035171)] value=(b548420c98f5c9aa,aef6e3f6b67e460b,d1f3a703dfcb3d5b)
+SLOTCLAIM name=logit_col_0 offset=1048576 log_size=17 cells_sha256=10c4080a32c240e90876d418d5f76b0066709b1ae09835856fb7fb244358ccfd point=[(070fbc0caeb8a722,f958bad6660aca11,00fa54196ef79a87),(217d227aaafcfec7,b8b27185a3f7ca53,0429a3af266077ae),(6945418498a71a76,dae986ea32f6870b,42a423f8b5d54f86),(1c35bd6989e93ece,f44e67b2830d7840,65e120e7a384580b),(40d67ab09fad04d4,f9b73d83888d6eb8,e8eab7efb8e98598),(7754ae522f3fa591,2bc3d63f17200e90,3cb1d15ecac33de9),(3f2bf0a6dad2eac0,2b3fd137df5f5c71,65ebfe16e0cc18a3),(5fc6e88b9557be59,8ef45ae2410794ee,9825fa0c566612c2),(eb6b0803374cf961,5604f9f9b3669b39,cc1c38240e3e53cf),(b2679d50bf3648a1,8758f7409fa59fa1,42c7a7ce6e85fb16),(981cb9a26e019fff,797eecdb67060c03,8764fa1ee7504607),(07cc8a58b4be16cb,6b616129fea6abef,32ec4717dddd1399),(bfee9e2b176ba500,7aa83145137bb5ff,76534e682427c5b1),(f7e1afc9d3c53c12,621b87089b9d5c50,5b0739ec0d508be0),(9b81c24f70078d96,0498db5120dca446,f9194ebc30074310),(9702db6f0ffd640f,cd119dc816f52e7b,e578d14b241f76b5),(ffef16de914d2c6a,e39742eb94118363,ea803c2c55d6515b)] value=(c947ef5a94b163b0,0a12f0e03e75554d,f03981c5eb84684e)
+SLOTCLAIM name=logit_col_4 offset=1572864 log_size=17 cells_sha256=bc9782a54419424ef84f23ed84d27c9f5d59e82f72d5f235a1c319e5121f7350 point=[(00ac592148c31a1c,8f1b28bbae559730,be9c53c5890529b2),(3e30a3e7ee4c1f9b,61d15a54904fcb9a,a049a03964c183c8),(a1cbad757aed13dc,7b719150e0149bfd,2397b28f3d06c8e9),(4ae39ce88b570f94,ce21a6a564a99e4f,490c6a7bb4fb3b66),(224ec22c73b3acb1,1fbf911b4e9ca477,9ac08661a65ce22c),(2ed461c4b371e402,eb4b23d3af1a4c96,023626f5645af835),(7e63de38953f1b90,266ce408208f789d,796ca4e1f273aa8b),(6de7ff7536f5c846,d5c1f2127b70aecc,f7a4d2b353774bb8),(ba6bd89b49b1fbd6,14b5409fcf33b869,152966bacff697a5),(e74f8312175edc4f,2b91432f5e2c5510,59300885b5280d3e),(5288993bfc5479ff,9b24bc32572d3069,d6b2a0463db2a8ca),(16913416b16a82f7,b19e4359c54b5639,17a2abdc1aca701d),(e06e503c2fbc7972,baad8e4137f51753,0917573682dfde60),(5e3c7f7a04cc4a13,6bae4482acabd664,6572f534b9dc49a8),(3b0a2767c13a8dc9,788ef10e06c3d5d6,89f982b1a4547f1f),(13aa9fe4d74b8719,7b75d4b9655f3563,de00d2c9c0fdb3b5),(7304d387ef5aa902,5090542d555d0a17,0dfc74dfb63ea715)] value=(10277f722f1ad2ea,decbac0d255f4286,bc4910dcaa7b1f5f)
+SLOTCLAIM name=msc offset=786432 log_size=18 cells_sha256=cad2122e4696a107a7bf2711db1c68482d91c2cd4efa727d1ae7a333ec088bb6 point=[(e32b75e3e6008fbb,086daf30534cbe62,a894ea73e5da7d17),(516a678b27447674,4ed37ee243d7a890,f2dc335b795ffdd5),(f2ef66c62e127cec,fd910343fa63e4ca,0b34b05869dac0f9),(e935d59def7c2ec0,0eac50fc0abfe79a,46f01e67bbc37799),(7f9aa5f3ea56e8c6,990ee2f80fbcca05,c2035b0cdfbbf093),(e6300019e177e863,78e2dbbfd2b7da1a,84a35aa1f4a20dd3),(4a56b8874147f84a,e57cd36f82d14233,6ed6380540a24e57),(1ac46da74182f62f,ea52fc065d7f08ca,dad8de63607a4981),(90240e64f00c2694,835bc91fb90b8f56,9f3148b6d461bdbe),(78380232f4e17b05,62061022cf6b3c97,24a227045941da83),(f0d350be0b31a233,5f367e60cc6f4714,9ce815899a34b123),(7a5f359a9ba873f6,eb84020a7cbc7a91,831de831c555b044),(0cf76129bfd68793,c443705a74fcba05,b18e579d72590c69),(5070ecdbdb06c81e,2bd2054965245108,6fc2f373dc8b7ce7),(ae95637596018961,fd2bb8fb5f010f47,7b2b442d1e5eccae),(cd36110d286d20d8,71fc855f90aced24,a3a99d86865031b4),(5de7d87f66239c95,196d136160e23e1e,a5dd0d8750354430),(76d5e8c7d3ed6957,3447fb715533bdfa,db49b005bbef3d9b)] value=(b7d9a5dfbcc64330,9fc65ea334227524,fc24bae213d76a51)
+SLOTCLAIM name=rowscale_mult offset=0 log_size=19 cells_sha256=e888612829fee739a13f5dc585b79bd12eb095095a7217cd187ae89cd5a3f789 point=[(154c305cc1d6240e,d4dcd2d27f419a08,898435c56e93644b),(6b63ab7b346c856c,33b710e572623078,93b07f83e4432fe0),(acddc2133cfcc30c,4a9f7adb3af93167,eec1e34e0aba09ed),(1d1184591b4694c6,c5985f151fea7174,ce7936360d190996),(d31a0c4368a3188b,60a2e004fd693673,b4fd0b313d8e8785),(b66532f50a8f1082,5eb58848e9092149,d5cf6427a9326f23),(ba5e6268e0899360,5a8b2d356764d405,30d871b29e745004),(96f1fac7663eca73,55bad6eb203ec480,168b01efff0778b2),(6a291cb1515bb842,422a834fae4d8ee2,43d25fe0455688b2),(9f165a7292beda53,42474ae19ab3857a,96902f983a012158),(615c1f6645d79154,51662b6a1ddcc3ea,76beabbcf380c2a2),(c67054ee13e35502,7bbaeb0e5cfe5b2f,44bd5b87f5cde2d6),(a23ec58770a3418e,7797e6203152e104,bff0d766a757c3fb),(d757b212971a897a,b37ac263424801db,ad97baff3201b498),(ef2c06e2c653267f,f4190c0fda696ca2,cbe252573a521736),(19935e6d8e8da9a7,53bf3b167a5885e5,da0d7f7eb8c8c7a3),(d68e211ccb3c8c05,ccd989bc1f433d11,25d1bdbdafd27137),(7851451d48fb2dfa,608f115fe413f8ab,07370f04be4b189e),(8f9c3c3512d0a260,e82f3aa5a2927c23,c03c368b82ec61e9)] value=(77cfa53d4fb3a8db,ad72b22ed97feeb8,8546c873025bb838)
+SLOTCLAIM name=x0 offset=524288 log_size=18 cells_sha256=dcd4e627a86264a53a9d77915452255a1a0a5e094c9354d9f7d46be57a4ceee3 point=[(21c134d7ea164643,b4bdaf9f1d4c5312,1c29b5eaeba865df),(637d557d842292c9,71335eda40394f5e,1e36df5adff18b8d),(f80ec28a8a2850b4,b406e8808a84d7a0,9541e5c1655d597a),(5f824d3271b0e827,289d97bb03ddb6d4,7c6dbe7a07fa54f8),(8ecc0813358af50c,15e1b1f2b8a33448,6f3d93488da0a970),(ca213ff6823d8979,beaf048985c845be,e66ff91cdcedad89),(6bdeb994e5d36a86,05364b15c495c4cf,a42faed92cfa5cb0),(b76877e92cf590f5,4a5ea9939cf828ea,188ff561cdc5c372),(572f89d53aec5966,5d99a194124234ac,138e4b81608d19b3),(1c9dd35ed83d8e0c,59dff27ef3d0aeac,4f3e6e1e4fbd2edc),(58152e52aea7d559,ac5ebc7a702b596e,e3f217aecbe2c86f),(a63fc434c1e0697b,1467d8aa9f80982d,b74fb31c1ea3449c),(8b753aaac43a6f4d,70deff63a62f9e86,12dba7063124b089),(b58e235383b42f0e,673e5e9fe4f62e70,ea14a45c6d4aa622),(60e7828aa76f6246,631ee2a30fa4fe23,58acdb25d07f7e71),(41ffcd71134846b5,21bea73d1cc38cc1,0816d0c42523b41a),(5c6441c90708275b,246aaf5674d22d41,671477132ef0878d),(cd767a029e2f9db8,f262d9dbb22cf93e,07a56ea09cd3232e)] value=(eb1a9ec2d59f6b17,86294aa4f392318c,f5ce46406d1cd012)
+SLOTCLAIM name=wk_0 offset=1476395008 log_size=20 cells_sha256=b5bccd18658f5202f22cfe727c1e198213704065e6592210a61ba43f928ea964 point=[(2900d90dc9e4915f,9735c9881e3cd257,bc676006c8b4f2ed),(25a2cdafed32d3c9,52ef62721647a16d,7418c33d4020de0b),(efa4a8f698665661,e3c475dffc304a18,6c199e08c65bbbae),(59a2cb2f8fc73c6d,d7ebcebd2a8f445f,36d5724e2869c82a),(b792f12dba637faa,17a5718870dc6ea1,db3ff2b055b25aee),(e9a4d05dfa3f4246,6113c5c3683fc9fd,e7103dbcb30b4070),(17839de64f91ef8b,51e3b17ff585c395,5a6187914091983a),(81e07ddd5e28ad7c,2e71bdad3764e804,c9eda8a81937a1a8),(8ccb6a1f5b22c03f,1c211a676e3dcd3f,2ca927dbc61a91ba),(2f2bed1d6aa675c6,32d4a2e55114d5e3,7899fadc84f1c63c),(f0873736872d685b,3011eb5b56b07461,98951da90ff010ad),(691bb780492c1c31,24283a084166da2f,64713773b0ef5fa2),(32518752c61d1efe,1804d9ff4f714c18,83e3fbdad60934b2),(8b31b5b74dd77eab,4af0de0ddfcabb56,8cac218a211f01b3),(8ebc5f934e911cf5,8685063b5ea63ef1,b26b394fc61d15d3),(75b3f7dc3e9001d2,01ff14260d5da368,76f3a2e0f8998515),(6aaabb3c4c289381,d703060e979159f8,b11f52a15b6f01e2),(4f85554be2677915,dc16a005eff9ee65,6fe82c380590864e),(7aba8588dd2bc394,fd4bc6704a04c515,ed054ac57e25b80a),(d7e08a94bfbda8b9,76ef65c812b9b804,12f564dcd087cc9c)] value=(a987ab7d424bf836,4ac81c5937bf7fc6,c3cd636c0e39f03a)
+SLOTCLAIM name=wv_15 offset=1508900864 log_size=20 cells_sha256=547d9226fa8406816740ede68e722b94465503521277243f65aab34c52ac1b26 point=[(1d2e0a5409819ccd,fd175c18fccce09a,838bb31e449ee433),(168a3b08ef3fc581,7e381d21700807fe,50909af3455b696d),(ab21457f25e11e2c,c5ed51a2aa39c1ec,f970681827871c94),(547a50bd9fa1cb5b,322c3b2be48e4c0a,a093a75738899a7c),(4d44c32e5285f4f5,c901072b9bb5c997,83411d3b6e0abfe5),(09d8bff997f03371,47dc21730fee69ac,6f973db5868d5a55),(8d8d3f0b47646b62,1bb6f90d85b1ca5f,efb2ca8403a3a3de),(0e4f8ecaa7fca2f9,7c61b04e4c7af2d9,81318599c975847c),(8394281dc44e38ac,6f25b87cc9f3679c,a2fcc4222fcaeecb),(c511d983a476c04f,30957065faadeef9,204305ca00cbc28c),(2bbed2e1c471f0f9,ef0d606bcfbd724d,9694a7a26d6e061c),(6508299e857040f2,a4c6b6c25cf2bb81,4afc0a45947d28d3),(c29e415153b6ce12,a073b74286973f4f,a2fd7a6606918f96),(d914566c4e7cdea9,d55300d5f3389fa8,c22360abfb915d94),(78885b2412c05f4c,5e111b89b802f44d,6fe83f2b9d7f586b),(fa615db6b092d4b8,b38a3f40e96e3a9f,fef126662e4994a0),(c1359b9f79f2e03f,159155ffec045a5c,01088179a5aa443c),(7c38e555964430b0,07da996854622d7a,4886fd2fa1835fd9),(adc8b026f3349471,54b8affcf209d4ca,da2064074287abf6),(3267bd7ff39f4182,40c301ff91d5855d,4ce72c648534a09b)] value=(acbfa1927f1050a2,10287b57e3a24657,2255a322bd64d70e)

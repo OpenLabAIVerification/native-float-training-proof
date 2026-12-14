@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1780" width="960" height="1780" role="img" aria-labelledby="t d">
+<title id="t">Commit and prove two training steps, then check the saved run</title>
+<desc id="d">Part 1, the training run: the CPU prover registers its recipe and commitments to data and initial state with the local recorder. During training it trains steps 1 and 2, retaining each trace and committing to the batch, trace and updated state. After training the recorder supplies the recorded commitments, the prover streams proofs for both updates, and the CPU verifier checks all 126 components and the state handoff before returning the result to the recorder. Part 2, checking the saved run: the registration gives the CPU verifier the expected initial state and batch schedule, and the saved run gives the step 1 and step 2 statements. The verifier checks the registered starting state and the step order, then compares OR14_out(1) with OR14_in(2): the step 1 output commitment must equal the step 2 input commitment. If they differ the run is rejected. If they match, the verifier checks each step&#x27;s saved proof and batch evidence against the registered batch and accepts only if all checks pass.</desc>
+<style>svg{--bg:#f7f4ec;--panel:#fffdf8;--ink:#203c35;--text:#2b3d36;--muted:#5b6860;--faint:#8d988f;--line:#d4d9cc;--soft:#ebede2;--record:#94680f;--record-soft:#f5ebcf;--verify:#2e6b52;--verify-soft:#e2ece3;--reject:#b5532f;--reject-soft:#f4e0d6}text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:var(--text);font-size:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;fill:var(--muted)}.headline{font-size:20px;font-weight:600;fill:var(--ink);letter-spacing:-.01em}.lane{font-size:16px;font-weight:650;fill:var(--ink)}.body{font-size:13px}.boxtext{font-size:13px;fill:var(--ink)}.note{font-size:12px;fill:var(--muted)}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.badge{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;fill:var(--bg)}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<rect width="960" height="1780" rx="10" fill="var(--bg)"/>
+<rect x="40.0" y="200.0" width="880.0" height="114.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="328.0" width="880.0" height="187.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="529.0" width="880.0" height="250.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="925.0" width="880.0" height="208.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="1147.0" width="880.0" height="218.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="1379.0" width="880.0" height="92.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="1485.0" width="880.0" height="229.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="56.0" y="370.0" width="848.0" height="125.0" rx="6" fill="none" stroke="var(--faint)" stroke-width="1.0" stroke-dasharray="4 4"/>
+<rect x="56.0" y="1527.0" width="848.0" height="125.0" rx="6" fill="none" stroke="var(--faint)" stroke-width="1.0" stroke-dasharray="4 4"/>
+<path d="M186.7 182.0V779.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M480.0 182.0V779.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M773.3 182.0V779.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M186.7 907.0V1714.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M480.0 907.0V1714.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M773.3 907.0V1714.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<text x="40.0" y="44.0" class="eyebrow">CPU PROVER AND VERIFIER · TWO TRAINING STEPS</text>
+<text x="40.0" y="72.0" class="headline">Commit and prove two training steps, then check the saved run</text>
+<text x="40.0" y="110.0" class="eyebrow">1 · THE TRAINING RUN</text>
+<rect x="86.7" y="124.0" width="200.0" height="58.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<text x="186.7" y="147.0" class="eyebrow" text-anchor="middle">CPU</text>
+<text x="186.7" y="169.0" class="lane" text-anchor="middle">Prover</text>
+<rect x="380.0" y="124.0" width="200.0" height="58.0" rx="8" fill="var(--record-soft)" stroke="var(--record)" stroke-width="1.0"/>
+<text x="480.0" y="147.0" class="eyebrow" text-anchor="middle">LOCAL</text>
+<text x="480.0" y="169.0" class="lane" text-anchor="middle">Recorder</text>
+<rect x="673.3" y="124.0" width="200.0" height="58.0" rx="8" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="773.3" y="147.0" class="eyebrow" text-anchor="middle">CPU</text>
+<text x="773.3" y="169.0" class="lane" text-anchor="middle">Verifier</text>
+<rect x="52.0" y="210.0" width="142.3" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="226.0" class="eyebrow">BEFORE TRAINING</text>
+<rect x="218.5" y="243.0" width="229.6" height="36.0" fill="var(--panel)"/>
+<text x="333.3" y="256.0" class="body" text-anchor="middle">Register recipe and commitments</text>
+<text x="333.3" y="273.0" class="body" text-anchor="middle">to data and initial state</text>
+<path d="M197.7 286.0H478.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="286.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="289.6" class="badge" text-anchor="middle">1</text>
+<rect x="52.0" y="338.0" width="142.3" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="354.0" class="eyebrow">DURING TRAINING</text>
+<rect x="64.0" y="374.0" width="237.9" height="23.0" fill="var(--panel)"/>
+<text x="70.0" y="390.0" class="eyebrow">REPEATED FOR STEPS 1 AND 2</text>
+<rect x="62.2" y="404.0" width="248.9" height="32.0" rx="6" fill="var(--soft)" stroke="var(--line)" stroke-width="1.0"/>
+<text x="186.7" y="424.0" class="boxtext" text-anchor="middle">Train one step and retain its trace</text>
+<rect x="193.7" y="447.0" width="279.3" height="19.0" fill="var(--panel)"/>
+<text x="333.3" y="460.0" class="body" text-anchor="middle">Commit to batch, trace and updated state</text>
+<path d="M197.7 473.0H478.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="473.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="476.6" class="badge" text-anchor="middle">2</text>
+<rect x="52.0" y="539.0" width="133.7" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="555.0" class="eyebrow">AFTER TRAINING</text>
+<rect x="522.7" y="572.0" width="208.0" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="585.0" class="body" text-anchor="middle">Supply recorded commitments</text>
+<path d="M491.0 598.0H771.3" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="480.0" cy="598.0" r="9.5" fill="var(--ink)"/>
+<text x="480.0" y="601.6" class="badge" text-anchor="middle">3</text>
+<rect x="374.6" y="619.0" width="210.7" height="19.0" fill="var(--panel)"/>
+<text x="480.0" y="632.0" class="body" text-anchor="middle">Stream proofs for both updates</text>
+<path d="M197.7 645.0H771.3" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="645.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="648.6" class="badge" text-anchor="middle">4</text>
+<rect x="672.5" y="665.0" width="201.6" height="49.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="773.3" y="685.0" class="boxtext" text-anchor="middle">Verify all 126 components</text>
+<text x="773.3" y="702.0" class="boxtext" text-anchor="middle">and state handoff</text>
+<rect x="562.4" y="725.0" width="128.6" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="738.0" class="body" text-anchor="middle">Verification result</text>
+<path d="M762.3 751.0H482.0" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<circle cx="773.3" cy="751.0" r="9.5" fill="var(--ink)"/>
+<text x="773.3" y="754.6" class="badge" text-anchor="middle">5</text>
+<path d="M40 799.0H920" stroke="var(--line)" stroke-width="1"/>
+<text x="40.0" y="835.0" class="eyebrow">2 · CHECKING THE SAVED RUN</text>
+<rect x="86.7" y="849.0" width="200.0" height="58.0" rx="8" fill="var(--record-soft)" stroke="var(--record)" stroke-width="1.0"/>
+<text x="186.7" y="872.0" class="eyebrow" text-anchor="middle">INPUT</text>
+<text x="186.7" y="894.0" class="lane" text-anchor="middle">Registration</text>
+<rect x="380.0" y="849.0" width="200.0" height="58.0" rx="8" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="480.0" y="872.0" class="eyebrow" text-anchor="middle">CPU</text>
+<text x="480.0" y="894.0" class="lane" text-anchor="middle">Verifier</text>
+<rect x="673.3" y="849.0" width="200.0" height="58.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<text x="773.3" y="872.0" class="eyebrow" text-anchor="middle">INPUT</text>
+<text x="773.3" y="894.0" class="lane" text-anchor="middle">Saved run</text>
+<rect x="52.0" y="935.0" width="64.1" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="951.0" class="eyebrow">INPUTS</text>
+<rect x="257.6" y="968.0" width="151.5" height="36.0" fill="var(--panel)"/>
+<text x="333.3" y="981.0" class="body" text-anchor="middle">Expected initial state</text>
+<text x="333.3" y="998.0" class="body" text-anchor="middle">and batch schedule</text>
+<path d="M197.7 1011.0H478.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="1011.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="1014.6" class="badge" text-anchor="middle">6</text>
+<rect x="565.1" y="1032.0" width="123.1" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="1045.0" class="body" text-anchor="middle">Step 1 statement</text>
+<path d="M762.3 1058.0H482.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="773.3" cy="1058.0" r="9.5" fill="var(--ink)"/>
+<text x="773.3" y="1061.6" class="badge" text-anchor="middle">7</text>
+<rect x="565.1" y="1079.0" width="123.1" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="1092.0" class="body" text-anchor="middle">Step 2 statement</text>
+<path d="M762.3 1105.0H482.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="773.3" cy="1105.0" r="9.5" fill="var(--ink)"/>
+<text x="773.3" y="1108.6" class="badge" text-anchor="middle">8</text>
+<rect x="52.0" y="1157.0" width="64.1" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="1173.0" class="eyebrow">CHECKS</text>
+<rect x="366.4" y="1189.0" width="227.3" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="480.0" y="1209.0" class="boxtext" text-anchor="middle">Check registered starting state</text>
+<rect x="411.7" y="1231.0" width="136.7" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="480.0" y="1251.0" class="boxtext" text-anchor="middle">Check step order</text>
+<rect x="404.6" y="1273.0" width="444.1" height="32.0" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.0"/>
+<text x="626.7" y="1293.0" class="boxtext" text-anchor="middle">Step 1 output commitment must equal Step 2 input commitment</text>
+<rect x="339.5" y="1315.0" width="280.9" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="480.0" y="1335.0" class="boxtext" text-anchor="middle">Compare <tspan class="code">OR14_out(1)</tspan> and <tspan class="code">OR14_in(2)</tspan></text>
+<rect x="52.0" y="1389.0" width="229.2" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="1405.0" class="eyebrow">IF THE COMMITMENTS DIFFER</text>
+<rect x="409.8" y="1421.0" width="140.4" height="32.0" rx="6" fill="var(--reject-soft)" stroke="var(--reject)" stroke-width="1.0"/>
+<path d="M425.8 1432.5l9 9M434.8 1432.5l-9 9" fill="none" stroke="var(--reject)" stroke-width="2" stroke-linecap="round"/>
+<text x="491.0" y="1441.0" class="boxtext" text-anchor="middle">Reject the run</text>
+<rect x="52.0" y="1495.0" width="125.0" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="1511.0" class="eyebrow">IF THEY MATCH</text>
+<rect x="64.0" y="1531.0" width="290.1" height="23.0" fill="var(--panel)"/>
+<text x="70.0" y="1547.0" class="eyebrow">REPEATED FOR BOTH TRAINING STEPS</text>
+<rect x="517.3" y="1562.0" width="218.7" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="1575.0" class="body" text-anchor="middle">Saved proof and batch evidence</text>
+<path d="M762.3 1588.0H482.0" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="773.3" cy="1588.0" r="9.5" fill="var(--ink)"/>
+<text x="773.3" y="1591.6" class="badge" text-anchor="middle">9</text>
+<rect x="360.2" y="1608.0" width="239.6" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="480.0" y="1628.0" class="boxtext" text-anchor="middle">Verify proof and registered batch</text>
+<rect x="356.2" y="1664.0" width="247.7" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<path d="M371.2 1680.0l3.6 3.6l7.4-8" fill="none" stroke="var(--verify)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.0" y="1684.0" class="boxtext" text-anchor="middle">Accept only if all checks pass</text>
+<text x="40.0" y="1744.0" class="note">Numbered arrows are messages, in order. Boxes on a lifeline are local work.</text>
+<text x="40.0" y="1760.0" class="note">If the commitments differ, the run is rejected without checking any proof.</text>
+</svg>

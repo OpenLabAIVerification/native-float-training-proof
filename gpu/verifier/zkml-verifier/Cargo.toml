@@ -1,0 +1,14 @@
+[package]
+name = "zkml-verifier"
+version = "0.1.0"
+edition = "2024"
+
+# DELIBERATELY EMPTY. This crate must not be able to name a prover type.
+# See src/lib.rs — the dependency direction IS the enforcement mechanism.
+[features]
+# Extension elements on the boundary are 3 limbs (`Fe2`) in a GF(p^3) build.
+field_k3 = []
+# DEV statement byte 0xF4 (Part F rows); never of record.
+stmt_dev = []
+
+[dependencies]

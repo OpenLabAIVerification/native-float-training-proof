@@ -1,0 +1,34 @@
+file | form | cu_sha256 | obj_sha256 | kernels sass/checked (hdr,auto,max,pub,none) | insns | b/s/i/g/v/u/d | taint | maxreg stack local ldl_stl | verdict
+b3_bwd_wit.cu | lib | d9cc1ce762efb085 | a23296026482f049 | 12/12 (12,0,0,0,0) | 4928 | 0/0/0/0/0/0/0 | TAINT_PASS | 200 0 0 0 | PASS author rows leave 28 pointer words public
+b3_bzc_gpu.cu | lib | 5789b61860ae13af | 2958d4897d7b3ab7 | 31/31 (31,0,0,0,0) | 67800 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS author rows leave 89 pointer words public
+bwd_cast_b3.cu | lib | ed325a38218bd286 | 318c7bdc4a93a8c7 | 18/18 (18,0,0,0,0) | 20584 | 0/0/0/0/0/0/0 | TAINT_PASS | 90 0 0 0 | PASS
+bwd_dsilu.cu | lib | 13b37931d5c8315f | 6f875e585ae9ae41 | 1/1 (0,1,0,0,0) | 552 | 0/0/0/0/0/0/0 | TAINT_PASS | 30 0 0 0 | PASS
+bwd_norm_b3.cu | lib | 6621801458ed1a63 | b6b869d1b3258e2f | 11/11 (0,11,0,0,0) | 13232 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS
+bwd_o2_cast_y.cu | lib | 7f90c2b2e4466b46 | a2963097636de3fe | 7/7 (7,0,0,0,0) | 28936 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS
+bwd_otail_lin.cu | lib | 8b6470367ac37be5 | 5b3c2df38e0f8509 | 3/3 (3,0,0,0,0) | 5008 | 0/0/0/0/0/0/0 | TAINT_PASS | 54 0 0 0 | PASS author rows leave 7 pointer words public
+ce_grad.cu | lib | 48647dd62c0e812a | f3fb6c42ad422e47 | 3/3 (0,3,0,0,0) | 400 | 0/0/0/0/0/0/0 | TAINT_PASS | 30 0 0 0 | PASS
+deg5_zc.cu | lib | 35f09a3d7dcd3e68 | 6290be88b849dce6 | 66/66 (66,0,0,0,0) | 569168 | 0/0/0/0/0/0/0 | TAINT_PASS | 250 0 0 0 | PASS author rows leave 54 pointer words public
+fp32_rne.cu | lib | ad8c1e8abe5c73bb | c59c2fe8a2ea7fa1 | 66/66 (0,66,0,0,0) | 332704 | 0/0/0/0/0/0/0 | TAINT_PASS | 162 0 0 0 | PASS
+opt_lean_pack.cu | lib | e2e5786c97a46da0 | 30281bbbcf15ef25 | 388/388 (0,388,0,0,0) | 636120 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS
+recast_a11.cu | lib | 0d1511e9e4a6fc23 | 0512133905050ba3 | 3/3 (0,3,0,0,0) | 1344 | 0/0/0/0/0/0/0 | TAINT_PASS | 38 0 0 0 | PASS
+rg_table.cu | lib | b7e7e49b59a0cade | 3aaa809e388e0028 | 79/79 (0,79,0,0,0) | 129840 | 0/0/2/0/0/0/0 | TAINT_FAIL | 92 0 0 0 | FAIL TAINT_FAIL
+rope_vjp.cu | lib | 2293dec23ba89b2b | e4cee4e8be2eaf9d | 1/1 (0,1,0,0,0) | 96 | 0/0/0/0/0/0/0 | TAINT_PASS | 24 0 0 0 | PASS
+scale_a17.cu | lib | d371f9001e6d46d0 | 8a9676a2f21de84c | 3/3 (0,3,0,0,0) | 776 | 0/0/0/0/0/0/0 | TAINT_PASS | 33 0 0 0 | PASS
+scatter_add.cu | lib | 0538e119746113dd | e1049f6b7721d84e | 7/4 (0,4,0,3,0) | 480 | 0/0/0/0/0/0/0 | TAINT_PASS | 36 0 0 0 | PASS
+b3_bwd_wit.cu | prod | d9cc1ce762efb085 | a7f8f9be68451ffa | 12/12 (12,0,0,0,0) | 5024 | 0/0/0/0/0/0/0 | TAINT_PASS | 200 0 0 0 | PASS author rows leave 28 pointer words public
+b3_bzc_gpu.cu | prod | 5789b61860ae13af | 2540391c4e23193a | 31/31 (31,0,0,0,0) | 67984 | 0/0/0/0/0/0/0 | TAINT_PASS | 164 0 0 0 | PASS author rows leave 89 pointer words public
+bwd_cast_b3.cu | prod | ed325a38218bd286 | 7aeafdc10d2e6d13 | 18/18 (18,0,0,0,0) | 20808 | 0/0/0/0/0/0/0 | TAINT_PASS | 94 0 0 0 | PASS
+bwd_dsilu.cu | prod | 13b37931d5c8315f | fa08f0dc2f8d59a3 | 1/1 (0,1,0,0,0) | 560 | 0/0/0/0/0/0/0 | TAINT_PASS | 30 0 0 0 | PASS
+bwd_norm_b3.cu | prod | 6621801458ed1a63 | 6117ff816d81d9c7 | 11/11 (0,11,0,0,0) | 13456 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS
+bwd_o2_cast_y.cu | prod | 7f90c2b2e4466b46 | 867c3f3392118d00 | 7/7 (7,0,0,0,0) | 28920 | 0/0/0/0/0/0/0 | TAINT_PASS | 104 0 0 0 | PASS
+bwd_otail_lin.cu | prod | 8b6470367ac37be5 | b192791cb7b3f0e4 | 3/3 (3,0,0,0,0) | 5008 | 0/0/0/0/0/0/0 | TAINT_PASS | 78 0 0 0 | PASS author rows leave 7 pointer words public
+ce_grad.cu | prod | 48647dd62c0e812a | c1b27cc3dc47de78 | 3/3 (0,3,0,0,0) | 400 | 0/0/0/0/0/0/0 | TAINT_PASS | 30 0 0 0 | PASS
+deg5_zc.cu | prod | 35f09a3d7dcd3e68 | 82180099ca32f158 | 66/66 (66,0,0,0,0) | 570368 | 0/0/0/0/0/0/0 | TAINT_PASS | 250 0 0 0 | PASS author rows leave 54 pointer words public
+fp32_rne.cu | prod | ad8c1e8abe5c73bb | 51ef0a5d8ed49b8b | 66/66 (0,66,0,0,0) | 332704 | 0/0/0/0/0/0/0 | TAINT_PASS | 162 0 0 0 | PASS
+opt_lean_pack.cu | prod | e2e5786c97a46da0 | 732ac7c547bc4a63 | 388/388 (0,388,0,0,0) | 636160 | 0/0/0/0/0/0/0 | TAINT_PASS | 96 0 0 0 | PASS
+recast_a11.cu | prod | 0d1511e9e4a6fc23 | 9afce5f1ab9e2c54 | 3/3 (0,3,0,0,0) | 1344 | 0/0/0/0/0/0/0 | TAINT_PASS | 46 0 0 0 | PASS
+rg_table.cu | prod | b7e7e49b59a0cade | 96d13fe9b11f8ec8 | 79/79 (0,79,0,0,0) | 130448 | 0/0/2/0/0/0/0 | TAINT_FAIL | 108 0 0 0 | FAIL TAINT_FAIL
+rope_vjp.cu | prod | 2293dec23ba89b2b | 661c0fc7e6d9cd18 | 1/1 (0,1,0,0,0) | 96 | 0/0/0/0/0/0/0 | TAINT_PASS | 24 0 0 0 | PASS
+scale_a17.cu | prod | d371f9001e6d46d0 | b82db2d4a084889d | 3/3 (0,3,0,0,0) | 768 | 0/0/0/0/0/0/0 | TAINT_PASS | 47 0 0 0 | PASS
+scatter_add.cu | prod | 0538e119746113dd | 0f96874748c1b611 | 7/4 (0,4,0,3,0) | 496 | 0/0/0/0/0/0/0 | TAINT_PASS | 36 0 0 0 | PASS
+TV_TAINT_SWEEP FAIL rows=32 kernels_checked=1392 insns=3626512

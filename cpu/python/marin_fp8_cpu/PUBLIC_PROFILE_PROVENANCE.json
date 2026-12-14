@@ -1,0 +1,37 @@
+{
+  "files": {
+    "cpu/python/marin_fp8_cpu/CPU_REFERENCE.json": {
+      "public_file_sha256": "8a8b418eb041f04e233cfc228914ae73c7f7291c4a6432b64223a76b177acd7f",
+      "recorded_sha256": "ac49d9ba12404cf1275f241d62cdc1673e6d81a351e3bcd4ecc64ec95a3e83db"
+    },
+    "cpu/python/marin_fp8_cpu/tiny_transformer/CARRIED_REFERENCE.json": {
+      "public_file_sha256": "bd830f4a0e240c1e557c2ca5b887609f02d9dd13585457d8ca52d930c6b20174",
+      "recorded_sha256": "26f8b727dbdd4766bea8338ee0bf248a1130970e43f27fada6380d16f8e80813"
+    },
+    "cpu/python/marin_fp8_cpu/tiny_transformer/CPU_REFERENCE.json": {
+      "public_file_sha256": "9d0a95d8745d6f979c4f9825fca8f6ca5cdcca0007853b360ee4f55e0ce3a6b9",
+      "recorded_sha256": "403441d5c56e40f16891a705f57fff8cb81b92cd933e7599723f5e00bde57514"
+    },
+    "cpu/verifier/zkml-reduction/src/private_training/tiny_transformer_artifacts.json": {
+      "public_file_sha256": "30de1ad3dcf047d7256f66ec21d716610464d32b922db44bd82a5b8ffd79cb46",
+      "recorded_sha256": "0c563080e62a4d5e9f502d98df28f3fa5c7a67b07115601ef81232796efb253b"
+    },
+    "cpu/verifier/zkml-reduction/src/private_training/tiny_transformer_carried_artifacts.json": {
+      "public_file_sha256": "bd830f4a0e240c1e557c2ca5b887609f02d9dd13585457d8ca52d930c6b20174",
+      "recorded_sha256": "26f8b727dbdd4766bea8338ee0bf248a1130970e43f27fada6380d16f8e80813"
+    },
+    "cpu/verifier/zkml-reduction/tests/fixtures/tiny_transformer/cpu_reference.json": {
+      "public_file_sha256": "9d0a95d8745d6f979c4f9825fca8f6ca5cdcca0007853b360ee4f55e0ce3a6b9",
+      "recorded_sha256": "403441d5c56e40f16891a705f57fff8cb81b92cd933e7599723f5e00bde57514"
+    }
+  },
+  "normalization": "Known installation roots become placeholders; host model/capacity omitted from tiny profiles; standalone CPU model retained as a SHA-256 pin; current replay harness hashes updated. Numerical parameters, source/runtime hashes, raw HLO/object evidence and recorded native capture identities are unchanged.",
+  "recorded_standalone_profile_identity": "141477e1fcfb68a428338a1eaa33fdee66e2428ff1eea70c0e097fb64be50e22",
+  "recorded_tiny_harness_sha256": {
+    "reference.py": "39a2357f7419962ef828afeca1e88e8b1f192998cbf01d362e80b1be5bd36dc2",
+    "reference_profile.py": "de6fc502ec5607b1f7f44b781b7955d49e96bf0a18e670c565cd0838b8c5f783",
+    "run.py": "0f24c7c601c117e79c2fead1d030f853b7a625905b083ffdf4e566a4fcc65b89"
+  },
+  "schema": "public-cpu-profile-normalization-v1",
+  "scope": "Metadata export only; no new native captures, proofs or attestation. Public metadata identities deliberately differ; recorded hashes refer to original historical bytes."
+}

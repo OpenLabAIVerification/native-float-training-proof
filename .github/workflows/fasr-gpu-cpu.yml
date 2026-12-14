@@ -1,0 +1,70 @@
+# CPU checks for the standalone GPU-training package. CUDA execution and the
+# CPU Rust workspace have separate gates; this job covers neither of them.
+name: fasr training CPU
+
+on:
+  push:
+    branches: [integration-*, share-inference, main]
+    paths:
+      - gpu/**
+      - .github/workflows/fasr-gpu-cpu.yml
+  pull_request:
+    paths:
+      - gpu/**
+      - .github/workflows/fasr-gpu-cpu.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never spend hosted-runner minutes; superseded work must release the CPU box.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RAYON_NUM_THREADS: 4
+  OMP_NUM_THREADS: 4
+  MKL_NUM_THREADS: 4
+
+jobs:
+  fasr-cpu:
+    name: standalone GPU workspace CPU checks
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux, x64, cpu]
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+        working-directory: gpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          prefix-key: fasr-training-cpu
+          workspaces: gpu -> target
+      - name: Install pinned uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.11.32"
+          working-directory: gpu
+          enable-cache: true
+          cache-suffix: fasr-training-cpu
+          cache-dependency-glob: |
+            .python-version
+            pyproject.toml
+            uv.lock
+      - name: Install Python and locked dependencies
+        run: |
+          uv python install
+          uv sync --locked
+      - name: Fetch locked Cargo dependencies
+        run: cargo fetch --locked --manifest-path Cargo.toml
+      - name: Standalone package CPU checks
+        run: uv run --no-sync bash scripts/run_tests.sh --cpu
+      - name: Verify dependency locks stayed unchanged
+        if: always()
+        working-directory: .
+        run: git diff --exit-code HEAD -- gpu/uv.lock gpu/Cargo.lock

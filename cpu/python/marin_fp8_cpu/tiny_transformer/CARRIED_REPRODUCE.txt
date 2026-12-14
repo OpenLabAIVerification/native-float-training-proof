@@ -1,0 +1,54 @@
+Two consecutive native CPU updates
+=================================
+
+Use the original isolated environment as --evidence-root and a NEW, SEPARATE
+directory as --output-root. Do not reuse an existing fixture output directory.
+The original fresh-reference scripts, source pins, outputs, dump directory and
+compilation cache are not modified by this capture.
+
+From the task checkout:
+
+python3 python/marin_fp8_cpu/tiny_transformer/carried_reproduce.py \
+  --evidence-root /path/to/original/tiny-transformer \
+  --output-root /path/to/new/carried-native \
+  --fixture ordinary --repetitions 2
+
+python3 python/marin_fp8_cpu/tiny_transformer/carried_reproduce.py \
+  --evidence-root /path/to/original/tiny-transformer \
+  --output-root /path/to/new/carried-native \
+  --fixture repeated-token --repetitions 2
+
+Each repetition restarts the complete chain from the saved fresh initialization.
+Within each chain, step 2 receives step 1's actual model, optimizer state, and
+training-key objects, including every FP8 metadata leaf. The same batch is used
+for both steps. Each boundary is lowered on its actual inputs. The return tuple
+is exactly reference.build_step's existing canonical tuple.
+
+Evidence layout:
+  CARRIED_CPU_REFERENCE.json and .sha256
+  RUN_ENVIRONMENT.json / SOURCE_PYTHONPATH.txt
+  {ordinary,repeated-token}/RESULT.json
+  {fixture}/step-{1,2}-compiler/{stablehlo.mlir,optimized_hlo.txt,jaxpr.txt}
+  {fixture}/step-{1,2}-compiler/ARRAY_MAPPING.json
+  {fixture}/repetition-{00,01}/step-{1,2}/{inputs,outputs}/tree.json
+  {fixture}/repetition-{00,01}/step-{1,2}/{inputs,outputs}/tree-NNN.bin
+  {fixture}/repetition-{00,01}/step-{1,2}/STATE_AFTER.json
+  {fixture}/repetition-{00,01}/step-{1,2}/OPTIMIZER_SAMPLES.json
+  {fixture}/repetition-{00,01}/step-2/CARRY_LINKS.json
+
+The array mapping binds optimized physical parameters and root tuple operands to
+the exact captured tree leaves. Equinox adds an int32 marker at physical root
+index 0; the 162 user-visible array leaves follow it. Seven input leaves are
+eliminated by XLA: six bypassed lm_head FP8 metadata arrays and the incoming
+learning-rate hyperparameter. Native LR is fixed by its constant schedule.
+
+CARRIED_REFERENCE.json is the compact frozen approval artifact for the recorded
+local evidence. Raw carried HLO hashes differ from the earlier fresh run because
+source-file and stack-frame provenance changed. Its normalization rule explicitly
+removes those provenance differences and compares the entire remaining scheduled
+module, including computation symbols, operands, types, constants and order.
+It does not assert that the raw HLO bytes match the old artifact.
+
+DIAGNOSTIC_POWERS.json/HLO are explicitly separate auxiliary compilations. They
+do not add outputs to or change the canonical training-step compilation.
+Native execution records and byte repeatability are not cryptographic proofs.
