@@ -1,0 +1,73 @@
+# Verbatim lines of MREF KAT v2 (d0 v4 sha256 101d8136, DEV until the lead stamps d0): block 70e381ab45f0, ragged b5482174d2c1, unstack 70763409eff3 (sha256 prefixes). Byte targets for the MGLUE cell, table, group and slot functions (R-274: KAT files only).
+CELLS dprime=3 ncells=16 labelled=0,1,2,3,4,5,6,7,8,9,10,11 unlabelled=12,13,14,15
+CELLS dprime=4 ncells=32 labelled=0,1,2,3,4,8,9,10,11,12,16,17,18,19,20 unlabelled=5,6,7,13,14,15,21,22,23,24,25,26,27,28,29,30,31
+CELLS dprime=5 ncells=32 labelled=0,1,2,3,4,5,8,9,10,11,12,13,16,17,18,19,20,21 unlabelled=6,7,14,15,22,23,24,25,26,27,28,29,30,31
+CELLS dprime=6 ncells=32 labelled=0,1,2,3,4,5,6,8,9,10,11,12,13,14,16,17,18,19,20,21,22 unlabelled=7,15,23,24,25,26,27,28,29,30,31
+CELLS dprime=7 ncells=32 labelled=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23 unlabelled=24,25,26,27,28,29,30,31
+TABLE class=weight_DS_b d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=cast_DS_plain d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=requant d_j=3 dprime_j=3 dprime_t=4 cells_j=16 cells_t=32
+TABLE class=inner_product_DS d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=exp_blocks_E3 d_j=4 dprime_j=4 dprime_t=5 cells_j=32 cells_t=32
+TABLE class=exp_epilogue d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=N3_d2 d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=N3_d3 d_j=3 dprime_j=3 dprime_t=4 cells_j=16 cells_t=32
+TABLE class=N3_d4 d_j=4 dprime_j=4 dprime_t=5 cells_j=32 cells_t=32
+TABLE class=D_claim_batch_DB d_j=2 dprime_j=2 dprime_t=3 cells_j=formD cells_t=16
+TABLE class=B1_mlp_h d_j=3 dprime_j=3 dprime_t=4 cells_j=16 cells_t=32
+TABLE class=FT_stacked_level d_j=2 dprime_j=2 dprime_t=4 cells_j=formD cells_t=32
+TABLE class=probe_e2 d_j=2 dprime_j=2 dprime_t=4 cells_j=formD cells_t=32
+GROUPS case=n5_g3 n=5 groups=3 dead=- t_g=4,3,2 result=ok
+GROUPS case=n5_pad2_g3 n=5 groups=3 dead=0,1 t_g=4,3,2 result=ok
+GROUPS case=n5_pad2_g4 n=5 groups=4 dead=0,1 t_g=- result=R2 (name OWED, SPEC): t_g = 1 not live
+GROUPS case=n23_pad5_g18 n=23 groups=18 dead=0,1,2,3,4 t_g=22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5 result=ok
+RCFRAME name=T1_padded k=1 cells=16 frame_offset(log_n=31)=2146926592 used=16
+RCFRAME name=T2 k=1 cells=16 frame_offset(log_n=31)=2146926592 used=16
+RCFRAME name=T3_pad1 k=2 cells=32 frame_offset(log_n=31)=2146926592 used=32
+RCFRAME name=T4 k=2 cells=32 frame_offset(log_n=31)=2146926592 used=32
+RCFRAME name=T5_k3 k=3 cells=64 frame_offset(log_n=31)=2146926592 used=64
+RCFRAME name=T3_sigma_gen k=2 cells=32 frame_offset(log_n=31)=2146926592 used=32
+RCFRAMES case=ks_3_5_5_2 ks=3,5,5,2 offsets=2146927104,2146926592,2146926848,2146927168 used=608
+RCFRAMES case=ks_9 ks=9 offsets=2146926592 used=4096
+INST name=S_T3_m0 n=2 T=3 k=2 N=4 kinds=NDN m=0 v_last=3 V_f=0
+FTSCGROUP name=S_T3_m0 ref=up0 space=4 f=1 v=3 h=0 c=36,37,38 group_cell(log_n=31)=2146893872
+FTSCGROUP name=S_T3_m0 ref=up1 space=4 f=1 v=3 h=1 c=39,40,41 group_cell(log_n=31)=2146893876
+FTSCGROUP name=S_T3_m0 ref=uq0 space=4 f=1 v=3 h=2 c=42,43,44 group_cell(log_n=31)=2146893880
+FTSCGROUP name=S_T3_m0 ref=uq1 space=4 f=1 v=3 h=3 c=45,46,47 group_cell(log_n=31)=2146893884
+INST name=S_T3_m2 n=2 T=3 k=2 N=4 kinds=NDN m=2 v_last=5 V_f=3
+FTSCGROUP name=S_T3_m2 ref=up0 space=4 f=1 v=5 h=0 c=60,61,62 group_cell(log_n=31)=2146893952
+FTSCGROUP name=S_T3_m2 ref=up1 space=4 f=1 v=5 h=1 c=63,64,65 group_cell(log_n=31)=2146893956
+FTSCGROUP name=S_T3_m2 ref=uq0 space=4 f=1 v=5 h=2 c=66,67,68 group_cell(log_n=31)=2146893960
+FTSCGROUP name=S_T3_m2 ref=uq1 space=4 f=1 v=5 h=3 c=69,70,71 group_cell(log_n=31)=2146893964
+INST name=S_T1 n=2 T=1 k=1 N=3 kinds=D m=0 v_last=2 V_f=7
+FTSCGROUP name=S_T1 ref=up0 space=4 f=1 v=2 h=0 c=24,25,26 group_cell(log_n=31)=2146893968
+FTSCGROUP name=S_T1 ref=up1 space=4 f=1 v=2 h=1 c=27,28,29 group_cell(log_n=31)=2146893972
+FTSCGROUP name=S_T1 ref=uq0 space=4 f=1 v=2 h=2 c=30,31,32 group_cell(log_n=31)=2146893976
+FTSCGROUP name=S_T1 ref=uq1 space=4 f=1 v=2 h=3 c=33,34,35 group_cell(log_n=31)=2146893980
+INST name=S_T2 n=3 T=2 k=1 N=4 kinds=DN m=1 v_last=4 V_f=11
+FTSCGROUP name=S_T2 ref=up0 space=4 f=1 v=4 h=0 c=48,49,50 group_cell(log_n=31)=2146894064
+FTSCGROUP name=S_T2 ref=up1 space=4 f=1 v=4 h=1 c=51,52,53 group_cell(log_n=31)=2146894068
+FTSCGROUP name=S_T2 ref=uq0 space=4 f=1 v=4 h=2 c=54,55,56 group_cell(log_n=31)=2146894072
+FTSCGROUP name=S_T2 ref=uq1 space=4 f=1 v=4 h=3 c=57,58,59 group_cell(log_n=31)=2146894076
+INST name=S_T4 n=2 T=4 k=2 N=4 kinds=NNDD m=2 v_last=6 V_f=2
+FTSCGROUP name=S_T4 ref=up0 space=4 f=1 v=6 h=0 c=72,73,74 group_cell(log_n=31)=2146893952
+FTSCGROUP name=S_T4 ref=up1 space=4 f=1 v=6 h=1 c=75,76,77 group_cell(log_n=31)=2146893956
+FTSCGROUP name=S_T4 ref=uq0 space=4 f=1 v=6 h=2 c=78,79,80 group_cell(log_n=31)=2146893960
+FTSCGROUP name=S_T4 ref=uq1 space=4 f=1 v=6 h=3 c=81,82,83 group_cell(log_n=31)=2146893964
+INST name=S_T5 n=2 T=5 k=3 N=5 kinds=NDNND m=1 v_last=3 V_f=20
+FTSCGROUP name=S_T5 ref=up0 space=4 f=1 v=3 h=0 c=36,37,38 group_cell(log_n=31)=2146894192
+FTSCGROUP name=S_T5 ref=up1 space=4 f=1 v=3 h=1 c=39,40,41 group_cell(log_n=31)=2146894196
+FTSCGROUP name=S_T5 ref=uq0 space=4 f=1 v=3 h=2 c=42,43,44 group_cell(log_n=31)=2146894200
+FTSCGROUP name=S_T5 ref=uq1 space=4 f=1 v=3 h=3 c=45,46,47 group_cell(log_n=31)=2146894204
+SLOTRS q=0 log_n=31 group_cell=2146828288 label_kind=fasr.zf.scal.v1 cells=2146828288..2146828291
+SLOTRS q=1 log_n=31 group_cell=2146828292 label_kind=fasr.zf.scal.v1 cells=2146828292..2146828295
+SLOTRS q=31 log_n=31 group_cell=2146828412 label_kind=fasr.zf.scal.v1 cells=2146828412..2146828415
+SLOTRS q=7483 log_n=31 group_cell=2146858220 label_kind=fasr.zf.scal.v1 cells=2146858220..2146858223
+SLOT region=R-B log_n=26 R_i=0 j=0 frame=66060288 block16_cells=66060288..66060303 high16_zero=66060304..66060319
+SLOT region=R-B log_n=26 R_i=0 j=22 frame=66060992 block16_cells=66060992..66061007 high16_zero=66061008..66061023
+SLOT region=R-B log_n=26 R_i=23 j=0 frame=66061024 block16_cells=66061024..66061039 high16_zero=66061040..66061055
+SLOT region=R-B log_n=26 R_i=1000 j=7 frame=66092512 block16_cells=66092512..66092527 high16_zero=66092528..66092543
+SLOT region=R-B log_n=31 R_i=0 j=0 frame=2146435072 block16_cells=2146435072..2146435087 high16_zero=2146435088..2146435103
+SLOT region=R-B log_n=31 R_i=0 j=22 frame=2146435776 block16_cells=2146435776..2146435791 high16_zero=2146435792..2146435807
+SLOT region=R-B log_n=31 R_i=23 j=0 frame=2146435808 block16_cells=2146435808..2146435823 high16_zero=2146435824..2146435839
+SLOT region=R-B log_n=31 R_i=1000 j=7 frame=2146467296 block16_cells=2146467296..2146467311 high16_zero=2146467312..2146467327

@@ -1,0 +1,243 @@
+# C2' KAT-MSC1: the block term of the masked sum-check, form D
+# version: c2p-kat msc1 v1 (RPCS, MSC block form D; spec v1.4.1 11.6 (e) with the RSND/p_msc_deg.txt 6 T1 text and skeptic fixes Y1, Y2, Y4)
+# E = GF(p)[X]/(X^3 - 7), p = 2^64 - 2^32 + 1. An E value is (c0,c1,c2), each a canonical u64 as 16 hex
+#   digits; its bytes are the 3 limbs, each u64 little-endian, c0 first.
+# eq(z, b) = prod_k (z_k if b_k = 1 else 1 - z_k) over the 4 block variables; variable 0 = block index bit 0
+#   (cell index i = pos + 4 t: pos = i & 3 in bits 0-1, t = i >> 2 in bits 2-3).
+# pos(e) = (0, 1, 3) for e = 0, 1, 2. Weight of cell i = g^popcount(pos) X^t (so 1, g, g, g^2 on pos 0..3).
+# 1 + g != 0: 1 term, point (zg, zg, z1, z2), zg = g * (1 + g)^-1 (field inverse), z1 = X/(1 + X),
+#   z2 = X^2/(1 + X^2), coef = (1 + g)^2 (1 + X)(1 + X^2).
+# 1 + g = 0 (g = -1): 4 terms at (b0, b1, z1, z2), coef = g^(b0 + b1) (1 + X)(1 + X^2); each is its own term and
+#   n_terms counts them. TERM lines list them in (b0,b1) order; SORTED lines list the same terms sorted by
+#   their encoded bytes (u32 oracle=6 ++ u64 block offset ++ u32 log_size=4 ++ 4 points ++ coef, LE),
+#   as 11.6 (b) sorts them, for the block at proof-wide round 0 (offset 8912896).
+# W i: weight of cell i from the spec formula (direct) and from the sum of the terms (terms); they must be equal.
+CONST X3=7 one_plus_X=(0000000000000001,0000000000000001,0000000000000000) one_plus_X2=(0000000000000001,0000000000000000,0000000000000001)
+G name=g_sample g=(0000000000000003,0000000000000001,0000000000000004) one_plus_g=(0000000000000004,0000000000000001,0000000000000004) terms=1
+TERM g_sample n=0 point=[(6674189bd241ce40,65eb22819bafbfcd,c0111ec286d241cf),(6674189bd241ce40,65eb22819bafbfcd,c0111ec286d241cf),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(000000000000066f,00000000000004ef,00000000000001c8)
+SORTED g_sample rank=0 term=0 bytes=0600000000008800000000000400000040ce41d29b187466cdbfaf9b8122eb65cf41d286c21e11c040ce41d29b187466cdbfaf9b8122eb65cf41d286c21e11c0010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae47616f06000000000000ef04000000000000c801000000000000
+W g_sample i=0 pos=0 t=0 direct=(0000000000000001,0000000000000000,0000000000000000) terms=(0000000000000001,0000000000000000,0000000000000000)
+W g_sample i=1 pos=1 t=0 direct=(0000000000000003,0000000000000001,0000000000000004) terms=(0000000000000003,0000000000000001,0000000000000004)
+W g_sample i=2 pos=2 t=0 direct=(0000000000000003,0000000000000001,0000000000000004) terms=(0000000000000003,0000000000000001,0000000000000004)
+W g_sample i=3 pos=3 t=0 direct=(0000000000000041,0000000000000076,0000000000000019) terms=(0000000000000041,0000000000000076,0000000000000019)
+W g_sample i=4 pos=0 t=1 direct=(0000000000000000,0000000000000001,0000000000000000) terms=(0000000000000000,0000000000000001,0000000000000000)
+W g_sample i=5 pos=1 t=1 direct=(000000000000001c,0000000000000003,0000000000000001) terms=(000000000000001c,0000000000000003,0000000000000001)
+W g_sample i=6 pos=2 t=1 direct=(000000000000001c,0000000000000003,0000000000000001) terms=(000000000000001c,0000000000000003,0000000000000001)
+W g_sample i=7 pos=3 t=1 direct=(00000000000000af,0000000000000041,0000000000000076) terms=(00000000000000af,0000000000000041,0000000000000076)
+W g_sample i=8 pos=0 t=2 direct=(0000000000000000,0000000000000000,0000000000000001) terms=(0000000000000000,0000000000000000,0000000000000001)
+W g_sample i=9 pos=1 t=2 direct=(0000000000000007,000000000000001c,0000000000000003) terms=(0000000000000007,000000000000001c,0000000000000003)
+W g_sample i=10 pos=2 t=2 direct=(0000000000000007,000000000000001c,0000000000000003) terms=(0000000000000007,000000000000001c,0000000000000003)
+W g_sample i=11 pos=3 t=2 direct=(000000000000033a,00000000000000af,0000000000000041) terms=(000000000000033a,00000000000000af,0000000000000041)
+W g_sample i=12 pos=0 t=3 direct=(0000000000000007,0000000000000000,0000000000000000) terms=(0000000000000007,0000000000000000,0000000000000000)
+W g_sample i=13 pos=1 t=3 direct=(0000000000000015,0000000000000007,000000000000001c) terms=(0000000000000015,0000000000000007,000000000000001c)
+W g_sample i=14 pos=2 t=3 direct=(0000000000000015,0000000000000007,000000000000001c) terms=(0000000000000015,0000000000000007,000000000000001c)
+W g_sample i=15 pos=3 t=3 direct=(00000000000001c7,000000000000033a,00000000000000af) terms=(00000000000001c7,000000000000033a,00000000000000af)
+G name=g_minus1 g=(ffffffff00000000,0000000000000000,0000000000000000) one_plus_g=(0000000000000000,0000000000000000,0000000000000000) terms=4
+TERM g_minus1 n=0 point=[(0000000000000000,0000000000000000,0000000000000000),(0000000000000000,0000000000000000,0000000000000000),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(0000000000000008,0000000000000001,0000000000000001)
+TERM g_minus1 n=1 point=[(0000000000000001,0000000000000000,0000000000000000),(0000000000000000,0000000000000000,0000000000000000),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(fffffffefffffff9,ffffffff00000000,ffffffff00000000)
+TERM g_minus1 n=2 point=[(0000000000000000,0000000000000000,0000000000000000),(0000000000000001,0000000000000000,0000000000000000),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(fffffffefffffff9,ffffffff00000000,ffffffff00000000)
+TERM g_minus1 n=3 point=[(0000000000000001,0000000000000000,0000000000000000),(0000000000000001,0000000000000000,0000000000000000),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(0000000000000008,0000000000000001,0000000000000001)
+SORTED g_minus1 rank=0 term=0 bytes=06000000000088000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae4761080000000000000001000000000000000100000000000000
+SORTED g_minus1 rank=1 term=2 bytes=06000000000088000000000004000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae4761f9fffffffeffffff00000000ffffffff00000000ffffffff
+SORTED g_minus1 rank=2 term=1 bytes=06000000000088000000000004000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae4761f9fffffffeffffff00000000ffffffff00000000ffffffff
+SORTED g_minus1 rank=3 term=3 bytes=06000000000088000000000004000000010000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae4761080000000000000001000000000000000100000000000000
+W g_minus1 i=0 pos=0 t=0 direct=(0000000000000001,0000000000000000,0000000000000000) terms=(0000000000000001,0000000000000000,0000000000000000)
+W g_minus1 i=1 pos=1 t=0 direct=(ffffffff00000000,0000000000000000,0000000000000000) terms=(ffffffff00000000,0000000000000000,0000000000000000)
+W g_minus1 i=2 pos=2 t=0 direct=(ffffffff00000000,0000000000000000,0000000000000000) terms=(ffffffff00000000,0000000000000000,0000000000000000)
+W g_minus1 i=3 pos=3 t=0 direct=(0000000000000001,0000000000000000,0000000000000000) terms=(0000000000000001,0000000000000000,0000000000000000)
+W g_minus1 i=4 pos=0 t=1 direct=(0000000000000000,0000000000000001,0000000000000000) terms=(0000000000000000,0000000000000001,0000000000000000)
+W g_minus1 i=5 pos=1 t=1 direct=(0000000000000000,ffffffff00000000,0000000000000000) terms=(0000000000000000,ffffffff00000000,0000000000000000)
+W g_minus1 i=6 pos=2 t=1 direct=(0000000000000000,ffffffff00000000,0000000000000000) terms=(0000000000000000,ffffffff00000000,0000000000000000)
+W g_minus1 i=7 pos=3 t=1 direct=(0000000000000000,0000000000000001,0000000000000000) terms=(0000000000000000,0000000000000001,0000000000000000)
+W g_minus1 i=8 pos=0 t=2 direct=(0000000000000000,0000000000000000,0000000000000001) terms=(0000000000000000,0000000000000000,0000000000000001)
+W g_minus1 i=9 pos=1 t=2 direct=(0000000000000000,0000000000000000,ffffffff00000000) terms=(0000000000000000,0000000000000000,ffffffff00000000)
+W g_minus1 i=10 pos=2 t=2 direct=(0000000000000000,0000000000000000,ffffffff00000000) terms=(0000000000000000,0000000000000000,ffffffff00000000)
+W g_minus1 i=11 pos=3 t=2 direct=(0000000000000000,0000000000000000,0000000000000001) terms=(0000000000000000,0000000000000000,0000000000000001)
+W g_minus1 i=12 pos=0 t=3 direct=(0000000000000007,0000000000000000,0000000000000000) terms=(0000000000000007,0000000000000000,0000000000000000)
+W g_minus1 i=13 pos=1 t=3 direct=(fffffffefffffffa,0000000000000000,0000000000000000) terms=(fffffffefffffffa,0000000000000000,0000000000000000)
+W g_minus1 i=14 pos=2 t=3 direct=(fffffffefffffffa,0000000000000000,0000000000000000) terms=(fffffffefffffffa,0000000000000000,0000000000000000)
+W g_minus1 i=15 pos=3 t=3 direct=(0000000000000007,0000000000000000,0000000000000000) terms=(0000000000000007,0000000000000000,0000000000000000)
+G name=g_generic g=(00000000deadbeef,00000000cafebabe,0123456789abcdef) one_plus_g=(00000000deadbef0,00000000cafebabe,0123456789abcdef) terms=1
+TERM g_generic n=0 point=[(10d2c86f0a819bb8,ad7802dd96e55426,481ff5fc11cdd74e),(10d2c86f0a819bb8,ad7802dd96e55426,481ff5fc11cdd74e),(1fffffffe0000001,dfffffff20000001,1fffffffe0000000),(9eb851eae6666668,570a3d704ccccccd,6147ae141999999a)] coef=(7e03af64cd82e5ce,3c52f6d3f8ff46bc,b36aad08bb96ece1)
+SORTED g_generic rank=0 term=0 bytes=06000000000088000000000004000000b89b810a6fc8d2102654e596dd0278ad4ed7cd11fcf51f48b89b810a6fc8d2102654e596dd0278ad4ed7cd11fcf51f48010000e0ffffff1f01000020ffffffdf000000e0ffffff1f686666e6ea51b89ecdcccc4c703d0a579a99991914ae4761cee582cd64af037ebc46fff8d3f6523ce1ec96bb08ad6ab3
+W g_generic i=0 pos=0 t=0 direct=(0000000000000001,0000000000000000,0000000000000000) terms=(0000000000000001,0000000000000000,0000000000000000)
+W g_generic i=1 pos=1 t=0 direct=(00000000deadbeef,00000000cafebabe,0123456789abcdef) terms=(00000000deadbeef,00000000cafebabe,0123456789abcdef)
+W g_generic i=2 pos=2 t=0 direct=(00000000deadbeef,00000000cafebabe,0123456789abcdef) terms=(00000000deadbeef,00000000cafebabe,0123456789abcdef)
+W g_generic i=3 pos=3 t=0 direct=(3dd3daebe48b023a,6f1a43ee02cc6c20,7e8906f5dcc53588) terms=(3dd3daebe48b023a,6f1a43ee02cc6c20,7e8906f5dcc53588)
+W g_generic i=4 pos=0 t=1 direct=(0000000000000000,0000000000000001,0000000000000000) terms=(0000000000000000,0000000000000001,0000000000000000)
+W g_generic i=5 pos=1 t=1 direct=(07f6e5d4c3b2a189,00000000deadbeef,00000000cafebabe) terms=(07f6e5d4c3b2a189,00000000deadbeef,00000000cafebabe)
+W g_generic i=6 pos=2 t=1 direct=(07f6e5d4c3b2a189,00000000deadbeef,00000000cafebabe) terms=(07f6e5d4c3b2a189,00000000deadbeef,00000000cafebabe)
+W g_generic i=7 pos=3 t=1 direct=(75bf30bc096476b5,3dd3daebe48b023a,6f1a43ee02cc6c20) terms=(75bf30bc096476b5,3dd3daebe48b023a,6f1a43ee02cc6c20)
+W g_generic i=8 pos=0 t=2 direct=(0000000000000000,0000000000000000,0000000000000001) terms=(0000000000000000,0000000000000000,0000000000000001)
+W g_generic i=9 pos=1 t=2 direct=(000000058cf71b32,07f6e5d4c3b2a189,00000000deadbeef) terms=(000000058cf71b32,07f6e5d4c3b2a189,00000000deadbeef)
+W g_generic i=10 pos=2 t=2 direct=(000000058cf71b32,07f6e5d4c3b2a189,00000000deadbeef) terms=(000000058cf71b32,07f6e5d4c3b2a189,00000000deadbeef)
+W g_generic i=11 pos=3 t=2 direct=(09b7db851396f4dd,75bf30bc096476b5,3dd3daebe48b023a) terms=(09b7db851396f4dd,75bf30bc096476b5,3dd3daebe48b023a)
+W g_generic i=12 pos=0 t=3 direct=(0000000000000007,0000000000000000,0000000000000000) terms=(0000000000000007,0000000000000000,0000000000000000)
+W g_generic i=13 pos=1 t=3 direct=(0000000616c03889,000000058cf71b32,07f6e5d4c3b2a189) terms=(0000000616c03889,000000058cf71b32,07f6e5d4c3b2a189)
+W g_generic i=14 pos=2 t=3 direct=(0000000616c03889,000000058cf71b32,07f6e5d4c3b2a189) terms=(0000000616c03889,000000058cf71b32,07f6e5d4c3b2a189)
+W g_generic i=15 pos=3 t=3 direct=(b0cafc743fcd0f95,09b7db851396f4dd,75bf30bc096476b5) terms=(b0cafc743fcd0f95,09b7db851396f4dd,75bf30bc096476b5)
+# CELLMAP: instance id 5, first proof-wide round 100, k = 17; 153 labelled cells in 17 blocks.
+# cell = 8912896 + 16 (first + j) + pos(e) + 4 t; label (kind fasr.sc.mask.v1, a = 0, b = inst, c) with
+#   c = 3 (3 j + e) + t (a counter, not the cell offset). Cells at pos 2 or t = 3 are 0 and have no label.
+# label bytes: kind[16] = 'fasr.sc.mask.v1' ++ 0x00, then u32 a, u32 b, u64 c, all LE (same layout as the
+#   pad label, kind swapped); value = keyed_hash(seed, label) as LE u256 mod p. SEED = bytes 0..31.
+CELLMAP inst=5 first_round=100 k=17 cells=153 blocks=17
+CELL j=0 e=0 t=0 cell=8914496 block=100 in_block=0 c=0 value=f156a4548cfdd58f
+CELL j=0 e=0 t=1 cell=8914500 block=100 in_block=4 c=1 value=05bc86ca90e7d42c
+CELL j=0 e=0 t=2 cell=8914504 block=100 in_block=8 c=2 value=577980994d113a4f
+CELL j=0 e=1 t=0 cell=8914497 block=100 in_block=1 c=3 value=ec08c669d8c51034
+CELL j=0 e=1 t=1 cell=8914501 block=100 in_block=5 c=4 value=bbf6a03c36568b28
+CELL j=0 e=1 t=2 cell=8914505 block=100 in_block=9 c=5 value=bb24ea1ec2829510
+CELL j=0 e=2 t=0 cell=8914499 block=100 in_block=3 c=6 value=f00fc3ba31d2bde8
+CELL j=0 e=2 t=1 cell=8914503 block=100 in_block=7 c=7 value=49ff6b47dd084ef3
+CELL j=0 e=2 t=2 cell=8914507 block=100 in_block=11 c=8 value=7c676fbed9eeb76b
+CELL j=1 e=0 t=0 cell=8914512 block=101 in_block=0 c=9 value=b59b6dba38f497cd
+CELL j=1 e=0 t=1 cell=8914516 block=101 in_block=4 c=10 value=498e9c1aa56213e1
+CELL j=1 e=0 t=2 cell=8914520 block=101 in_block=8 c=11 value=d20ce39204c55818
+CELL j=1 e=1 t=0 cell=8914513 block=101 in_block=1 c=12 value=cdd950f655909b80
+CELL j=1 e=1 t=1 cell=8914517 block=101 in_block=5 c=13 value=ac34a85aba00fbf9
+CELL j=1 e=1 t=2 cell=8914521 block=101 in_block=9 c=14 value=171e5b3ce975d094
+CELL j=1 e=2 t=0 cell=8914515 block=101 in_block=3 c=15 value=0126b7ce9b18b39b
+CELL j=1 e=2 t=1 cell=8914519 block=101 in_block=7 c=16 value=2b63ce06ed7402f8
+CELL j=1 e=2 t=2 cell=8914523 block=101 in_block=11 c=17 value=68fede0515e3068c
+CELL j=2 e=0 t=0 cell=8914528 block=102 in_block=0 c=18 value=01a95909385d4444
+CELL j=2 e=0 t=1 cell=8914532 block=102 in_block=4 c=19 value=7ff34692087cd3e9
+CELL j=2 e=0 t=2 cell=8914536 block=102 in_block=8 c=20 value=7a4e6b7d27fd2f33
+CELL j=2 e=1 t=0 cell=8914529 block=102 in_block=1 c=21 value=b215534927071b8a
+CELL j=2 e=1 t=1 cell=8914533 block=102 in_block=5 c=22 value=52929af78bb30894
+CELL j=2 e=1 t=2 cell=8914537 block=102 in_block=9 c=23 value=efae3d1a9298f740
+CELL j=2 e=2 t=0 cell=8914531 block=102 in_block=3 c=24 value=f9654958f52bea02
+CELL j=2 e=2 t=1 cell=8914535 block=102 in_block=7 c=25 value=073d80fb604bacf6
+CELL j=2 e=2 t=2 cell=8914539 block=102 in_block=11 c=26 value=4458f69647f41ce4
+CELL j=3 e=0 t=0 cell=8914544 block=103 in_block=0 c=27 value=c8e3b2b133a26fc7
+CELL j=3 e=0 t=1 cell=8914548 block=103 in_block=4 c=28 value=b5a969c399008068
+CELL j=3 e=0 t=2 cell=8914552 block=103 in_block=8 c=29 value=c03f0f21bf4d990a
+CELL j=3 e=1 t=0 cell=8914545 block=103 in_block=1 c=30 value=1713c27e5025e9ba
+CELL j=3 e=1 t=1 cell=8914549 block=103 in_block=5 c=31 value=a4a750e307b7c137
+CELL j=3 e=1 t=2 cell=8914553 block=103 in_block=9 c=32 value=73cfdd9e361b077e
+CELL j=3 e=2 t=0 cell=8914547 block=103 in_block=3 c=33 value=76666143c856153b
+CELL j=3 e=2 t=1 cell=8914551 block=103 in_block=7 c=34 value=0e60e58578e43aab
+CELL j=3 e=2 t=2 cell=8914555 block=103 in_block=11 c=35 value=9e68c5a7cace0c9a
+CELL j=4 e=0 t=0 cell=8914560 block=104 in_block=0 c=36 value=9204eac37432dd51
+CELL j=4 e=0 t=1 cell=8914564 block=104 in_block=4 c=37 value=351972d1da447901
+CELL j=4 e=0 t=2 cell=8914568 block=104 in_block=8 c=38 value=4f82adbef239baa8
+CELL j=4 e=1 t=0 cell=8914561 block=104 in_block=1 c=39 value=284e273b32c534a5
+CELL j=4 e=1 t=1 cell=8914565 block=104 in_block=5 c=40 value=07c12417311ff504
+CELL j=4 e=1 t=2 cell=8914569 block=104 in_block=9 c=41 value=6b0d5bb3b5ba2991
+CELL j=4 e=2 t=0 cell=8914563 block=104 in_block=3 c=42 value=d3ed24c1b49ff0b9
+CELL j=4 e=2 t=1 cell=8914567 block=104 in_block=7 c=43 value=dda2f6df7819d48a
+CELL j=4 e=2 t=2 cell=8914571 block=104 in_block=11 c=44 value=174603595e9b7be0
+CELL j=5 e=0 t=0 cell=8914576 block=105 in_block=0 c=45 value=fde7300da0f91a1f
+CELL j=5 e=0 t=1 cell=8914580 block=105 in_block=4 c=46 value=62fcf080ea42e917
+CELL j=5 e=0 t=2 cell=8914584 block=105 in_block=8 c=47 value=5ca2dcb7d6e2b1a1
+CELL j=5 e=1 t=0 cell=8914577 block=105 in_block=1 c=48 value=c17d1742b63f3bb4
+CELL j=5 e=1 t=1 cell=8914581 block=105 in_block=5 c=49 value=0f6a350262a0daf6
+CELL j=5 e=1 t=2 cell=8914585 block=105 in_block=9 c=50 value=26c9ceac5210a8e6
+CELL j=5 e=2 t=0 cell=8914579 block=105 in_block=3 c=51 value=e8383afbbe346949
+CELL j=5 e=2 t=1 cell=8914583 block=105 in_block=7 c=52 value=105960a8f5f33fda
+CELL j=5 e=2 t=2 cell=8914587 block=105 in_block=11 c=53 value=76649aad58b35f4d
+CELL j=6 e=0 t=0 cell=8914592 block=106 in_block=0 c=54 value=f6254add979c2c33
+CELL j=6 e=0 t=1 cell=8914596 block=106 in_block=4 c=55 value=c372f5ab710fb833
+CELL j=6 e=0 t=2 cell=8914600 block=106 in_block=8 c=56 value=edb6895fc4c44163
+CELL j=6 e=1 t=0 cell=8914593 block=106 in_block=1 c=57 value=bf02f60ff3d2845e
+CELL j=6 e=1 t=1 cell=8914597 block=106 in_block=5 c=58 value=54dd668160ec3639
+CELL j=6 e=1 t=2 cell=8914601 block=106 in_block=9 c=59 value=d3e99f87bc29319a
+CELL j=6 e=2 t=0 cell=8914595 block=106 in_block=3 c=60 value=bf65575826952d34
+CELL j=6 e=2 t=1 cell=8914599 block=106 in_block=7 c=61 value=c61f3cc575046ccd
+CELL j=6 e=2 t=2 cell=8914603 block=106 in_block=11 c=62 value=14325a9e5aa81b08
+CELL j=7 e=0 t=0 cell=8914608 block=107 in_block=0 c=63 value=af64762b7c912524
+CELL j=7 e=0 t=1 cell=8914612 block=107 in_block=4 c=64 value=0912bccec978eaf1
+CELL j=7 e=0 t=2 cell=8914616 block=107 in_block=8 c=65 value=a090dda639d9bc33
+CELL j=7 e=1 t=0 cell=8914609 block=107 in_block=1 c=66 value=3c09495a69c9a78a
+CELL j=7 e=1 t=1 cell=8914613 block=107 in_block=5 c=67 value=b14f4d0f2e3ab94f
+CELL j=7 e=1 t=2 cell=8914617 block=107 in_block=9 c=68 value=82c57480f219eba3
+CELL j=7 e=2 t=0 cell=8914611 block=107 in_block=3 c=69 value=83350a1281605d91
+CELL j=7 e=2 t=1 cell=8914615 block=107 in_block=7 c=70 value=fb8567a810a46e75
+CELL j=7 e=2 t=2 cell=8914619 block=107 in_block=11 c=71 value=586d5ef969bb5a32
+CELL j=8 e=0 t=0 cell=8914624 block=108 in_block=0 c=72 value=2881f732565ef6ba
+CELL j=8 e=0 t=1 cell=8914628 block=108 in_block=4 c=73 value=1339247074fe2547
+CELL j=8 e=0 t=2 cell=8914632 block=108 in_block=8 c=74 value=3fed3c687079f317
+CELL j=8 e=1 t=0 cell=8914625 block=108 in_block=1 c=75 value=ccc0cd641ef19261
+CELL j=8 e=1 t=1 cell=8914629 block=108 in_block=5 c=76 value=8930761c9ed77369
+CELL j=8 e=1 t=2 cell=8914633 block=108 in_block=9 c=77 value=5e754c5c479feabc
+CELL j=8 e=2 t=0 cell=8914627 block=108 in_block=3 c=78 value=c380a0dcbdea091a
+CELL j=8 e=2 t=1 cell=8914631 block=108 in_block=7 c=79 value=8f65798d8300bc86
+CELL j=8 e=2 t=2 cell=8914635 block=108 in_block=11 c=80 value=5dc1b901a7f412e4
+CELL j=9 e=0 t=0 cell=8914640 block=109 in_block=0 c=81 value=1138918fe6979e4a
+CELL j=9 e=0 t=1 cell=8914644 block=109 in_block=4 c=82 value=9db7509f8f7471dc
+CELL j=9 e=0 t=2 cell=8914648 block=109 in_block=8 c=83 value=166e92e0ecae766e
+CELL j=9 e=1 t=0 cell=8914641 block=109 in_block=1 c=84 value=b71f28b2aaca4eea
+CELL j=9 e=1 t=1 cell=8914645 block=109 in_block=5 c=85 value=64d81e486d4dbf7b
+CELL j=9 e=1 t=2 cell=8914649 block=109 in_block=9 c=86 value=303a7d7e33e6cbe8
+CELL j=9 e=2 t=0 cell=8914643 block=109 in_block=3 c=87 value=ccf7a8ef4517511d
+CELL j=9 e=2 t=1 cell=8914647 block=109 in_block=7 c=88 value=757338274513130d
+CELL j=9 e=2 t=2 cell=8914651 block=109 in_block=11 c=89 value=280f6107cc4b28ea
+CELL j=10 e=0 t=0 cell=8914656 block=110 in_block=0 c=90 value=e5df7d61ff7da123
+CELL j=10 e=0 t=1 cell=8914660 block=110 in_block=4 c=91 value=7de841fb6722f99c
+CELL j=10 e=0 t=2 cell=8914664 block=110 in_block=8 c=92 value=edce264badc0ff95
+CELL j=10 e=1 t=0 cell=8914657 block=110 in_block=1 c=93 value=6e7784551e4ac49b
+CELL j=10 e=1 t=1 cell=8914661 block=110 in_block=5 c=94 value=ae341ab1c7afe2fb
+CELL j=10 e=1 t=2 cell=8914665 block=110 in_block=9 c=95 value=b46d6508da393d4e
+CELL j=10 e=2 t=0 cell=8914659 block=110 in_block=3 c=96 value=d65a240b4ebbdb0d
+CELL j=10 e=2 t=1 cell=8914663 block=110 in_block=7 c=97 value=48dd986c8db55e8d
+CELL j=10 e=2 t=2 cell=8914667 block=110 in_block=11 c=98 value=223f5592c2353b71
+CELL j=11 e=0 t=0 cell=8914672 block=111 in_block=0 c=99 value=a16b227837c1b5cb
+CELL j=11 e=0 t=1 cell=8914676 block=111 in_block=4 c=100 value=b05b1d775fe2c24e
+CELL j=11 e=0 t=2 cell=8914680 block=111 in_block=8 c=101 value=5d5aacb58ac2b3e3
+CELL j=11 e=1 t=0 cell=8914673 block=111 in_block=1 c=102 value=22ed33edc95d5490
+CELL j=11 e=1 t=1 cell=8914677 block=111 in_block=5 c=103 value=542e6f17629a28b8
+CELL j=11 e=1 t=2 cell=8914681 block=111 in_block=9 c=104 value=facc841d456696db
+CELL j=11 e=2 t=0 cell=8914675 block=111 in_block=3 c=105 value=fa1a5ac19986a9ac
+CELL j=11 e=2 t=1 cell=8914679 block=111 in_block=7 c=106 value=e499227ddd24fa45
+CELL j=11 e=2 t=2 cell=8914683 block=111 in_block=11 c=107 value=dd39cd1a282a90f4
+CELL j=12 e=0 t=0 cell=8914688 block=112 in_block=0 c=108 value=0d196bee187caefd
+CELL j=12 e=0 t=1 cell=8914692 block=112 in_block=4 c=109 value=9a08883788d15ef8
+CELL j=12 e=0 t=2 cell=8914696 block=112 in_block=8 c=110 value=1a8b1e03c432cba6
+CELL j=12 e=1 t=0 cell=8914689 block=112 in_block=1 c=111 value=4b4459f83f65302d
+CELL j=12 e=1 t=1 cell=8914693 block=112 in_block=5 c=112 value=ef01881ffe44060c
+CELL j=12 e=1 t=2 cell=8914697 block=112 in_block=9 c=113 value=34f620d07175dc7b
+CELL j=12 e=2 t=0 cell=8914691 block=112 in_block=3 c=114 value=8b5bc82ce3e99fb5
+CELL j=12 e=2 t=1 cell=8914695 block=112 in_block=7 c=115 value=883a589a0714336d
+CELL j=12 e=2 t=2 cell=8914699 block=112 in_block=11 c=116 value=920550e4a42de9ad
+CELL j=13 e=0 t=0 cell=8914704 block=113 in_block=0 c=117 value=0135cbb3a6517ea3
+CELL j=13 e=0 t=1 cell=8914708 block=113 in_block=4 c=118 value=d72e6cb2ba53e0f6
+CELL j=13 e=0 t=2 cell=8914712 block=113 in_block=8 c=119 value=b2449bc583084036
+CELL j=13 e=1 t=0 cell=8914705 block=113 in_block=1 c=120 value=c54305ac65098d81
+CELL j=13 e=1 t=1 cell=8914709 block=113 in_block=5 c=121 value=3a253a1dc36f4d7b
+CELL j=13 e=1 t=2 cell=8914713 block=113 in_block=9 c=122 value=b32bc9e771b3f9bf
+CELL j=13 e=2 t=0 cell=8914707 block=113 in_block=3 c=123 value=4da394b6c923bcb8
+CELL j=13 e=2 t=1 cell=8914711 block=113 in_block=7 c=124 value=cedb65b31d14f9d9
+CELL j=13 e=2 t=2 cell=8914715 block=113 in_block=11 c=125 value=4fef81f02e01ec94
+CELL j=14 e=0 t=0 cell=8914720 block=114 in_block=0 c=126 value=645ba9f876452740
+CELL j=14 e=0 t=1 cell=8914724 block=114 in_block=4 c=127 value=baf6dd211c07e749
+CELL j=14 e=0 t=2 cell=8914728 block=114 in_block=8 c=128 value=bd5ff2f054cbc507
+CELL j=14 e=1 t=0 cell=8914721 block=114 in_block=1 c=129 value=0c056a56c3548aeb
+CELL j=14 e=1 t=1 cell=8914725 block=114 in_block=5 c=130 value=95b8d9b7dee0f504
+CELL j=14 e=1 t=2 cell=8914729 block=114 in_block=9 c=131 value=b8750b27cebe8ec3
+CELL j=14 e=2 t=0 cell=8914723 block=114 in_block=3 c=132 value=0d135c939606e59a
+CELL j=14 e=2 t=1 cell=8914727 block=114 in_block=7 c=133 value=4b1f8f06860fa79f
+CELL j=14 e=2 t=2 cell=8914731 block=114 in_block=11 c=134 value=8a43df09179299fc
+CELL j=15 e=0 t=0 cell=8914736 block=115 in_block=0 c=135 value=0df6e3fbadb43ec9
+CELL j=15 e=0 t=1 cell=8914740 block=115 in_block=4 c=136 value=0a45082b1f5df231
+CELL j=15 e=0 t=2 cell=8914744 block=115 in_block=8 c=137 value=167676a99c93f921
+CELL j=15 e=1 t=0 cell=8914737 block=115 in_block=1 c=138 value=28e818dfbdd1a245
+CELL j=15 e=1 t=1 cell=8914741 block=115 in_block=5 c=139 value=aa3838fffd16ffa3
+CELL j=15 e=1 t=2 cell=8914745 block=115 in_block=9 c=140 value=ebd559ca12aed3f3
+CELL j=15 e=2 t=0 cell=8914739 block=115 in_block=3 c=141 value=77b0f9517304aad1
+CELL j=15 e=2 t=1 cell=8914743 block=115 in_block=7 c=142 value=0d0e8f05423abc01
+CELL j=15 e=2 t=2 cell=8914747 block=115 in_block=11 c=143 value=7298ed12d5509ff4
+CELL j=16 e=0 t=0 cell=8914752 block=116 in_block=0 c=144 value=1b40ec3c933fa6b5
+CELL j=16 e=0 t=1 cell=8914756 block=116 in_block=4 c=145 value=2a877dadb7de8b70
+CELL j=16 e=0 t=2 cell=8914760 block=116 in_block=8 c=146 value=945fc5a8292dd4da
+CELL j=16 e=1 t=0 cell=8914753 block=116 in_block=1 c=147 value=7ff1776954989267
+CELL j=16 e=1 t=1 cell=8914757 block=116 in_block=5 c=148 value=35c0ac54b075771b
+CELL j=16 e=1 t=2 cell=8914761 block=116 in_block=9 c=149 value=6485cca29c3b4ff0
+CELL j=16 e=2 t=0 cell=8914755 block=116 in_block=3 c=150 value=7f70f8ab69e52d1c
+CELL j=16 e=2 t=1 cell=8914759 block=116 in_block=7 c=151 value=9a4acdbd7f421026
+CELL j=16 e=2 t=2 cell=8914763 block=116 in_block=11 c=152 value=a630767d7629c4f3
+ZEROCELLS rounds=0,16 count=14 cells=8914498,8914502,8914506,8914508,8914509,8914510,8914511,8914754,8914758,8914762,8914764,8914765,8914766,8914767
+# SCHEDULE: instances (id 0, k = 11), (id 1, k = 6), (id 2, k = 17): first rounds are the running sums.
+INSTANCE id=0 k=11 first_round=0 first_cell=8912896 last_cell=8913067 labels=0..98
+INSTANCE id=1 k=6 first_round=11 first_cell=8913072 last_cell=8913163 labels=0..53
+INSTANCE id=2 k=17 first_round=17 first_cell=8913168 last_cell=8913435 labels=0..152
+ROUNDS total=34 slot_end_cell=8913440

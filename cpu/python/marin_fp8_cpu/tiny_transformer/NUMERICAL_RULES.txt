@@ -1,0 +1,90 @@
+TINY TRANSFORMER: PINNED NATIVE COMPILED CPU REFERENCE
+
+Scope
+One fresh model/loss/autodiff/optimizer update kernel using the unmodified Marin
+source at a94af9be66ea7ed6134851fb79fd12f683c21808. This is native execution
+evidence, not a cryptographic proof or the complete distributed Trainer service.
+The existing 512-weight linear-layer reference is preserved separately.
+
+Model
+One decoder block, batch1, sequence4, model width8, MLP width16, vocabulary8,
+one query and one KV head (head width8). No biases. Separate input embeddings
+and output head. Three trainable RMSNorm gains. Total:12 tensors/792 scalars.
+Native scanned/checkpointed layer defaults remain enabled. No QK/hybrid/input
+embedding normalization. RMS epsilon1e-5; default RoPE theta10000/factor1.
+Initialization uses native cfg.build and TrainerState.init with model seed
+20261114 and training seed20261115. Raw initial words are saved; the nominal
+initializer_range field alone does not specify the actual initial weights.
+
+Tokens and loss
+Public deterministic benchmark fixtures: ordinary[0,1,2,3] and repeated[1,1,3,1].
+Token dtype:int32. Causal attention. FP32 loss weights[1,1,1,0]. Native rolled
+next-token targets; the final target is masked. Weighted mean denominator3.
+No z-loss or logit soft cap. No fixed synthetic incoming-gradient seed.
+
+Precision and data flow
+1. Native Marin policy p=f32,c=bfloat16, with no field dtype overrides. Trainable
+   stored masters are FP32; the whole model is cast to BF16 for compute.
+2. Embedding lookup uses the BF16 compute table. Embedding masters remain FP32.
+3. RMSNorm performs the native wider normalization arithmetic, casts the
+   normalized result to the input dtype, then multiplies by the BF16 gain.
+   Gain masters remain FP32. Reproduce the emitted rsqrt/cast/backward sequence;
+   no approximate certificate is substituted here.
+4. All Linear modules are selected by native QuantizationConfig(fp8=True,
+   targets=None,amax_history_length=1024,compute_dtype=None). Seven transformer
+   projections execute the FP8 operator. Their BF16 input/kernel views use native
+   E4M3FN quantization; incoming gradients use E5M2. Native custom VJP returns the
+   prescribed local gradient types; the master-gradient tree is FP32.
+5. Legacy CPU attention resolves JAX_FLASH, then falls back to VANILLA for S4
+   under default block1024. Preserve native Q scaling, RoPE, masks, QK product,
+   softmax, probability cast, PV product and residual operations. Quantizing
+   Linear modules does not quantize the attention-core QK/PV operators.
+6. The MLP uses native gate projection -> SiLU -> multiply by up projection ->
+   down projection, followed by the native residual addition. Nonlinear library
+   operations and their native backward rules are not replaced by approximations.
+7. Native compute_next_token_loss uses activations plus raw output-head weight,
+   bypassing lm_head.__call__ and its FP8 hook. CPU XLA loss with V8 selects the
+   unblocked reference: FP32-preferred head dot, FP32 logits and cross-entropy.
+   The eighth FP8 module exists but is inactive on this loss path.
+8. Reverse-mode autodiff is the native library/custom-VJP computation. This is
+   not differentiation of every discrete rounding function. All12 trainable
+   gradient tensors are stored as FP32 and saved exactly.
+9. Native global norm clipping covers the full trainable gradient tree after
+   gradient-overwrite state is removed. AdamW uses beta1=.9,beta2=.95,epsilon1e-8,
+   clip threshold1,weight decay.1,constant LR6e-4 and zero warmup. The nonzero
+   constant/no-warmup schedule is an explicit fixture setting inherited from
+   the earlier component experiment, not the tutorial's default schedule.
+10.Native default weight-decay masking excludes64 embedding scalars and24 RMS
+   gain scalars.704 projection/head scalars receive decay. Exclusion from decay
+   does not freeze a parameter: embedding/gain gradient updates still occur.
+11.Native FP32 moments and counts begin at zero; the Adam count advances to1.
+   Exact fused master updates/reductions are defined by this compiled program,
+   not by copying the previous512-weight program's operation schedule.
+12.FP8 metadata is stored in FP32 and has a BF16 compute view. Native overwrite
+   updates bypass Adam. Fresh active scales remain1 and histories record amax.
+   Because the output-head hook is unused, native zero cotangents overwrite its
+   three scales from1 to0; its zero histories remain zero. No workaround changes
+   that stock behavior. Only one fresh update is established here.
+
+Compilation boundary and context
+reference.build_step returns(loss,raw_gradients,next_model,next_optimizer_state,
+updates,next_training_key). It splits the training key before the native loss,
+as the Trainer does. One explicit single-device CPU mesh named data; no axis
+mapping or buffer donation. No microbatch/distributed accumulation or averaging.
+
+The exact output tuple is part of the reference: returning diagnostic tensors
+can change compiler fusion. JAXPR, StableHLO, optimized HLO and native object
+files are saved for this canonical tuple. Per-operation rounding, fusion,
+reduction order and FTZ behavior must be recovered from these new records when
+building proof constraints. The records themselves are not a formal refinement
+proof. Do not impose the previous linear fixture's exact-sum lemma or a blanket
+separate-RNE/no-FMA schedule on this different compiled program.
+
+Identity and retention
+CPU_REFERENCE.json/sha256 bind source hashes, installed package versions,
+numerical runtime source/native binaries, harness code, environment and context.
+Public metadata omits host model/capacity and normalizes installation paths.
+Recorded identities are retained in PUBLIC_PROFILE_PROVENANCE.json; this is
+not a new native capture or hardware attestation. Outputs are public development
+fixtures, with named axes, dtypes, shapes, raw little-endian bytes and hashes.
+No cryptographic proofs are generated or benchmarked by this runner.

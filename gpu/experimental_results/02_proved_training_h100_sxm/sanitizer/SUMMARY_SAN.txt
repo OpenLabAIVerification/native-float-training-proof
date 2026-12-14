@@ -1,0 +1,19 @@
+key | file | cu_sha256 | bin_sha256 | kat (count) | memcheck | synccheck | racecheck | initcheck | verdict
+bwd_dsilu | bwd_dsilu.cu | 13b37931d5c8315f | 479d819b045643a3 | PASS (527485) | 0 | 0 | 0 | 0 | PASS
+rope_vjp | rope_vjp.cu | 2293dec23ba89b2b | 788967a8e7374593 | PASS (278636) | 0 | 0 | 0 | 0 | PASS
+ce_grad | ce_grad.cu | 48647dd62c0e812a | ccdae70bc426df09 | PASS (6) | 0 | 0 | 0 | 0 | PASS
+scatter_add | scatter_add.cu | 0538e119746113dd | a9560b93d5d4191f | PASS (8) | 0 | 0 | 0 | 0 | PASS
+fp32_rne | fp32_rne.cu | ad8c1e8abe5c73bb | 587c5bb063b0b64a | PASS (6488385) | 0 | 0 | 0 | 0 | PASS
+scale_a17 | scale_a17.cu | d371f9001e6d46d0 | ab1a96bc98eada71 | PASS (134228506) | 0 | 0 | 0 | 0 | PASS
+recast_a11 | recast_a11.cu | 0d1511e9e4a6fc23 | c6dbdd36c1a03091 | PASS (7829) | 0 | 0 | 0 | 0 | PASS
+bwd_norm_b3 | bwd_norm_b3.cu | 6621801458ed1a63 | d27c35223f972ab7 | PASS (169) | 0 | 0 | 0 | 0 | PASS
+bwd_cast_b3 | bwd_cast_b3.cu | ed325a38218bd286 | 25e494393e4d8c2a | PASS (110100660) | 0 | 0 | 0 | 0 | PASS
+bwd_o2_cast_y | bwd_o2_cast_y.cu | 7f90c2b2e4466b46 | 33dbfaf396cd400d | PASS (78) | 0 | 0 | 0 | 0 | PASS
+bwd_otail_lin | bwd_otail_lin.cu | 8b6470367ac37be5 | 6e31b04de0af603f | PASS (83) | 0 | 0 | 0 | 0 | PASS
+b3_bzc_gpu | b3_bzc_gpu.cu | 5789b61860ae13af | 69e83ad2aa5d7091 | PASS (94) | 0 | 0 | 0 | 0 | PASS
+deg5_zc | deg5_zc.cu | 35f09a3d7dcd3e68 | e6b53720da9deecb | PASS (1373) | 0 | 0 | 0 | 0 | PASS
+rg_table | rg_table.cu | b7e7e49b59a0cade | d996ffaba4730c7f | PASS (64) | 0 | 0 | 0 | 0 | PASS
+a17_pack | opt_lean_pack.cu | e2e5786c97a46da0 | 3e5852019453c3c4 | PASS (81965) | 0 | 0 | 0 | 0 | PASS
+opt_lean_pack | opt_lean_pack.cu | e2e5786c97a46da0 | - | NOT_RUN (needs ol_kat.bin from the Rust reference (absent on the pod)) | - | - | - | - | NOT_RUN
+b3_bwd_wit | b3_bwd_wit.cu | d9cc1ce762efb085 | 7beaca59363842cc | PASS (14788804) | 0 | 0 | 0 | 0 | PASS
+TV_SAN_SWEEP PASS harnesses=16 not_run=1 tool_runs=64

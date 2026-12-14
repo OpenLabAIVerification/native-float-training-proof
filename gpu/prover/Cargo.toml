@@ -1,0 +1,85 @@
+[package]
+name = "zkml-proto"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+# CUDA acceleration via ICICLE. Only buildable on a machine with the CUDA
+# toolkit + cmake (e.g. the cloud GPU VM) -- see scripts/setup_gpu_vm.sh.
+# The local dev machine has no NVIDIA GPU, so this stays off by default
+# and CI/tests run the rayon-parallel CPU backend.
+cuda = ["dep:icicle-runtime", "dep:icicle-core", "dep:icicle-bn254", "dep:icicle-hash", "icicle-bn254/pull_cuda_backend"]
+# Our own in-repo CUDA kernels only (Goldilocks NTT, Keccak-Merkle) WITHOUT the
+# ICICLE bn254 stack -- the WS5 STARK-path GPU work. Compiles cuda/*.cu + links
+# cudart; no network/backend download. Build with PATH=/usr/local/cuda/bin:$PATH.
+cuda_kernels = []
+# The 1:1 port's device test build: defines the C macro ZKML_1TO1_TEST so the
+# test-only kernels in cuda/1to1/ exist. Never for a production build.
+gk_test = ["cuda_kernels"]
+# The walking skeleton's prover (`ZKML_SKEL`): reaches the `fasr_next` harness
+# prover. Never in a verifier build (build.sh builds the verifier apart).
+skel = ["zkml-reduction/test-support"]
+# Test-support: the synthetic fixture proves at the version-3 default with a toy
+# pin manifest (`ZKML_TOY_PIN=1`). Never in a proof or verifier build.
+toy_pin = []
+# GF(p^3) challenge field for the whole port (`goldilocks::Ext`). CPU only:
+# refused with `cuda` or `cuda_kernels` until the GPU kernels take ext3.
+field_k3 = ["zkml-reduction/field_k3", "zkml-verifier/field_k3"]
+# DEV statement byte 0xF4 (Part F rows); never of record.
+stmt_dev = ["zkml-reduction/stmt_dev", "zkml-verifier/stmt_dev"]
+# C2' GPU byte gate only: a given (non-secret) seed and device-upload test entries
+# in cuda/c2p. A proof build never enables it; run_row.sh must refuse it.
+c2p_test_seed = ["cuda_kernels"]
+# Trace of every absorb and squeeze on the port transcript (ZKML_FS_TRACE).
+# Never in a proof or verifier build of record.
+fs_trace = ["zkml-reduction/fs_trace"]
+# LEAK-gate seed hook (D-14S (b)): every OS draw takes a seed derived from
+# ZKML_LEAK_GATE_SEED. TEST BUILDS ONLY: masks become known. run_row.sh refuses it.
+leak_gate_seed = ["cuda_kernels"]
+# Test-only: the mu0 every-round mutant switch in cuda/gl2_sumcheck.cu. A non-test
+# build with it fails to compile (lib.rs); never in a proof or verifier build.
+msc_test_hooks = ["cuda_kernels"]
+# Prints the seed counters at exit (T-SEED); never in a shipping build.
+seed_probe = ["cuda_kernels"]
+# Positive-control prover only (ZKML_FWD_TIE_MUTANT forges a tie column).
+# Never in a proof or verifier build of record.
+test-support = ["zkml-reduction/test-support"]
+
+[dependencies]
+# OS entropy for the Ligero hiding pad (`hash_pcs::fresh_pad`, issue #28).
+# Already in `Cargo.lock` as a transitive dependency; the direct entry is needed
+# only because `ark-std`'s `rand` is built without the `getrandom` feature, so
+# `StdRng::from_entropy` does not exist.
+getrandom = "0.2"
+ark-bn254 = "0.6.0"
+ark-crypto-primitives = { version = "0.6.0", features = ["parallel"] }
+ark-ec = { version = "0.6.0", features = ["parallel"] }
+ark-ff = { version = "0.6.0", features = ["parallel"] }
+ark-poly = { version = "0.6.0", features = ["parallel"] }
+ark-serialize = "0.6.0"
+ark-std = { version = "0.6.0", features = ["parallel"] }
+rayon = "1"
+sha2 = "0.11.0"
+# Keccak-256 (Ethereum-style, 0x01/0x80 padding) for the Ligero Merkle hashing,
+# matching the GPU kernel cuda/keccak_merkle.cu so CPU and GPU roots agree.
+sha3 = "0.11.0"
+serde_json = "1"
+zkml-verifier = { path = "../verifier/zkml-verifier" }
+zkml-reduction = { path = "../verifier/zkml-reduction" }
+
+icicle-runtime = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-core = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-bn254 = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-hash = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+
+[dev-dependencies]
+ark-bn254 = "0.6.0"
+# `test-support` carries `profile::forged_run_or_prover_refusal`, whose callers are
+# this crate's test modules. Dev-only, so it is absent from release builds.
+zkml-reduction = { path = "../verifier/zkml-reduction", features = ["test-support"] }
+
+# Always compiled (build.rs must link against it unconditionally), but it
+# only invokes nvcc when the `cuda` feature is on -- see build.rs.
+[build-dependencies]
+cc = "1"

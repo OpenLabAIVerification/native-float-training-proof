@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+  <rect width="980" height="420" fill="#ffffff" rx="8"/>
+  <text x="28" y="34" font-size="18" font-weight="700" fill="#111827">One Proved Training Step (0xF9) and Cross-Step Handoff (Llama Nano 8M, 8.66M Params)</text>
+  <text x="28" y="54" font-size="12" fill="#4b5563">Blue: public inputs. Amber: state commitments. Slate: GPU prover. Green: standalone CPU verifier.</text>
+
+  <!-- Public inputs -->
+  <rect x="28" y="76" width="210" height="84" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="42" y="98" font-size="13" font-weight="700" fill="#1e3a8a">Statement and Registration</text>
+  <text x="42" y="116" font-size="11" fill="#1e40af">Step index t, recipe hyper words</text>
+  <text x="42" y="132" font-size="11" fill="#1e40af">Registered H_D and batch slot</text>
+  <text x="42" y="148" font-size="11" fill="#1e40af">Roots: MR14, BR14, OR14_in/out</text>
+
+  <!-- Committed state IN -->
+  <rect x="28" y="182" width="210" height="92" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="42" y="204" font-size="13" font-weight="700" fill="#92400e">Committed Start OR14_in</text>
+  <text x="42" y="222" font-size="11" fill="#92400e">FP32 master weights W_t</text>
+  <text x="42" y="238" font-size="11" fill="#92400e">FP32 AdamW moments m_t, v_t</text>
+  <text x="42" y="254" font-size="11" fill="#92400e">WHIR C2' (26,6), 2^19 pads/row</text>
+
+  <!-- Single shared MR14 -->
+  <rect x="28" y="296" width="210" height="92" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="42" y="318" font-size="13" font-weight="700" fill="#92400e">Single Model MR14 (26,6)</text>
+  <text x="42" y="336" font-size="11" fill="#92400e">E4M3 weights (57 tensors, tied E)</text>
+  <text x="42" y="352" font-size="11" fill="#92400e">In-proof A17 scales s_T in [-9,126]</text>
+  <text x="42" y="368" font-size="11" fill="#92400e">Shared by 0xB9 and opt19</text>
+
+  <!-- GPU Prover box -->
+  <rect x="278" y="76" width="404" height="312" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="296" y="100" font-size="14" font-weight="700" fill="#0f172a">GPU Prover: tv_f8_m2_prove (H100 sm_90)</text>
+
+  <!-- 0xB9 fwd + bwd -->
+  <rect x="296" y="116" width="368" height="76" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="310" y="136" font-size="12" font-weight="700" fill="#0f172a">1. In-Process 0xB9 Forward + Backward + B3-L / B3-H</text>
+  <text x="310" y="154" font-size="11" fill="#334155">8 layers (L=8, d=256, 4q/1kv, ffn=1024, V=4096, S=256)</text>
+  <text x="310" y="170" font-size="11" fill="#334155">Commits B3 integer gradients (9.70M words) into BR14</text>
+
+  <!-- BR14 tie -->
+  <rect x="296" y="206" width="368" height="58" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.2"/>
+  <text x="310" y="226" font-size="12" font-weight="700" fill="#92400e">2. BR14 (25,3) Gradient Tie (4,096 pads/row)</text>
+  <text x="310" y="244" font-size="11" fill="#92400e">342 GEMM claims, floor blocks and scatter tie into opt19</text>
+
+  <!-- opt19 -->
+  <rect x="296" y="278" width="368" height="94" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+  <text x="310" y="298" font-size="12" font-weight="700" fill="#0f172a">3. GPU Optimizer: opt19 (19 x (28,6) chunks)</text>
+  <text x="310" y="316" font-size="11" fill="#334155">CastIn + global L2 clip (A10) + exact FP32 AdamW (A9)</text>
+  <text x="310" y="332" font-size="11" fill="#334155">Master FP32-to-E4M3 recast (A11) + in-proof weight A17</text>
+  <text x="310" y="348" font-size="11" fill="#334155">GainFrozen on 4,352 RMSNorm rows; dynamic STEP_T</text>
+
+  <!-- Output state OR14_out -->
+  <rect x="722" y="76" width="230" height="106" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="736" y="98" font-size="13" font-weight="700" fill="#92400e">Next State OR14_out</text>
+  <text x="736" y="116" font-size="11" fill="#92400e">Updated FP32 W_(t+1), m, v</text>
+  <text x="736" y="132" font-size="11" fill="#92400e">Feeds step t+1 directly:</text>
+  <text x="736" y="148" font-size="11" font-weight="700" fill="#92400e">OR14_out(t) == OR14_in(t+1)</text>
+  <text x="736" y="164" font-size="11" fill="#92400e">TVF8STPB step archive</text>
+
+  <!-- Standalone Verifier -->
+  <rect x="722" y="210" width="230" height="178" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="736" y="232" font-size="13" font-weight="700" fill="#065f46">Standalone Verifier (CPU)</text>
+  <text x="736" y="250" font-size="11" fill="#065f46">tv_m2_verify (zero prover code)</text>
+  <text x="736" y="270" font-size="11" fill="#047857">Registered run checks every step</text>
+  <text x="736" y="286" font-size="11" fill="#047857">Requires TVF8STPB + TVOPT19v5</text>
+  <text x="736" y="302" font-size="11" fill="#047857">Checks start root and dataset slots</text>
+  <text x="736" y="318" font-size="11" fill="#047857">Checks link and six handoff rules</text>
+  <text x="736" y="334" font-size="11" fill="#047857">Reports remaining proof conditions</text>
+  <text x="736" y="356" font-size="11" font-weight="700" fill="#065f46">Closed weights, masked proof</text>
+  <text x="736" y="372" font-size="11" font-weight="700" fill="#065f46">Development statement (0xf4)</text>
+
+  <!-- Arrows -->
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <line x1="238" y1="118" x2="276" y2="118" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="238" y1="228" x2="276" y2="228" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="238" y1="340" x2="276" y2="340" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="480" y1="192" x2="480" y2="204" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="480" y1="264" x2="480" y2="276" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="682" y1="128" x2="720" y2="128" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="682" y1="295" x2="720" y2="295" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="837" y1="182" x2="837" y2="208" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+</svg>

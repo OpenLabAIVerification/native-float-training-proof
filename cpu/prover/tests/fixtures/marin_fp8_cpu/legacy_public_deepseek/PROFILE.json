@@ -1,0 +1,149 @@
+{
+  "architecture": {
+    "batch_size": 1,
+    "layers": 1,
+    "mlp_width": 16,
+    "parameters": 792,
+    "sequence_length": 8,
+    "steps": 2,
+    "vocabulary": 8,
+    "width": 8
+  },
+  "baseline_reference_sha256": "403441d5c56e40f16891a705f57fff8cb81b92cd933e7599723f5e00bde57514",
+  "choice_note": "User selected FP32 moment storage and arithmetic; E4M3FN forward/backward and online scaling unchanged",
+  "claims": {
+    "deepseek_gpu_bit_equivalence": false,
+    "deepseek_moment_storage_matched": false,
+    "end_to_end_zero_knowledge": false,
+    "whir": false
+  },
+  "cpu_implementation_sha256": {
+    "__init__.py": "eea887677a1b51351b8d88b2c1bdb00c49cffab2ddae0591d79be5d815d519bf",
+    "backend.py": "732711dc86268053fddefdfb1cb870bb30bb746df5d271871852378cced0fc6f",
+    "dataset.py": "b8396fe102cf2cdd45189f0b59ec178306a5bc7b3416745a5d0e5f0379cc6579",
+    "dataset_s8.py": "697955feace6947012d910c1a674c05a05d571db302598b930c616667bfdfacd",
+    "proof_journal.py": "ecab20c55af842b668761fc45e57433afeb3f039d5326d7088d541afeb66efed",
+    "provenance.py": "ba78f13bfb54509800827b858c074b3c514b61ffc5503e7589b5595db05d23b3",
+    "reference.py": "e437d7f4c691c77207ab7a60f7d81142478e03c62dd496c33f56686286c291d7",
+    "registration.py": "902ce48e6ee87658c527ee9710b9344c0d78930ba22167e36083eb9ff2d85494",
+    "reproduce.py": "bd49d497b357ce97ef03c666f79ff64e98fd8eaa0e5745905690fa639157ad66",
+    "runner.py": "fded0c6bc02182e2bd0f135c408b9fc94f28ba488a32374d167a3dcc14caab31",
+    "verifier.py": "2e1cb26a36b4f7463dc2c09eca1027e9532dc0da34f8858e6f3b2a34eb9e0382"
+  },
+  "data": {
+    "batch_offsets": [
+      0,
+      23
+    ],
+    "batch_selection": "prefix length8; then earliest non-overlapping length8 window whose first7 tokens contain every ID missing from the first window first7 tokens",
+    "corpus": "dlwh/wikitext_2_detokenized",
+    "dataset_root": "29598eca1e850b70740e6f51c37319fa2215ae96964d5d0f9a37d4afa5723752",
+    "frozen_data_artifact_profile_id": "deepseek-v3-inspired-ozaki-cpu-v1",
+    "labels": "left shift within batch; final label0 is masked",
+    "loss_mask": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "padding": false,
+    "preprocessing_root": "d80b4d53f1182e266730ee75441e3b93f6973765d3cd7c31fa1ad16047508061",
+    "revision": "87a6c77d244175cbc883de2afae02f7d894e0ac5",
+    "shuffle": false,
+    "split": "train",
+    "supervised_positions": 14,
+    "tokenizer": "exact UTF8 bytes -> three octal digits per byte; no normalization"
+  },
+  "dot": {
+    "backend": "repository Ozaki-I balanced base-256 all-pairs Goldilocks CPU",
+    "bf16_conversion": "RNE to BF16 first, then signed FTZ of BF16 subnormal output",
+    "dequantization": "RNE32(RNE32(raw_dot * lhs_scale) * rhs_scale)",
+    "finite_domain": "nonfinite input, scale, intermediate, or output is rejected",
+    "fp32_underflow": "FTZ after declared FP32 arithmetic; signed zero preserved",
+    "grid": "E4M3FN integer units 2^-9",
+    "output": {
+      "forward": "BF16 RNE",
+      "input_gradient": "BF16 RNE",
+      "weight_gradient": "FP32"
+    },
+    "per_tile": "exact signed integer dot, then RNE32(S * 2^-18)",
+    "tile_reduction": "ascending contraction tile; separate RNE32 addition from +0"
+  },
+  "initial_object_roots": 9,
+  "initialization": {
+    "FP8_persistent_state": false,
+    "counters": "three int32 positive zeros",
+    "loader": "first prescribed sequence8 window at offset0; next offset23; terminal31",
+    "model_seed": 20261114,
+    "moments": "FP32 positive zero",
+    "training_seed": 20261115
+  },
+  "marin_commit": "a94af9be66ea7ed6134851fb79fd12f683c21808",
+  "new_object_roots_per_step": 7,
+  "non_fp8_operations": "Pinned Marin BF16/FP32 embedding, RMSNorm, RoPE, attention, residual/SiLU, head and native FP32 next-token loss; exact implementation hashes registered",
+  "optimizer": {
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "bias_order": "repeated ascending FP32 beta products through step count; FP32 moments divided by RNE32(1-beta_power)",
+    "clip_norm": 1.0,
+    "clipping_order": "ascending flattened parameter order, FP32 FMA sum(g_i*g_i), RNE32 sqrt; norm<1 retains g, otherwise RNE32(g/norm)",
+    "decay_exclusions": [
+      "embeddings",
+      "normalization gains"
+    ],
+    "direction_order": "RNE32(mhat / RNE32(RNE32(sqrt(vhat))+epsilon)); add separately rounded decay; master=FTZ(FMA(-lr,direction,master)); update=RNE32(-lr*direction)",
+    "epsilon": 1e-08,
+    "gradient_buffers": "FP32",
+    "learning_rate": 0.0006,
+    "masters": "FP32",
+    "moment_order": "m=RNE32(RNE32(beta1*m)+RNE32(RNE32(1-beta1)*g)); v=RNE32(RNE32(beta2*v)+RNE32(RNE32(1-beta2)*RNE32(g*g))); retain FP32",
+    "moment_rounding": "FP32 arithmetic rounding only; no BF16 moment casts",
+    "moment_storage": "FP32",
+    "order": "explicit scalar FP32 operations in profile implementation; master update uses FMA",
+    "schedule": "constant",
+    "weight_decay": 0.1,
+    "workspace": "FP32"
+  },
+  "ozaki_binary_sha256": "819bcd75f64e6807af4f558c083517930c49fdc77eb24e8bc90da000002f42ed",
+  "pcs_binary_sha256": "f06c2cbe86a8ca3869d7d592af00aa219f2b085122fa93b2781c473b63d7d69c",
+  "profile_id": "deepseek-v3-inspired-ozaki-cpu-fp32-moments-s8-v1",
+  "projection_formats": {
+    "forward": "E4M3FN",
+    "input_gradient": "E4M3FN",
+    "weight_gradient": "E4M3FN"
+  },
+  "proof_schedule": "all complete step proofs after both steps; no random sampling",
+  "quantization": {
+    "activation_tile": [
+      1,
+      128
+    ],
+    "backward_input_source": "dequantized cached forward E4M3FN activations, transposed and requantized in contraction orientation",
+    "gradient_source": "incoming BF16 adjoint, quantized separately in each GEMM contraction orientation",
+    "method": "online-current-amax",
+    "partial_tile": "valid elements only; zero padding excluded from amax",
+    "persistent_history": false,
+    "quantized": "RNE-E4M3FN(clamp(RNE32(x / scale), -448, 448))",
+    "scale": "amax == 0 ? 1 : max(RNE32(amax / 448), 2^-126)",
+    "scale_convention": "dequantization multiplier",
+    "weight_block": [
+      128,
+      128
+    ],
+    "zero_sign": "preserve quantized sign; exact-dot cancellation is +0"
+  },
+  "state_objects": [
+    "masters",
+    "m",
+    "v",
+    "counters",
+    "lr",
+    "rng",
+    "loader"
+  ],
+  "version": 3
+}

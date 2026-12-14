@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/marin-community/marin.git",
+  "commit": "a94af9be66ea7ed6134851fb79fd12f683c21808",
+  "python": "3.12.7",
+  "backend": "cpu",
+  "dependency_scope": "Haliax FP8 linear layer and Optax optimizer component; not the complete Marin trainer",
+  "source_directories": ["lib/haliax", "lib/levanter", "lib/marin", "experiments/tutorials"],
+  "optimizer": {
+    "composition": ["clip_by_global_norm", "scale_by_adam", "add_decayed_weights", "scale"],
+    "learning_rate": 0.0006,
+    "learning_rate_schedule": "constant",
+    "warmup": 0,
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "epsilon": 1e-8,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.1,
+    "decayed_parameters": "the single linear weight tensor",
+    "deviation_from_tutorial": "The tutorial's inherited schedule has warmup. This component test explicitly uses constant learning rate and no warmup to exercise a nonzero update."
+  },
+  "precision": {
+    "master_weights": "float32",
+    "compute": "bfloat16",
+    "optimizer_moments": "float32",
+    "fp8_forward": "float8_e4m3fn",
+    "fp8_output_gradient": "float8_e5m2",
+    "scale_scheme": "Haliax delayed per-tensor scaling, history length 1024"
+  },
+  "claims_excluded": ["DeepSeek-V3 numerical equivalence", "GPU bit equivalence", "complete-model execution", "cryptographic proof"]
+}

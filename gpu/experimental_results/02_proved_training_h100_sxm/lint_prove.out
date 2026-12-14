@@ -1,0 +1,15 @@
+PLAN_SOURCE /scratch/tv/PLAN.md (8.5 hyperparameters, 8.0 tokens per step) lr=0.0006 betas=0.9/0.95 eps=1e-08 wd=0.1 clip=1.0 tokens_per_step=8192
+G_STDOUT_ALLOWLIST PASS lines=30 tokens=204 denied=0 unknown_keys=0 debug_metrics=0 warn_unknown=0
+RECIPE_DIFF key=lr plan=0.0006 run=0.0006 status=MATCH
+RECIPE_DIFF key=beta1 plan=0.9 run=0.9 status=MATCH
+RECIPE_DIFF key=beta2 plan=0.95 run=0.95 status=MATCH
+RECIPE_DIFF key=eps plan=1e-08 run=1e-08 status=MATCH
+RECIPE_DIFF key=wd plan=0.1 run=0.1 status=MATCH
+RECIPE_DIFF key=clip plan=1.0 run=1.0 status=MATCH
+RECIPE_DIFF key=tokens_per_step plan=8192 run=256 status=DEV_CUT ruling="D32 DEV cut: S=256 tokens per step (PLAN 8,192)"
+RECIPE_DIFF key=gains plan=trained run=frozen status=DEV_CUT ruling="D32 DEV cut: 17 RMSNorm gains frozen at 1.0 (PLAN: trained)"
+RECIPE_DIFF key=scales plan=tile run=tensor_wide status=DEV_CUT ruling="D32 DEV cut: tensor-wide scales [-9,126] (PLAN D12: tile [-126,126])"
+RECIPE_DIFF key=designs plan=0xb9,0xf9 run=0xb9,0xf9 status=MATCH
+RECIPE_DIFF key=step_t plan=1..2 run=1,2 status=MATCH
+G_RECIPE_DIFF PASS rows=11 dev_cuts=3 record=0
+TV_STDOUT_RECIPE_LINT PASS logs=1 lines=30

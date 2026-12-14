@@ -1,0 +1,15 @@
+[project]
+name = "fasr-training"
+version = "0.1.0"
+description = "Python environment for the fasr_training setup, baseline and check scripts"
+authors = [{ name = "Deepak Buddha" }]
+requires-python = "==3.12.*"
+dependencies = [
+    "datasets",
+    "numpy",
+    "sentencepiece",
+    "torch==2.8.0",
+]
+
+[tool.uv]
+package = false

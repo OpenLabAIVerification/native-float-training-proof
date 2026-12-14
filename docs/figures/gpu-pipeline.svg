@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1013" width="960" height="1013" role="img" aria-labelledby="t d">
+<title id="t">Every training step is proved and verified before the next one runs</title>
+<desc id="d">The H100 prover submits its initial state commitment to the CPU registrar, which checks the approved dataset, records the batch schedule and confirms registration. For each training step (once for M1, twice for M2) the prover runs the forward pass and loss, backward pass, gradient clipping and AdamW, then generates and saves a step proof, submits it to the CPU verifier and continues only if it is verified. After training the registrar supplies the saved registration, and the verifier checks all proofs against it and, for M2, the checkpoint handoff.</desc>
+<style>svg{--bg:#f7f4ec;--panel:#fffdf8;--ink:#203c35;--text:#2b3d36;--muted:#5b6860;--faint:#8d988f;--line:#d4d9cc;--soft:#ebede2;--record:#94680f;--record-soft:#f5ebcf;--verify:#2e6b52;--verify-soft:#e2ece3;--reject:#b5532f;--reject-soft:#f4e0d6}text{font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;fill:var(--text);font-size:14px}.eyebrow{font-size:11px;font-weight:700;letter-spacing:.13em;fill:var(--muted)}.headline{font-size:20px;font-weight:600;fill:var(--ink);letter-spacing:-.01em}.lane{font-size:16px;font-weight:650;fill:var(--ink)}.body{font-size:13px}.boxtext{font-size:13px;fill:var(--ink)}.note{font-size:12px;fill:var(--muted)}.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}.badge{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;font-weight:700;fill:var(--bg)}</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>
+<rect width="960" height="1013" rx="10" fill="var(--bg)"/>
+<rect x="40.0" y="174.0" width="880.0" height="203.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="391.0" width="880.0" height="327.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="40.0" y="732.0" width="880.0" height="215.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<rect x="56.0" y="433.0" width="848.0" height="265.0" rx="6" fill="none" stroke="var(--faint)" stroke-width="1.0" stroke-dasharray="4 4"/>
+<path d="M186.7 156.0V947.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M480.0 156.0V947.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<path d="M773.3 156.0V947.0" stroke="var(--faint)" stroke-width="1.2" stroke-dasharray="3 4" fill="none"/>
+<text x="40.0" y="44.0" class="eyebrow">H100 PROVER · M1 AND M2</text>
+<text x="40.0" y="72.0" class="headline">Every training step is proved and verified before the next one runs</text>
+<rect x="86.7" y="98.0" width="200.0" height="58.0" rx="8" fill="var(--record-soft)" stroke="var(--record)" stroke-width="1.0"/>
+<text x="186.7" y="121.0" class="eyebrow" text-anchor="middle">CPU</text>
+<text x="186.7" y="143.0" class="lane" text-anchor="middle">Registrar</text>
+<rect x="380.0" y="98.0" width="200.0" height="58.0" rx="8" fill="var(--panel)" stroke="var(--line)" stroke-width="1.0"/>
+<text x="480.0" y="121.0" class="eyebrow" text-anchor="middle">H100</text>
+<text x="480.0" y="143.0" class="lane" text-anchor="middle">Prover</text>
+<rect x="673.3" y="98.0" width="200.0" height="58.0" rx="8" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="773.3" y="121.0" class="eyebrow" text-anchor="middle">CPU</text>
+<text x="773.3" y="143.0" class="lane" text-anchor="middle">Verifier</text>
+<rect x="52.0" y="184.0" width="142.3" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="200.0" class="eyebrow">BEFORE TRAINING</text>
+<rect x="222.5" y="217.0" width="221.7" height="19.0" fill="var(--panel)"/>
+<text x="333.3" y="230.0" class="body" text-anchor="middle">Submit initial state commitment</text>
+<path d="M469.0 243.0H188.7" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="480.0" cy="243.0" r="9.5" fill="var(--ink)"/>
+<text x="480.0" y="246.6" class="badge" text-anchor="middle">1</text>
+<rect x="87.6" y="263.0" width="198.1" height="49.0" rx="6" fill="var(--record-soft)" stroke="var(--record)" stroke-width="1.0"/>
+<text x="186.7" y="283.0" class="boxtext" text-anchor="middle">Check approved dataset</text>
+<text x="186.7" y="300.0" class="boxtext" text-anchor="middle">and record batch schedule</text>
+<rect x="263.2" y="323.0" width="140.3" height="19.0" fill="var(--panel)"/>
+<text x="333.3" y="336.0" class="body" text-anchor="middle">Confirm registration</text>
+<path d="M197.7 349.0H478.0" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="349.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="352.6" class="badge" text-anchor="middle">2</text>
+<rect x="52.0" y="401.0" width="142.3" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="417.0" class="eyebrow">DURING TRAINING</text>
+<rect x="64.0" y="437.0" width="237.9" height="23.0" fill="var(--panel)"/>
+<text x="70.0" y="453.0" class="eyebrow">ONCE FOR M1 · TWICE FOR M2</text>
+<rect x="370.9" y="467.0" width="218.3" height="83.0" rx="6" fill="var(--soft)" stroke="var(--line)" stroke-width="1.0"/>
+<text x="384.9" y="487.0" class="boxtext" text-anchor="start">Forward pass and loss</text>
+<text x="384.9" y="504.0" class="boxtext" text-anchor="start">Backward pass</text>
+<text x="384.9" y="521.0" class="boxtext" text-anchor="start">Gradient clipping and AdamW</text>
+<text x="384.9" y="538.0" class="boxtext" text-anchor="start">Generate and save step proof</text>
+<rect x="563.5" y="561.0" width="126.4" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="574.0" class="body" text-anchor="middle">Submit step proof</text>
+<path d="M491.0 587.0H771.3" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="480.0" cy="587.0" r="9.5" fill="var(--ink)"/>
+<text x="480.0" y="590.6" class="badge" text-anchor="middle">3</text>
+<rect x="562.4" y="608.0" width="128.6" height="19.0" fill="var(--panel)"/>
+<text x="626.7" y="621.0" class="body" text-anchor="middle">Verification result</text>
+<path d="M762.3 634.0H482.0" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<circle cx="773.3" cy="634.0" r="9.5" fill="var(--ink)"/>
+<text x="773.3" y="637.6" class="badge" text-anchor="middle">4</text>
+<rect x="376.8" y="654.0" width="206.4" height="32.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<path d="M391.8 670.0l3.6 3.6l7.4-8" fill="none" stroke="var(--verify)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491.0" y="674.0" class="boxtext" text-anchor="middle">Continue only if verified</text>
+<rect x="52.0" y="742.0" width="133.7" height="23.0" fill="var(--panel)"/>
+<text x="58.0" y="758.0" class="eyebrow">AFTER TRAINING</text>
+<rect x="391.3" y="775.0" width="177.4" height="19.0" fill="var(--panel)"/>
+<text x="480.0" y="788.0" class="body" text-anchor="middle">Supply saved registration</text>
+<path d="M197.7 801.0H771.3" fill="none" stroke="var(--ink)" stroke-width="1.4" marker-end="url(#arrow)"/>
+<circle cx="186.7" cy="801.0" r="9.5" fill="var(--ink)"/>
+<text x="186.7" y="804.6" class="badge" text-anchor="middle">5</text>
+<rect x="696.4" y="821.0" width="153.9" height="49.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="773.3" y="841.0" class="boxtext" text-anchor="middle">Verify all proofs</text>
+<text x="773.3" y="858.0" class="boxtext" text-anchor="middle">against registration</text>
+<rect x="702.0" y="880.0" width="142.7" height="49.0" rx="6" fill="var(--verify-soft)" stroke="var(--verify)" stroke-width="1.0"/>
+<text x="773.3" y="900.0" class="boxtext" text-anchor="middle">Check checkpoint</text>
+<text x="773.3" y="917.0" class="boxtext" text-anchor="middle">handoff for M2</text>
+<text x="40.0" y="977.0" class="note">Numbered arrows are messages, in order. Boxes on a lifeline are local work.</text>
+<text x="40.0" y="993.0" class="note">M1 runs the loop once and M2 twice. Only M2 has a checkpoint handoff to check.</text>
+</svg>

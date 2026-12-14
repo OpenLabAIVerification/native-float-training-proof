@@ -1,0 +1,92 @@
+[package]
+name = "zkml-reduction"
+version = "0.1.0"
+edition = "2024"
+
+# **THE AUDITOR'S TRUSTED COMPUTING BASE.**
+#
+# `zkml-verifier` has an EMPTY [dependencies] table and must keep it: that is what
+# makes "a statement here cannot hold a prover handle" a compile error rather than
+# a convention. But the REDUCTION cannot live there. `Goldilocks` is
+# `Fp64<MontBackend<GoldilocksConfig, 1>>` -- an arkworks type -- and the
+# transcript is SHA-256/Keccak. Moving the reduction into `zkml-verifier` would
+# turn `boundary_crate_has_no_dependencies` red; see TCB_SPLIT_MAP.md §2.
+#
+# So the boundary is TWO crates, and the arrow still only points one way:
+#
+#     zkml-verifier   <--   zkml-reduction   <--   zkml-proto
+#     (0 dependencies)      (this crate)           (the prover)
+#
+# This crate may name `Goldilocks` and `Sha256`. It may NOT name `GpuPipeline`,
+# `DeviceResident`, `LigeroProverState`, `LayerCapture` or `MlpHalfWitness` --
+# not by convention, but because `zkml-proto` is not in this table and Cargo
+# refuses the cycle. Anything added below is added to the auditor's TCB.
+# THE AUDITOR'S BINARY. `test = false` is load-bearing, not tidiness: with the
+# default `true`, Cargo emits TWO artifacts called `deps/zkml_verify_file-<hash>`
+# — the program, and a libtest harness wrapping it — and
+# `tests/out_of_process_verify.rs` has to pick the program out of the pair. It
+# picked the harness once, in release, and three out-of-process gates failed with
+# "Unrecognized option: 'expect-reject'". The bin declares no `#[test]`, so the
+# harness tests nothing and turning it off removes the ambiguity at the source.
+[[bin]]
+name = "zkml_verify_file"
+path = "src/bin/zkml_verify_file.rs"
+test = false
+
+# Issue #99 D4: the cast-exceptions census over a streamed `.zkp`. Verifies
+# nothing; `test = false` for `zkml_verify_file`'s reason.
+[[bin]]
+name = "zkml_cast_census"
+path = "src/bin/zkml_cast_census.rs"
+test = false
+
+# TV M1: the standalone verifier of an M1-bwd file (D-s units and O_end).
+# GF(p^3) only; `test = false` for `zkml_verify_file`'s reason.
+[[bin]]
+name = "tv_m1_verify"
+path = "src/bin/tv_m1_verify.rs"
+test = false
+required-features = ["field_k3"]
+
+# TV M2: the standalone verifier of the 2-step chain (.tvstep files).
+[[bin]]
+name = "tv_m2_verify"
+path = "src/bin/tv_m2_verify.rs"
+test = true
+required-features = ["field_k3"]
+
+[features]
+# Test-discipline helpers (`profile::forged_run_or_prover_refusal`) whose callers
+# live in `zkml-proto`'s test modules. Enabled ONLY by that crate's
+# [dev-dependencies], so these are absent from every non-test build.
+test-support = []
+# The port's challenge field becomes GF(p^3) (`goldilocks::Ext`); CPU only.
+field_k3 = ["zkml-verifier/field_k3"]
+# DEV statement byte 0xF4 (Part F rows); never of record.
+stmt_dev = ["zkml-verifier/stmt_dev"]
+# Trace of every absorb and squeeze on the port transcript (ZKML_FS_TRACE).
+# Never in a proof or verifier build of record.
+fs_trace = []
+
+[dependencies]
+ark-ff = { version = "0.6.0", features = ["parallel"] }
+# IN THE AUDITOR'S TCB SINCE `hash_pcs` LANDED, and deliberately: the Ligero
+# verifier IS Reed-Solomon. `verify_base` RS-encodes the claimed row combination
+# and `verify_ext` needs the domain element `g^j`; both are
+# `ark_poly::Radix2EvaluationDomain`. Same feature set as `zkml-proto`'s, so a
+# standalone verifier build encodes identically.
+ark-poly = { version = "0.6.0", features = ["parallel"] }
+# Spec v1.2.1 section 2: the typed BLAKE3 Fiat-Shamir chain of
+# `fasr_next::fs` (approved for the fasr-next/* branches only).
+blake3 = "=1.8.5"
+rayon = "1"
+sha2 = "0.11.0"
+sha3 = "0.11.0"
+zkml-verifier = { path = "../zkml-verifier" }
+
+# DEV-ONLY, and deliberately so: the legacy BN254 tests in the moved format
+# modules pin `Dyadic` against a second field. `ark-bn254` is NOT in the
+# auditor's TCB — it is not linked into a verifier build.
+[dev-dependencies]
+ark-bn254 = "0.6.0"
+ark-std = { version = "0.6.0", features = ["parallel"] }

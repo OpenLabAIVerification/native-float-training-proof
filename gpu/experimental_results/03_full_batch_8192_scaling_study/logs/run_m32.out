@@ -1,0 +1,2 @@
+./run.sh: line 17: bc: command not found
+RUN_END name=m32 rc=0 wall_s= smi_peak_mib=32995

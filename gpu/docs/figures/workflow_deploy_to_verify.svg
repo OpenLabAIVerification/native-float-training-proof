@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 250" width="980" height="250" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+  <rect width="980" height="250" fill="#ffffff" rx="8"/>
+  <text x="24" y="32" font-size="17" font-weight="700" fill="#111827">End-to-End Run Sequence (Laptop CPU Check to Verified H100 Proof and Profile)</text>
+
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Row 1: Laptop / Provision -->
+  <rect x="24" y="54" width="205" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="36" y="75" font-size="12" font-weight="700" fill="#1e3a8a">0. Laptop Check (CPU)</text>
+  <text x="36" y="93" font-size="11" fill="#1e40af">scripts/run_tests.sh --cpu</text>
+  <text x="36" y="110" font-size="10" fill="#475569">Log lint, K1 tests, verifier checks</text>
+
+  <rect x="262" y="54" width="215" height="72" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="274" y="75" font-size="12" font-weight="700" fill="#1e3a8a">1. Provision GPU (H100)</text>
+  <text x="274" y="93" font-size="11" fill="#1e40af">deploy/deploy_wizard.sh</text>
+  <text x="274" y="110" font-size="10" fill="#475569">RunPod, Scaleway, SSH, or Local</text>
+
+  <rect x="510" y="54" width="205" height="72" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+  <text x="522" y="75" font-size="12" font-weight="700" fill="#0f172a">2. Build Binaries (sm_90)</text>
+  <text x="522" y="93" font-size="11" fill="#334155">scripts/build.sh --profile release</text>
+  <text x="522" y="110" font-size="10" fill="#475569">Writes SHA256SUMS.txt pins</text>
+
+  <rect x="748" y="54" width="208" height="72" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+  <text x="760" y="75" font-size="12" font-weight="700" fill="#0f172a">3. Generate Data &amp; Model</text>
+  <text x="760" y="93" font-size="11" fill="#334155">setup_data.py + setup_model.py</text>
+  <text x="760" y="110" font-size="10" fill="#475569">TinyStories + Nano 8M ZKLL3C</text>
+
+  <!-- Row 2: Run / Verify / Forge / Profile -->
+  <rect x="24" y="156" width="205" height="74" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.4"/>
+  <text x="36" y="177" font-size="12" font-weight="700" fill="#0f172a">4. Baseline (No Prover)</text>
+  <text x="36" y="195" font-size="11" fill="#334155">baseline/run_baseline.sh</text>
+  <text x="36" y="212" font-size="10" fill="#475569">BF16 vs exact E4M3 loss check</text>
+
+  <rect x="262" y="156" width="215" height="74" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="274" y="177" font-size="12" font-weight="700" fill="#065f46">5. Register, Prove, Verify</text>
+  <text x="274" y="195" font-size="11" fill="#047857">scripts/run_m1_m2.sh --steps 2</text>
+  <text x="274" y="212" font-size="10" fill="#065f46">Registered archives + VRAM trace</text>
+
+  <rect x="510" y="156" width="205" height="74" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="522" y="177" font-size="12" font-weight="700" fill="#065f46">6. Legacy Control Diagnostics</text>
+  <text x="522" y="195" font-size="11" fill="#047857">scripts/run_forgeries.sh</text>
+  <text x="522" y="212" font-size="10" fill="#065f46">Confirm the verifier's own refusal</text>
+
+  <rect x="748" y="156" width="208" height="74" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.4"/>
+  <text x="760" y="177" font-size="12" font-weight="700" fill="#92400e">7. Profile &amp; CUDA Gates</text>
+  <text x="760" y="195" font-size="11" fill="#92400e">profile_nsys_ncu + taint_san</text>
+  <text x="760" y="212" font-size="10" fill="#92400e">nsys busy, ncu, SASS taint, 4/4 san</text>
+
+  <!-- Row 1 arrows -->
+  <line x1="229" y1="90" x2="260" y2="90" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <line x1="477" y1="90" x2="508" y2="90" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <line x1="715" y1="90" x2="746" y2="90" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <!-- Wrap arrow Row 1 -> Row 2 -->
+  <path d="M 852 126 L 852 141 L 126 141 L 126 154" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <!-- Row 2 arrows -->
+  <line x1="229" y1="193" x2="260" y2="193" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <line x1="477" y1="193" x2="508" y2="193" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+  <line x1="715" y1="193" x2="746" y2="193" stroke="#475569" stroke-width="1.5" marker-end="url(#a2)"/>
+</svg>

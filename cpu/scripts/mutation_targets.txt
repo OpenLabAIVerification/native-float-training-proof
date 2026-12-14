@@ -1,0 +1,107 @@
+# THE MUTATION TARGET SET — verifier and guard code only.
+#
+# Mutating the whole tree is unaffordable (see GATE_DISCIPLINE.md §1 for the
+# measured wall-clock). Mutating the code that DECIDES ACCEPT OR REJECT is not,
+# and that is where all five surviving-gate findings were.
+#
+# Format: one path glob per line. `#` starts a comment. Order is irrelevant.
+# `scripts/mutants.sh` turns each line into a `--file` argument.
+#
+# Adding a file here is a commitment: `scripts/mutants.sh gate` will fail if any
+# function in it has ALL its mutants survive. Remove a file only with a written
+# reason in the commit message.
+
+# ---- tier 1: the
+# range checks and the encodings they rest on. This is the `field_bound!` /
+# vacuous-cap family: tightening all four caps left the suite BYTE-IDENTICAL, so
+# by construction nothing here was mutation-covered before.
+verifier/zkml-reduction/src/field_bound.rs
+verifier/zkml-reduction/src/wide.rs
+verifier/zkml-reduction/src/dyadic.rs
+# `src/scale.rs` USED TO BE HERE, and it is the second entry the TCB split
+# hollowed out. What is left in that file is `pub use zkml_reduction::scale::*;`
+# plus ONE function, `cast_site_diagnosis`, which formats the tail of a `panic!`
+# message after the rejection has already happened. MEASURED 2026-08-15: 17 of
+# its 17 mutants were in that formatter, 8 of them survived, and the 9 that died
+# died because two tests happen to assert on parts of the wording. A score like
+# that carries no soundness information in either direction, so the formatter is
+# excluded in `.cargo/mutants.toml` and this entry moves to the code.
+verifier/zkml-reduction/src/scale.rs
+
+# ---- tier 2: the PCS and
+# the transcript — the terminal binding of every proof. Deleting Merkle path
+# verification from both Ligero verifiers left all 934 tests green; that is the
+# single worst finding of the review and it lives here.
+prover/src/hash_pcs.rs
+verifier/zkml-reduction/src/transcript.rs
+
+# ---- tier 3: the auditor boundary
+# A verifier crate with empty dependencies is only worth something if its checks
+# bite.
+# `src/proof_codec.rs` + `zkml-verifier/src/wire.rs` (the glob picks up the
+# latter) are a hand-written binary codec on the auditor boundary: length
+# prefixes, offsets, a `from_bytes` that must reject truncation. A round-trip
+# test cannot see a bug the encoder and decoder SHARE (GATE_DISCIPLINE.md §5),
+# which is precisely the shape mutation testing exists for.
+# NOTE the glob, and note `--workspace` in scripts/mutants.sh. The first version
+# of this list said `zkml-verifier/src/lib.rs` and produced ZERO mutants: the
+# code is in `sound_inference.rs`, and cargo-mutants only mutates the package it
+# is told to test. A target-set entry that silently matches nothing is the same
+# failure mode as a vacuous bound, so `scripts/mutants.sh list` prints the count
+# per invocation -- check it.
+verifier/zkml-verifier/src/*.rs
+# The training component codecs use these shared framing and field encodings.
+verifier/zkml-reduction/src/proof_codec.rs
+
+# ---- tier 4: the numeric reductions the
+# verifier performs itself (rsqrt/normalizer/requant), including the
+# softmax-normalizer tie whose deletion left the suite green.
+prover/src/reduce.rs
+prover/src/stark/requant_ext.rs
+prover/src/stark/norm.rs
+
+# ---- tier 5: the CPU reference models
+# of the CUDA kernels. Not verifier code, but "a cuda-gated test is not a test"
+# means these models ARE the only ungated gate on three device drivers.
+prover/src/gpu_ref_models.rs
+
+# ---- tier 6: THE TRAINING STATEMENT, added 2026-08-15.
+# Tiers 1-5 were drawn when the product claim was proven INFERENCE. It is not any
+# more: red-team rounds 9, 10 and 11 landed roughly twenty soundness fixes, and
+# the newest of them are in code that decides what a TRAINING run is claiming.
+# `train_run.rs` and `shard_bind.rs` bind the data shard and the run identity --
+# a verifier that accepts a step against the wrong shard has verified nothing
+# about the run anyone cares about -- and the two files below them are the
+# training prover's own verifier halves.
+#
+# This tier is added AHEAD of being measured, deliberately, and the ledger says
+# so. Its two large files are 958 and 696 mutants, which is a multi-hour sweep
+# neither of the runs on 2026-08-15 reached; the small two were swept. Listing
+# them commits `scripts/mutants.sh gate` to fail on a fully-surviving function in
+# any of them, which is the point: the alternative is that the code the whole
+# product claim now rests on is the only code not in the target set.
+prover/src/train_run.rs
+prover/src/shard_bind.rs
+prover/src/resident/model/train_sound.rs
+prover/src/stark/model/backward_ext.rs
+
+# ---- tier 7: THE VERIFIER HALVES THE TCB SPLIT CREATED, added 2026-08-15.
+# Each of these is a `zkml-reduction` file whose module header says in so many
+# words that it is "the VERIFIER half" of a `src/` module already in a tier
+# above. The split therefore did not move these tiers, it FORKED them, and the
+# half that decides accept-or-reject ended up on the side nothing was mutating.
+# Same door as the moved-path incident of 2026-08-05, one room further on.
+verifier/zkml-reduction/src/hash_pcs.rs
+verifier/zkml-reduction/src/stark/norm.rs
+# (`zkml-reduction/src/scale.rs` belongs to this group too, but it is listed in
+# tier 1 where its `src/` predecessor was.)
+
+# ---- MOVED PATHS, 2026-08-05.
+# `wide.rs`, `dyadic.rs` and `transcript.rs` were relocated into the
+# `zkml-reduction` crate by the TCB split (66b9ea5 / 8aba35a). Their old
+# `src/...` entries above SILENTLY MATCHED NOTHING for as long as they were
+# stale -- half of tier 2 (the transcript, the terminal binding of every proof)
+# and half of tier 1 were being skipped while the list still claimed to cover
+# them. This is the exact failure mode the tier-3 note warns about, arriving by
+# a different door: not a typo, but a file MOVE that nothing re-checked.
+# scripts/mutants.sh now refuses to start when an entry matches no file.

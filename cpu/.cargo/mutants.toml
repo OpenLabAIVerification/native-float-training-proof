@@ -1,0 +1,209 @@
+# cargo-mutants configuration for zkml-proto.
+#
+# WHY THIS EXISTS: 5 of 12 load-bearing gates survived hand-applied mutation.
+# Deleting Merkle path verification from BOTH Ligero verifiers left all 934 tests
+# green. Deleting the softmax-normalizer tie: also green. Mutation testing is the
+# only mechanism that finds that class, so it is wired here rather than
+# rediscovered by a review agent.
+#
+# Run it through `scripts/mutants.sh`, never bare: the wrapper pins
+# CARGO_TARGET_DIR off the root disk, selects the target set, and shards.
+
+# `cargo test` on this repo also runs doctests, and `src/ozaki_field.rs:24` has a
+# KNOWN-BROKEN doctest (pre-existing, tracked separately). If the baseline fails
+# every mutant is reported "unviable" and the run means nothing, so restrict the
+# harness to the lib + integration tests -- which is also where every gate lives.
+# MEASURED: `additional_cargo_ARGS` (not `_test_args`) is the load-bearing one.
+# cargo-mutants' BUILD phase runs `cargo test --no-run --package=zkml-proto`,
+# which with no target filter compiles all 33 `examples/` binaries -- each one
+# linking the whole crate. That is why the per-mutant build sat at 200-670s
+# instead of the ~12s an incremental one-function edit costs. Restricting the
+# build to `--lib --tests` is the difference between a 3-hour sweep and a
+# 30-hour one.
+additional_cargo_args = ["--lib", "--tests"]
+additional_cargo_test_args = ["--", "--skip", "the_sound_training_step_is_mostly_keyed"]
+
+# TEST THE WHOLE WORKSPACE, NOT THE MUTANT'S OWN PACKAGE.
+#
+# By default cargo-mutants runs only the tests of the package the mutant lives
+# in. That default silently voids most of this repo's target set, because the TCB
+# split put the VERIFIER HALF of nearly every argument in `zkml-reduction` while
+# leaving its gates in `zkml-proto`.
+#
+# DEMONSTRATED BY EXECUTION, 2026-08-15. `zkml-reduction/src/hash_pcs.rs` came
+# back 8 survivors in its first 27 mutants, among them
+# `replace absorb_opening with ()`. That function is the fix for an EXECUTED
+# forgery -- omit it and the Ligero query set becomes a function of the
+# commitment alone, so the prover can add any multiple of the query set's
+# vanishing polynomial to its row combination and open to any value it likes.
+# Its own doc comment says "leaving it out is fatal". The mutant was hand-applied
+# and `zkml_proto::hash_pcs::tests::ligero_query_set_depends_on_the_claimed_opening`
+# FAILED immediately. The gate exists, it works, and cargo-mutants was not
+# running it -- because it is in the other crate.
+#
+# A survivor list that is 30% false is not a safe kind of wrong even though it
+# errs pessimistically: `scripts/mutants_gate.py` fails on a fully-surviving
+# FUNCTION, and `dot`, `hash_col` and `absorb_opening` are each fully surviving
+# by this artifact alone. The gate would cry wolf on them permanently, which is
+# the same failure the `hash_col_strided_u64` exclusion was written to stop.
+#
+# THE COST IS REAL AND IT IS THE POINT OF THE `diff` MODE. Every mutant now pays
+# a `zkml-proto` build and test: MEASURED 3.3 min/mutant against 33 s/mutant for
+# `zkml-reduction` mutants under the package-scoped default, on a contended
+# 22-core box. Whole-tier sweeps were already an overnight-on-a-quiet-box job at
+# either price (the target set is 4597 mutants); the cadence in docs/maintenance/GATE_DISCIPLINE.md
+# §1 actually mandates is `scripts/mutants.sh diff` per commit, which is a
+# handful of mutants and affordable at the honest price. Speed that reports the
+# wrong answer is not a saving.
+test_workspace = true
+
+# WHY ONE TEST IS FILTERED OUT, AND WHAT IT COSTS.
+#
+# FIRST, WHY NOT BY NAMING TEST TARGETS. The obvious move -- list the four
+# integration binaries instead of `--tests` -- was tried and is WRONG, and the
+# evidence is in this repo's own tier-2 output. cargo-mutants scopes its test
+# command to the package the mutant lives in:
+#
+#     cargo test --no-run --profile=mutants --package=zkml-reduction@0.1.0 \
+#         --lib --test grad_cap --test out_of_process_verify ...
+#     error: no test target named `grad_cap` in `zkml-reduction@0.1.0` package
+#
+# `grad_cap` and friends are zkml-proto binaries, so every mutant in
+# `zkml-reduction` failed to BUILD and was scored **Unviable**. MEASURED: all 52
+# mutants of `zkml-reduction/src/transcript.rs` came back "does not compile".
+# That is the vacuous-target-set failure a third time over -- the transcript, the
+# terminal binding of every proof, silently unmeasured while the run reported a
+# tidy number. A per-test filter is package-agnostic; a per-target list is not.
+#
+# `--tests` also builds `tests/train_profile_residue.rs`, which is not a
+# correctness gate but a WALL-CLOCK-SHARE gate: it asserts that the unkeyed
+# residue of a sound training step is under 40% of wall. That assertion is a
+# property of the BUILD PROFILE, and `[profile.mutants]` is not the profile it
+# was calibrated against.
+#
+# MEASURED on the 16-core box, 2026-08-05, same tree (8aba35a), same fixture,
+# three runs each:
+#
+#     [profile.mutants]   wall 2.676s / 1.855s / 3.857s   residue 60.9 / 71.7 / 60.9 %   FAIL x3
+#     --release           wall 0.068s / 0.044s / 0.045s   residue 19.5 / 11.2 / 11.9 %   pass x3
+#
+# ~40-60x on the same code. The cause is `lto = false` below: since the TCB
+# split moved the field arithmetic into the separate `zkml-reduction` crate,
+# disabling LTO stops every Goldilocks operation inlining across the crate
+# boundary, and it does not tax the keyed and unkeyed regions equally.
+#
+# Turning LTO back on was measured, not assumed, and it is not affordable:
+# a steady-state incremental rebuild after touching ONE function in hash_pcs.rs
+# costs 2m25s with `lto = false` and 5m21s with `lto = "thin"`. At 2332 mutants
+# that is the difference between a ~2-day sweep and a ~4-day one, so the profile
+# stays and the gate cannot ride in the baseline with it.
+#
+# THIS IS A GAP, NOT A FIX, and it is recorded in MUTATION_LEDGER.md. It has to
+# be here because cargo-mutants runs the baseline FIRST and ABORTS the whole run
+# when it is red -- with `--tests` the sweep does not start at all.
+#
+# The gap is SAFE IN ONE DIRECTION, which is why it is tolerable: dropping a test
+# from the harness can only make a mutant that this test would have killed show
+# up as MISSED. It can never turn a real survivor into a CaughtMutant. So every
+# error it introduces lands in the survivor list and gets adjudicated by hand;
+# none of them can hide a coverage hole. Any survivor below that a residue gate
+# plausibly kills must be re-checked against the FULL suite before it is
+# believed.
+
+# See [profile.mutants] in Cargo.toml: no LTO, opt-level 2. Build time is the
+# dominant per-mutant cost.
+profile = "mutants"
+
+# Nothing outside a guard is worth mutating at this price. `scripts/mutants.sh`
+# passes the target set on the command line (from scripts/mutation_targets.txt);
+# these globs are the backstop for a bare `cargo mutants` run.
+exclude_globs = [
+    "prover/examples/**",
+    "prover/benches/**",
+    "vendor/**",
+    "prover/cuda/**",
+    # Device code: the tests that would catch a mutant here are compiled out on
+    # any machine without CUDA, so every mutant would be a false MISSED. The CPU
+    # reference models in gpu_ref_models.rs ARE in the target set.
+    "prover/src/gpu_ntt.rs",
+]
+
+# Mutating a `Debug`/`Display` impl or a profiling counter produces noise, not
+# signal.
+exclude_re = [
+    "impl Debug",
+    "impl Display",
+    "-> String with",
+    "src/profile\\.rs",
+    "src/grad_trace\\.rs",
+
+    # A PANIC MESSAGE IS NOT A CHECK. `scale::cast_site_diagnosis` formats the
+    # explanatory tail of a `panic!` at three cast sites in `gpu_pipeline.rs` --
+    # by the time it runs the `CastError` has ALREADY been raised and the
+    # rejection has ALREADY happened, so no mutation of it can change any
+    # accept-or-reject decision. Its own module header says as much ("it formats
+    # a PANIC MESSAGE"), and so does its doc comment ("Still a HEURISTIC -- it is
+    # a panic message, not a check").
+    #
+    # MEASURED 2026-08-15: it accounts for 15 of `src/scale.rs`'s 17 mutants and
+    # produced 8 of the run's survivors, all arithmetic inside the numbers the
+    # message quotes. Two tests pin parts of the wording, which is why 5 of the
+    # 15 die -- so this is not a fully-uncovered function, it is a function where
+    # the covered fraction is an artifact of how much of a string literal
+    # somebody happened to assert on. That number carries no soundness
+    # information in either direction, and left in it would make
+    # `scripts/mutants_gate.py` report a permanent survivor list on a formatter.
+    #
+    # Same reasoning as `src/profile.rs` above, and the same limit: it is scoped
+    # to this ONE function, not to `src/scale.rs`, because the rest of that file
+    # is tier-1 target code.
+    "in cast_site_diagnosis",
+
+    # DEVICE CODE THAT LIVES IN A CPU FILE. `exclude_globs` above drops
+    # `src/gpu_ntt.rs` wholesale because "the tests that would catch a mutant
+    # here are compiled out on any machine without CUDA, so every mutant would
+    # be a false MISSED". That reasoning is right and it does not stop at file
+    # boundaries: `src/hash_pcs.rs` carries a
+    # `#[cfg(any(feature = "cuda", feature = "cuda_kernels"))] impl LigeroPcs`
+    # and a cfg-gated `hash_col_strided_u64`, and NOTHING excluded them.
+    #
+    # MEASURED, tier 2, 2026-08-05: those items produced 31 of the 41 survivors
+    # standing at the 322/428 mark -- three quarters of the survivor list was
+    # code that is not in the binary. Verified with `strings` on the compiled
+    # test binary: `hash_col_strided_u64`, `fill_padded`, `finish_commit_gpu`
+    # and `commit_many_gpu` all resolve to ZERO symbols on this box, while
+    # `hash_col_strided` and `verify_ext` resolve.
+    #
+    # That is not a harmless nuisance. `scripts/mutants_gate.py` fails on a
+    # FULLY-surviving function, and every one of these is fully surviving by
+    # construction, so the gate would cry wolf on all of them forever and the
+    # real signal (`proof_bytes`) would sit in the same list as the noise.
+    #
+    # A CPU box cannot say anything about these. The GPU box must: run the sweep
+    # there with `--features cuda_kernels` and DROP these lines, which is the
+    # same contract `gpu_ref_models.rs` is in the target set to discharge
+    # ("a cuda-gated test is not a test").
+    "LigeroPcs::(commit_gpu|commit_many_gpu|finish_commit_gpu|fill_padded)",
+    "hash_col_strided_u64",
+
+    # THE PROFILING METER INSIDE `absorb_records`. `src/profile\\.rs` above already
+    # declares the policy -- "mutating a profiling counter produces noise, not
+    # signal" -- but `Transcript::absorb_records` inlines its own M0-A meter
+    # (`_n_bytes`, `struct Meter`, its `Drop`), so the counter lives in
+    # `zkml-reduction/src/transcript.rs` and the file-level exclusion missed it.
+    # MEASURED, tier 2: 3 of the transcript's 11 survivors were this meter
+    # (114:37 `*`->`+`, 114:37 `*`->`/`, 118:17 `Drop::drop` -> `()`), and none of
+    # them can change a single absorbed byte -- `_n_bytes` is only ever handed to
+    # `profile::add_hash`.
+    "Transcript::absorb_records::<impl Drop for Meter>",
+    "replace \\* with [+/] in Transcript::absorb_records",
+]
+
+# Some gates build a real 1B-shaped witness; a mutant that makes them loop needs
+# a generous but finite leash. MEASURED: the baseline suite is 8s under this
+# profile ALONE, but `-j 4` runs four rayon-parallel suites on 22 cores, so the
+# wall-clock per suite is several times that. A 120s floor produced false
+# `Timeout` verdicts on mutants that plainly cannot loop; 420 is ~50x the
+# uncontended baseline and still bounds a genuine hang.
+timeout_multiplier = 20.0
+minimum_test_timeout = 420

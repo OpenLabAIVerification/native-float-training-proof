@@ -1,0 +1,66 @@
+[package]
+name = "zkml-proto"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+default = []
+# Opt-in adversarial tests for the tiny transformer. This adds verifier
+# snapshots/probes only; normal builds retain the closed production interface.
+tiny-transformer-negative-tests = ["zkml-reduction/tiny-transformer-negative-tests"]
+# CUDA acceleration via ICICLE. Only buildable on a machine with the CUDA
+# toolkit + cmake. Historical setup: full_zkp_training@5a96b5bc:cpu/scripts/setup_gpu_vm.sh.
+# The local dev machine has no NVIDIA GPU, so this stays off by default
+# and CI/tests run the rayon-parallel CPU backend.
+cuda = ["dep:icicle-runtime", "dep:icicle-core", "dep:icicle-bn254", "dep:icicle-hash", "icicle-bn254/pull_cuda_backend"]
+# Our own in-repo CUDA kernels only (Goldilocks NTT, Keccak-Merkle) WITHOUT the
+# ICICLE bn254 stack -- the WS5 STARK-path GPU work. Compiles cuda/*.cu + links
+# cudart; no network/backend download. Build with PATH=/usr/local/cuda/bin:$PATH.
+cuda_kernels = []
+
+[dependencies]
+# OS entropy for the Ligero hiding pad (`hash_pcs::fresh_pad`, issue #28).
+# Already in `Cargo.lock` as a transitive dependency; the direct entry is needed
+# only because `ark-std`'s `rand` is built without the `getrandom` feature, so
+# `StdRng::from_entropy` does not exist.
+getrandom = "0.2"
+ark-bn254 = "0.6.0"
+ark-crypto-primitives = { version = "0.6.0", features = ["parallel"] }
+ark-ec = { version = "0.6.0", features = ["parallel"] }
+ark-ff = { version = "0.6.0", features = ["parallel"] }
+ark-poly = { version = "0.6.0", features = ["parallel"] }
+ark-serialize = "0.6.0"
+ark-std = { version = "0.6.0", features = ["parallel"] }
+rayon = "1"
+sha2 = "0.11.0"
+# Keccak-256 (Ethereum-style, 0x01/0x80 padding) for the Ligero Merkle hashing,
+# matching the GPU kernel cuda/keccak_merkle.cu so CPU and GPU roots agree.
+sha3 = "0.11.0"
+serde_json = "1"
+zkml-verifier = { path = "../verifier/zkml-verifier" }
+zkml-reduction = { path = "../verifier/zkml-reduction" }
+
+icicle-runtime = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-core = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-bn254 = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+icicle-hash = { git = "https://github.com/ingonyama-zk/icicle.git", tag = "v3.5.0", optional = true }
+
+[dev-dependencies]
+ark-bn254 = "0.6.0"
+# `test-support` carries `profile::forged_run_or_prover_refusal`, whose callers are
+# this crate's test modules. Dev-only, so it is absent from release builds.
+zkml-reduction = { path = "../verifier/zkml-reduction", features = ["test-support"] }
+
+# Always compiled (build.rs must link against it unconditionally), but it
+# only invokes nvcc when the `cuda` feature is on -- see build.rs.
+[build-dependencies]
+cc = "1"
+
+# The SOUND resident TRAINING bench carries its own tiny-dims gate (requirement
+# 5: `cargo test` must cover it, asserting VERIFIED and not merely that the run
+# completed). Examples are `test = false` by default, so without this the
+# `#[cfg(test)]` module in it would compile and never run.
+[[example]]
+name = "resident_sound_train_bench"
+path = "examples/resident_sound_train_bench.rs"
+test = true

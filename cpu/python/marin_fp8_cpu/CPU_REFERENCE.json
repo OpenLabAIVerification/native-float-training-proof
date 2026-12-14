@@ -1,0 +1,195 @@
+{
+  "claims_excluded": [
+    "DeepSeek-V3 numerical equivalence",
+    "GPU bit equivalence",
+    "full Marin Trainer or transformer execution",
+    "next-token loss",
+    "multiple optimizer steps or arbitrary checkpoint resume",
+    "universal formal refinement of installed native binary",
+    "cryptographic proof or zero-knowledge guarantee"
+  ],
+  "component": {
+    "bias": false,
+    "compilation_boundary": "one equinox.filter_jit(compiled_reference.build_step(fixed_dy)) containing forward, custom backward, optimizer, update application, and unchanged returned output tuple",
+    "compute_policy": "whole-tree JMP p=f32,c=bfloat16",
+    "dot_derivation": "conditional exact-sum lemma on bounded FP8 operands and fixed seed: no FP32 product/partial-sum rounding loss; final BF16 RNE required; assumes captured CPU dot arithmetic and +0 behavior",
+    "incoming_seed": {
+      "formula": "BF16((((16*r+c)*11) mod 31 - 15)/64), r=0..7,c=0..15",
+      "little_endian_raw_sha256": "337c951e67a358368b0f6fcf8b0895649fb32bd50ab2ae785b225acda49497f2",
+      "purpose": "fixed synthetic linear objective sum(FP32(Y)*FP32(dy)); not next-token loss",
+      "shape": [
+        8,
+        16
+      ]
+    },
+    "initial_domain": {
+      "input": "finite raw BF16; absolute bits <= 0x4080 (4)",
+      "master": "finite raw FP32; absolute bits <= 0x3f000000 (0.5)",
+      "state": "count=0; m=v=positive FP32 zero; input/kernel/output-gradient scales=FP32 one; their three length-1024 histories=positive FP32 zero",
+      "subnormals_and_signed_zero": "admitted; no F40/fixed-point grid imposed on original masters"
+    },
+    "lifetime": "one fresh-state update only; no generalization to carried/nonunit state or arbitrary optimizer counts",
+    "loss_reduction": "4 FP32 FMA lanes; b=0,4; c=0..15; lane l reads Y[b+l,c]*dy[b+l,c]; horizontal (0+1)+(2+3)",
+    "metadata": "fresh scales remain one; history slot0 holds finite BF16 absolute max, with BF16-subnormal amax flushed to +0; other slots zero; FP32 overwrite bypasses AdamW",
+    "optimizer": {
+      "bias_correction": "count becomes 1; scalar reciprocal bias denominators then FP32 multiplications",
+      "clipping": "g when norm<1, otherwise separately rounded g/norm",
+      "composition": [
+        "clip_by_global_norm",
+        "scale_by_adam",
+        "add_decayed_weights",
+        "scale"
+      ],
+      "constants": {
+        "beta1": {
+          "decimal_literal": "0.9",
+          "fp32_bits": "0x3f666666"
+        },
+        "beta2": {
+          "decimal_literal": "0.95",
+          "fp32_bits": "0x3f733333"
+        },
+        "epsilon": {
+          "decimal_literal": "1e-08",
+          "fp32_bits": "0x322bcc77"
+        },
+        "negative_learning_rate": {
+          "decimal_literal": "-0.0006",
+          "fp32_bits": "0xba1d4952"
+        },
+        "one": {
+          "decimal_literal": "1.0",
+          "fp32_bits": "0x3f800000"
+        },
+        "one_minus_beta1": {
+          "decimal_literal": "0.1",
+          "fp32_bits": "0x3dcccccd"
+        },
+        "one_minus_beta2": {
+          "decimal_literal": "0.05",
+          "fp32_bits": "0x3d4ccccd"
+        },
+        "weight_decay": {
+          "decimal_literal": "0.1",
+          "fp32_bits": "0x3dcccccd"
+        }
+      },
+      "decay": "FMA(FP32(.1),original master,normalized update)",
+      "moment_update": "fresh-state m=FMA(FP32(.1),q,+0); v=FMA(FP32(.05),Mul(q,q),+0)",
+      "norm_reduction": "4 FP32 FMA lanes: b=0,4,8,12; c=0..31; lane l reads g[b+l,c]; horizontal (0+1)+(2+3)",
+      "returned_update": "FP32 Mul(-LR,decayed direction)",
+      "schedule": "constant LR 6e-4, no warmup; explicit fixture override",
+      "subnormal_rule": "observed FP32 arithmetic flushes subnormal inputs/outputs to signed zero; conversions are modeled separately",
+      "updated_master": "FP32 FMA(-LR,decayed direction,original master); not Add(master,rounded returned update)"
+    },
+    "precision": {
+      "backward_operand_seed": "standard E5M2, saturated RNE at initial unit scale",
+      "captured_CPU_dot": "FP8 codes expanded for FP32 dot arithmetic",
+      "compute_weight": "BF16 RNE cast of FP32 master",
+      "forward_operands": "standard E4M3FN, saturated RNE at initial unit scale",
+      "input_boundary": "BF16",
+      "master": "FP32",
+      "optimizer_moments_and_arithmetic": "FP32",
+      "output_and_input_gradient": "BF16 RNE",
+      "persistent_FP8_metadata": "FP32; whole-tree compute view BF16",
+      "weight_gradient": "BF16 RNE local gradient widened to FP32 storage"
+    },
+    "shapes": {
+      "input": [
+        8,
+        32
+      ],
+      "master": [
+        16,
+        32
+      ],
+      "output": [
+        8,
+        16
+      ]
+    },
+    "trainable_scalars": 512
+  },
+  "created_date_europe_london": "2026-11-12",
+  "local_source_sha256": {
+    "CPU_NUMERICAL_SPEC.txt": "71106c53e4af1e44c61f2fd807e4b89bb5f82a44904d09421a59b74d19e98498",
+    "MARIN_PIN.json": "8ead435d37cc82a7050dce443fe30263cc4162d76c26ac7dfb6f2b2a41ef9dc5",
+    "compiled_reference.py": "33cfbcb4541a7e2771672f63079157c76e181bd1e13b73e3ddefeb3f164959f9",
+    "linear_arithmetic_analysis.py": "0e55fb9d827d68b1299004e2115baecec70d058462860eae4b6c26168cb6e43e",
+    "loss_arithmetic.py": "042ccf170ab6b4fdf5544decf0f23388340940edef1e0d3788971837aa352e88",
+    "optimizer_analysis.py": "d75bcc65bcf7f38a4dd6509899377468f3a3d7238d227f80fca16aeee5183ba5",
+    "reference_domain.py": "eab69cea54f1b2e68808474179321608c20270799a44a18fd33b5c8c83bfa83f",
+    "requirements.lock": "d11f0d95393b1ec826144e0eb6541458874061837502d5f7adcaec258e4ff59b"
+  },
+  "marin": {
+    "clean_checkout_required": true,
+    "commit": "a94af9be66ea7ed6134851fb79fd12f683c21808",
+    "repository": "https://github.com/marin-community/marin.git",
+    "source_sha256": {
+      "experiments/tutorials/train_tiny_model.py": "b7338f651fb2db40f5b47c1c441275f971e4e7c59876f0adfb453ad5d7b6e36c",
+      "lib/haliax/pyproject.toml": "ba2db07c5e9711fd86de00eeb3184406cb09617ab3a84eaacb9553d7031ac59e",
+      "lib/haliax/src/haliax/_src/fp8.py": "1204299351e150513d72459e17589f9c64af6c34bad9756024f02089d14964f7",
+      "lib/haliax/src/haliax/nn/linear.py": "28c16638e78677306584582b43166adc95418d5a8ea983840e6eddfd2ad05b48",
+      "lib/haliax/src/haliax/quantization.py": "3e00b9ef87f3cc7fe825dc836aded4b59968e4422753f6caa35b7e979cea3336",
+      "lib/levanter/src/levanter/optim/config.py": "d79455726465316272eef363c2a2daad7f370f440d3c6e95a3e71658fcd79606",
+      "lib/levanter/src/levanter/trainer.py": "3dfefbf4a90ed5c79fcface30236751c6b678ce0408631b687aa37208b2649ea",
+      "lib/levanter/src/levanter/trainer_state.py": "bf19688faf2f3a38191d4716cc70c34a68cee97a7bbed63bfa5776a667bbbf10",
+      "lib/marin/src/marin/experiment/train.py": "f0df7881a158d7a7beab0ec721a0d3e05b6cdcb782acfb6c2a99d27a8193043f",
+      "pyproject.toml": "de0737c72436df56089c1e4121223ee06ee7a04fad57851e2c211521a553b4b0",
+      "uv.lock": "2aeeb5810fa039a3cc229daa2955c31839a6c999dc453644fcbaa157a8241e4b"
+    }
+  },
+  "proof_obligations": [
+    "enforce bounded input/state/seed conditions in constraints",
+    "check exact FP8/BF16 conversion rules and signed-zero behavior",
+    "validate native-implementation-to-operation-model correspondence under explicit CPU primitive assumptions",
+    "prove recovered FMA/FTZ/reduction/division/sqrt schedule, including returned and fused master paths",
+    "bind parameter/gradient/state words and profile to approved statements and commitments",
+    "compose private proof; tests and host pin checks do not establish soundness or ZK"
+  ],
+  "runtime": {
+    "backend": "cpu",
+    "cpu_sha256": "9df4d459ca3fa167d76f4940bd09b3d1885f6cd9fb6da7bb0fb678e962969247",
+    "dependency_lock_scope": "component runtime subset; editable Haliax checked against clean pinned Marin source, not full Trainer installation",
+    "environment": {
+      "JAX_ENABLE_X64": "false",
+      "JAX_PLATFORMS": "cpu",
+      "MKL_NUM_THREADS": "4",
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "VECLIB_MAXIMUM_THREADS": "4",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false --xla_force_host_platform_device_count=1"
+    },
+    "jax_default_matmul_precision": null,
+    "jaxlib_native_sha256": {
+      "_hlo.so": "de1ef85c2f854ed5c8ca0bf544953f7910c98bc77399632f89c5bc0346d56988",
+      "_ifrt_proxy.so": "425b4cfd4de4c954ce78c97beb2d7df4af5843c3147f29fcb6a10f464c02c559",
+      "_jax.so": "e5ffb353e631feee7c5453d5c0fee5fef9cb8f267cb74ebb19c75c8ca256fbf2",
+      "_pathways.so": "a67c86f42cb301ebb266f14402da6687b3a636cc587da5baa3135ef475871f78",
+      "_pretty_printer.so": "40d81306a2fc7d19e039a0f1a30745e686411ebd1795d4dc288c1a070917cfff",
+      "_profile_data.so": "2e81ba18e933fd478d9fe780945e66c37274606be6df54f42f35a2689391d92b",
+      "_profiler.so": "efc91ee04cb8bfa6b52c7d39a4332c6b0ac3093edcf9dadedc8a9a2ebd765ef0",
+      "_sdy_mpmd.so": "0cfbfe84c4b6299d7565c5467deae28a4cffe377101e49a2b5d5a6f10b70ec0a",
+      "_xla.so": "fd5273459b6a4a15136e16083dd879e364280e0c0123499e6ca821f6fc772c67",
+      "cpu_feature_guard.so": "a871183b321c5454e8899f5a5cd163360aecc1f6cfceb890525dc3a80ef7225e",
+      "libjax_common.dylib": "8e6a1fb3df6195edacc8aaad96af5ffddf22f73a94d6cd3ac8ef824eeaa2ffd5",
+      "utils.so": "91951a4d3667fe60aaf7b5bbf24109f9564a58ff176f4f0d556d6482850b33b0",
+      "weakref_lru_cache.so": "dd99fcb7218df06b96dfe80027dd2e0094aebbb8022df8f21136e6f37f3aa938"
+    },
+    "machine": "arm64",
+    "macos": "15.6.1",
+    "packages": {
+      "equinox": "0.13.2",
+      "jax": "0.11.1",
+      "jaxlib": "0.11.1",
+      "jmp": "0.0.4",
+      "marin-haliax": "0.2.0",
+      "ml-dtypes": "0.5.4",
+      "numpy": "2.3.5",
+      "optax": "0.2.6"
+    },
+    "python": "3.12.7"
+  },
+  "schema": "marin-compiled-cpu-linear-reference-v1",
+  "status": "frozen bounded component reference; empirical numerical correspondence established; cryptographic proof not implemented"
+}

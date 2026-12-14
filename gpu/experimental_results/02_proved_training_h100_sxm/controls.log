@@ -1,0 +1,24 @@
+CONTROLS_PINS prove_bin_sha256=efcba7c48a41935d5a066e9e731bae3582b7a74a8aec145be2b457f4a42dbeb0 verify_bin_sha256=ce472b5aca52afcfc6ac1341ebbd88f27a8e64890eaf9548d1011a79009e7a77
+CTRL honest-step1 rc=0 first_refusal=NONE
+CTRL honest-step2 rc=0 first_refusal=NONE
+TV_F8_FORGE_CTRL name=gradswap class=F-grad-swap refused=true archive=/scratch/tv/wave4_seal/sxm3/forge_gradswap/step0001.tvf8 site="REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=o_end/c2p why="ScReduce")"
+TV_F8_FORGE_CTRL name=clip class=F-clip refused=true archive=/scratch/tv/wave4_seal/sxm3/forge_clip/step0001.tvf8 site="REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=o_end/c2p why="ScReduce")"
+TV_F8_FORGE_CTRL name=recast class=F-recast refused=true archive=/scratch/tv/wave4_seal/sxm3/forge_recast/step0001.tvf8 site="REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=o_end/c2p why="ScReduce")"
+TV_F8_TAMPER kind=swapb8 0xB9 side (model, batch, H_D slot, fwd and bwd digests) of step 2 under step 1's optimizer resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fmodel.tvf8
+CTRL F-model-swap rc=1 first_refusal=REFUSED F8Step Mr14Tie0xB8 (the 0xB8 MR14 record differs from the optimizer's opened MR14_in)
+TV_F8_TAMPER kind=stepswap real step 2 (AdamW bias-correction words of t=2) relabelled as step 1 resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fhyper.tvf8
+CTRL F-hyper rc=1 first_refusal=REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=step_t why="header step_t 2, owed 1")
+TV_F8_TAMPER kind=opt19scale opt19 header A17 scale 7 lowered 1 binade, 13 to 12 resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fscale.tvf8
+CTRL F-scale rc=1 first_refusal=REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=chunk0/c2p why="ScReduce")
+TV_F8_TAMPER kind=mask expectation v4 C2' mode 7 set to 0 (unmasked openings declared) resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fmask.tvf8
+CTRL F-mask rc=1 first_refusal=REFUSED F8Step ModelExpectation (v4 pins mode 0 shape (1, 256, 8) are not mode 7 (1, 256, 8))
+TV_F8_TAMPER kind=clip statement clip max_norm 0x3f800000 set to 2.0 resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fclipstmt.tvf8
+CTRL F-clip-stmt rc=1 first_refusal=REFUSED F8Step StepStatement (hyper words [3a1d4952, 3dcccccd, 3f666666, 3f733333, 322bcc77, 40000000, 358637bd] differ from the recipe)
+TV_F8_TAMPER kind=recast statement MR14_in root set to step 2's (another A11 cast) resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/frecaststmt.tvf8
+CTRL F-recast-stmt rc=1 first_refusal=REFUSED F8Step Mr14In (statement MR14_in differs from the verified optimizer's MR14)
+TV_F8_TAMPER kind=dupbatch statement batch digest set to step 1's resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fdup.tvf8
+CTRL F-dataset rc=1 first_refusal=REFUSED F8Handoff BatchDistinct (the 2 steps use 1 batch)
+CTRL F-dataset-root rc=1 first_refusal=REFUSED F8Step DatasetRoot (tv/f8/dataset: slot 0 does not open the batch digest under the pinned H_D (path root fb2012dcb0a50805794efc7668c1ec6302c1a648459fd2ab5adfb744398a638c))
+TV_F8_TAMPER kind=or14link statement OR14_in root byte 0 resealed out=/scratch/tv/wave4_seal/sxm3/ctrl/fhand.tvf8
+CTRL F-handoff rc=1 first_refusal=REFUSED F8Handoff Or14Link (OR14_out(1) != OR14_in(2))
+CTRL F-handoff-start rc=1 first_refusal=REFUSED F8Handoff Or14Link (OR14_in(1) differs from the committed start pin)

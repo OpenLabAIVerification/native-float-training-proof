@@ -1,0 +1,184 @@
+{
+  "fixed_fields": {
+    "architecture": {
+      "batch_size": 1,
+      "layers": 1,
+      "mlp_width": 16,
+      "parameters": 792,
+      "sequence_length": 8,
+      "steps": 2,
+      "vocabulary": 8,
+      "width": 8
+    },
+    "data": {
+      "batch_offsets": [
+        0,
+        23
+      ],
+      "batch_selection": "prefix length8; then earliest non-overlapping length8 window whose first7 tokens contain every ID missing from the first window first7 tokens",
+      "corpus": "dlwh/wikitext_2_detokenized",
+      "dataset_root": "29598eca1e850b70740e6f51c37319fa2215ae96964d5d0f9a37d4afa5723752",
+      "frozen_data_artifact_profile_id": "deepseek-v3-inspired-ozaki-cpu-v1",
+      "labels": "left shift within batch; final label0 is masked",
+      "loss_mask": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "padding": false,
+      "preprocessing_root": "d80b4d53f1182e266730ee75441e3b93f6973765d3cd7c31fa1ad16047508061",
+      "revision": "87a6c77d244175cbc883de2afae02f7d894e0ac5",
+      "shuffle": false,
+      "split": "train",
+      "supervised_positions": 14,
+      "tokenizer": "exact UTF8 bytes -> three octal digits per byte; no normalization"
+    },
+    "dot": {
+      "backend": "repository Ozaki-I balanced base-256 all-pairs Goldilocks CPU",
+      "bf16_conversion": "RNE to BF16 first, then signed FTZ of BF16 subnormal output",
+      "dequantization": "RNE32(RNE32(raw_dot * lhs_scale) * rhs_scale)",
+      "finite_domain": "nonfinite input, scale, intermediate, or output is rejected",
+      "fp32_underflow": "FTZ after declared FP32 arithmetic; signed zero preserved",
+      "grid": "E4M3FN integer units 2^-9",
+      "output": {
+        "forward": "BF16 RNE",
+        "input_gradient": "BF16 RNE",
+        "weight_gradient": "FP32"
+      },
+      "per_tile": "exact signed integer dot, then RNE32(S * 2^-18)",
+      "tile_reduction": "ascending contraction tile; separate RNE32 addition from +0"
+    },
+    "marin_commit": "a94af9be66ea7ed6134851fb79fd12f683c21808",
+    "native_kernel_cases": [
+      "input-rms-forward-row0-v1"
+    ],
+    "non_fp8_operations": "Pinned Marin BF16/FP32 embedding, RMSNorm, RoPE, attention, residual/SiLU, head and native FP32 next-token loss; exact implementation hashes registered",
+    "optimizer": {
+      "beta1": {
+        "binary64_metadata_hex": "3feccccccccccccd"
+      },
+      "beta2": {
+        "binary64_metadata_hex": "3fee666666666666"
+      },
+      "bias_order": "repeated ascending FP32 beta products through step count; FP32 moments divided by RNE32(1-beta_power)",
+      "clip_norm": {
+        "binary64_metadata_hex": "3ff0000000000000"
+      },
+      "clipping_order": "ascending flattened parameter order, FP32 FMA sum(g_i*g_i), RNE32 sqrt; norm<1 retains g, otherwise RNE32(g/norm)",
+      "decay_exclusions": [
+        "embeddings",
+        "normalization gains"
+      ],
+      "direction_order": "RNE32(mhat / RNE32(RNE32(sqrt(vhat))+epsilon)); add separately rounded decay; master=FTZ(FMA(-lr,direction,master)); update=RNE32(-lr*direction)",
+      "epsilon": {
+        "binary64_metadata_hex": "3e45798ee2308c3a"
+      },
+      "gradient_buffers": "FP32",
+      "learning_rate": {
+        "binary64_metadata_hex": "3f43a92a30553261"
+      },
+      "masters": "FP32",
+      "moment_order": "m=RNE32(RNE32(beta1*m)+RNE32(RNE32(1-beta1)*g)); v=RNE32(RNE32(beta2*v)+RNE32(RNE32(1-beta2)*RNE32(g*g))); retain FP32",
+      "moment_rounding": "FP32 arithmetic rounding only; no BF16 moment casts",
+      "moment_storage": "FP32",
+      "order": "explicit scalar FP32 operations in profile implementation; master update uses FMA",
+      "schedule": "constant",
+      "weight_decay": {
+        "binary64_metadata_hex": "3fb999999999999a"
+      },
+      "workspace": "FP32"
+    },
+    "profile_id": "deepseek-v3-inspired-ozaki-cpu-fp32-moments-s8-v2",
+    "projection_formats": {
+      "forward": "E4M3FN",
+      "input_gradient": "E4M3FN",
+      "weight_gradient": "E4M3FN"
+    },
+    "proof_schedule": "all complete step proofs after both steps; no random sampling",
+    "quantization": {
+      "activation_tile": [
+        1,
+        128
+      ],
+      "backward_input_source": "dequantized cached forward E4M3FN activations, transposed and requantized in contraction orientation",
+      "gradient_source": "incoming BF16 adjoint, quantized separately in each GEMM contraction orientation",
+      "method": "online-current-amax",
+      "partial_tile": "valid elements only; zero padding excluded from amax",
+      "persistent_history": false,
+      "quantized": "RNE-E4M3FN(clamp(RNE32(x / scale), -448, 448))",
+      "scale": "amax == 0 ? 1 : max(RNE32(amax / 448), 2^-126)",
+      "scale_convention": "dequantization multiplier",
+      "weight_block": [
+        128,
+        128
+      ],
+      "zero_sign": "preserve quantized sign; exact-dot cancellation is +0"
+    },
+    "state_objects": [
+      "masters",
+      "m",
+      "v",
+      "counters",
+      "lr",
+      "rng",
+      "loader"
+    ],
+    "version": 3
+  },
+  "initialization": {
+    "FP8_persistent_state": false,
+    "counters": "three int32 positive zeros",
+    "loader": "first prescribed sequence8 window at offset0; next offset23; terminal31",
+    "master_input_statement": "registered-finite-fp32-W0",
+    "model_seed_role": "provenance-only; not a proved seed-to-W0 predicate",
+    "moments": "FP32 positive zero"
+  },
+  "profile_fields": [
+    "architecture",
+    "baseline_reference_sha256",
+    "choice_note",
+    "claims",
+    "cpu_implementation_sha256",
+    "data",
+    "dot",
+    "initial_object_roots",
+    "initialization",
+    "marin_commit",
+    "native_kernel_cases",
+    "native_kernel_verifier_sha256",
+    "new_object_roots_per_step",
+    "non_fp8_operations",
+    "optimizer",
+    "ozaki_binary_sha256",
+    "pcs_binary_sha256",
+    "profile_id",
+    "projection_formats",
+    "proof_schedule",
+    "quantization",
+    "state_objects",
+    "trace_packet_verifier_sha256",
+    "trace_protocol",
+    "version"
+  ],
+  "schema": "deepseek-approved-normalized-numerical-policy-v2",
+  "scope": "fixed declared numerical/custom-VJP relation; no arbitrary-native-input equivalence theorem",
+  "variable_public_u32_initialization_fields": [
+    "model_seed",
+    "training_seed"
+  ],
+  "native_fp32_constraints": {
+    "policy_id": "darwin-arm64-native-fp32-ftz-before-round-v1",
+    "scope": "approved native XLA graph operations only; pinned CPU execution unchanged",
+    "input_denormals": "explicit constrained Flush nodes replace subnormal inputs with same-sign zero",
+    "mul_div_fma": "exact nonzero result magnitude below 2^-126 becomes same-sign zero before rounding; other finite results use RNE32",
+    "fma": "one exact product-plus-add followed by the native result rule; not separately rounded multiply then add",
+    "other_operations": "retain existing explicit per-operation boundaries and output Flush nodes",
+    "host_callbacks_ozaki_epilogue_and_optimizer": "unchanged gradual FP32 RNE followed by their existing explicit FTZ boundaries",
+    "nonfinite": "existing finite-domain admission remains unchanged"
+  }
+}

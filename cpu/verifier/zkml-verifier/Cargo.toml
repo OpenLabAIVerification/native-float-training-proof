@@ -1,0 +1,8 @@
+[package]
+name = "zkml-verifier"
+version = "0.1.0"
+edition = "2024"
+
+# DELIBERATELY EMPTY. This crate must not be able to name a prover type.
+# See src/lib.rs — the dependency direction IS the enforcement mechanism.
+[dependencies]

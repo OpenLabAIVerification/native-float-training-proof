@@ -1,0 +1,200 @@
+{
+  "canonical_reference_sha256": "403441d5c56e40f16891a705f57fff8cb81b92cd933e7599723f5e00bde57514",
+  "carried_capture_profile": {
+    "canonical_harness_sha256": {
+      "reference.py": "39a2357f7419962ef828afeca1e88e8b1f192998cbf01d362e80b1be5bd36dc2",
+      "reference_profile.py": "de6fc502ec5607b1f7f44b781b7955d49e96bf0a18e670c565cd0838b8c5f783",
+      "run.py": "0f24c7c601c117e79c2fead1d030f853b7a625905b083ffdf4e566a4fcc65b89"
+    },
+    "canonical_reference_sha256": "403441d5c56e40f16891a705f57fff8cb81b92cd933e7599723f5e00bde57514",
+    "carry": {
+      "example": "the same deterministic synthetic batch",
+      "fp8_metadata": "all model leaves carried without conversion",
+      "model": "outputs[2]",
+      "optimizer_state": "outputs[3]",
+      "training_key": "outputs[5]"
+    },
+    "claims_excluded": [
+      "cryptographic proof",
+      "GPU equivalence",
+      "arbitrary resumed training states",
+      "operation-level formal refinement"
+    ],
+    "compilation": "Each boundary is lowered on its actual inputs; canonical return tuple is unchanged",
+    "entrypoint": "reference.build_step(optimizer)",
+    "environment": {
+      "HF_HUB_OFFLINE": "1",
+      "JAX_COMPILATION_CACHE_DIR": "${EVIDENCE_ROOT}/jax-cache",
+      "JAX_ENABLE_X64": "false",
+      "JAX_PLATFORMS": "cpu",
+      "MKL_NUM_THREADS": "4",
+      "OMP_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "${MARIN_SOURCE}/lib/haliax/src:${MARIN_SOURCE}/lib/levanter/src:${SOURCE_DEPENDENCIES}/lib/rigging/src:${SOURCE_DEPENDENCIES}/lib/finelog/src:${SOURCE_DEPENDENCIES}/lib/finestore/src:${SOURCE_DEPENDENCIES}/lib/fray/src:${SOURCE_DEPENDENCIES}/lib/iris/src:${SOURCE_DEPENDENCIES}/lib/zephyr/src",
+      "TRANSFORMERS_OFFLINE": "1",
+      "VECLIB_MAXIMUM_THREADS": "4",
+      "XLA_FLAGS": "--xla_cpu_multi_thread_eigen=false --xla_force_host_platform_device_count=1 --xla_dump_to=${EVIDENCE_ROOT}/native-dumps --xla_dump_hlo_as_text --xla_dump_hlo_as_proto --xla_dump_hlo_module_re=jit_step"
+    },
+    "harness_sha256": {
+      "carried_profile.py": "d70d95b9dbc75af56737d7033d80689f66547bdcd67d7bbe245b0d2c549be25e",
+      "carried_reproduce.py": "39eb97535f47671c3f9ad316cd64a14a4114ea86faf04c8596e77894353cc1f4",
+      "carried_run.py": "d14c135d6b29da4323e75dad26b1a79a1137fbd65297ce13c9a1e6d08d63d66a"
+    },
+    "marin_commit": "a94af9be66ea7ed6134851fb79fd12f683c21808",
+    "outputs": [
+      "loss",
+      "raw_gradients",
+      "updated_model",
+      "optimizer_state",
+      "updates",
+      "next_key"
+    ],
+    "repeatability": "Repeat complete two-step chains from the same saved fresh state",
+    "schema": "marin-compiled-cpu-tiny-transformer-carried-reference-v1",
+    "steps": 2
+  },
+  "carried_capture_profile_sha256": "0bf1a1e932f53b55cd66fb402d164f53b8f05cbd351ba649c871c1ed0e637bcf",
+  "carry_contract": {
+    "canonical_return_tuple_unchanged": true,
+    "example": "same fixture object",
+    "fp8_metadata": "all model metadata arrays carried as actual device objects",
+    "model": "previous_outputs[2]",
+    "optimizer_state": "previous_outputs[3]",
+    "steps": 2,
+    "training_key": "previous_outputs[5]"
+  },
+  "claims_excluded": [
+    "cryptographic proof",
+    "arbitrary resumed optimizer states",
+    "GPU numerical equivalence",
+    "operation-level formal refinement"
+  ],
+  "compiled_hlo": {
+    "all_computations_scheduled_instructions_symbols_operands_types_and_order_equal": true,
+    "all_normalized_module_text_equal": true,
+    "both_fixtures_and_both_boundaries_raw_identical": true,
+    "canonical_fresh_raw_sha256": "125552119c0d1544a2569e7c14de5fc7dd2bec04c4d540dc7f770e8585cbe977",
+    "comparison_scope": "The normalized text remains a compiler record, not a formal operation-level refinement proof",
+    "eliminated_input_array_leaves": 7,
+    "equinox_root_marker_index": 0,
+    "normalization_rule": "Keep first HloModule header line plus newline; discard provenance tables before first line beginning '%'; replace every 'stack_frame_id=' followed by decimal digits with 'stack_frame_id=0' in all remaining text; change nothing else",
+    "normalized_sha256": "613b1301c64b3d7c72a93f1ade2985040b91ee1baf8988d4fa0f07b038b1355a",
+    "physical_parameters": 84,
+    "physical_root_outputs": 163,
+    "raw_carried_equals_canonical_fresh": false,
+    "raw_carried_sha256": "34befa83f1dd14253f13bee7f1b8e06c681023f57f03606160406f2ad8b5962a",
+    "scheduled_entry_instructions": 666,
+    "user_output_array_leaves": 162
+  },
+  "diagnostic_powers": {
+    "beta1_pow_word_hex": "3f4f5c28",
+    "beta2_pow_word_hex": "3f670a3d",
+    "count": 2,
+    "scope": "Separate diagnostic compilation, not additional canonical outputs"
+  },
+  "environment_file_sha256": "dac660bc9e0f7a9597529bd4f0498014c15193e1074b6af5b06b36157913612f",
+  "evidence_layout": "<evidence_root>/{ordinary,repeated-token}/repetition-00/step-{1,2}/{inputs,outputs}/tree.json and tree-NNN.bin",
+  "fixtures": {
+    "ordinary": {
+      "actual_object_carry_verified": true,
+      "complete_chains_identical": true,
+      "first_step_matches_canonical_fresh_outputs": true,
+      "repetitions": 2,
+      "result_file_sha256": "942e85301a446856f6cbd605d4c29f9f50374d896b6aa38bf23774d2f16154d7",
+      "steps": [
+        {
+          "array_mapping_sha256": "0282449ee9391a6d11bf4a7d56eb967aeb94ba00546dbb37f0496fcc54592458",
+          "counters": [
+            1,
+            1,
+            1
+          ],
+          "input_leaves": 91,
+          "input_manifest_sha256": "a163b9f09d70179d86ba9dc0a36a605a916cc52743bb14ecdd7f8ab34340892c",
+          "input_tree_sha256": "a4fd76eaa9cfe80d75a71aca41657c1452e02e360957fd664fd7ea68bd85c0b1",
+          "loss_word_hex": "40162018",
+          "nonunit_active_fp8_scales": 0,
+          "nonzero_moment_words": 1498,
+          "output_leaves": 162,
+          "output_manifest_sha256": "07f0e9f921779a0f70cb27664f566c711b46bae42bfd0c7f01158858d10f1f90",
+          "output_tree_sha256": "84488bd34ea6416828d73d12d8ec637ffa496058793e8643159deaf443fdd217",
+          "step": 1
+        },
+        {
+          "array_mapping_sha256": "38d9b653ff5e7f06c8f16af131e645352203b949ccf296f1a911c450b4b2b176",
+          "counters": [
+            2,
+            2,
+            2
+          ],
+          "input_leaves": 91,
+          "input_manifest_sha256": "62e3c960dbb3e120a778c18fcc4cc2ccda04f5a781f92059de4e8b6a2793f1fb",
+          "input_tree_sha256": "538bba838c4a5e2582b35a0de337bc34c22e336bb75c92d3e1faae20af8dad8b",
+          "loss_word_hex": "40174e39",
+          "nonunit_active_fp8_scales": 21,
+          "nonzero_moment_words": 1504,
+          "output_leaves": 162,
+          "output_manifest_sha256": "4ac844c44bc56fe76ad34836e72b44af931176ebb9f8c602b7771510a50f055f",
+          "output_tree_sha256": "c8cdcdefcff4f03a2ae357ee38c5d1ca97c6f5aadc9f0d28ed12b04fa9c33fda",
+          "step": 2
+        }
+      ]
+    },
+    "repeated-token": {
+      "actual_object_carry_verified": true,
+      "complete_chains_identical": true,
+      "first_step_matches_canonical_fresh_outputs": true,
+      "repetitions": 2,
+      "result_file_sha256": "8604173ea3a5411df83216f36a16a15d32e5d63c43fd5b2a03495a3f11ed2632",
+      "steps": [
+        {
+          "array_mapping_sha256": "85a61b401f0cae91924b8659973880bae63d63bc35cf17a9d865553a66997f5c",
+          "counters": [
+            1,
+            1,
+            1
+          ],
+          "input_leaves": 91,
+          "input_manifest_sha256": "1ea58b8b1fd1f1753d622a3533bb8208c988bc6e6635476dadceca2865bd161f",
+          "input_tree_sha256": "3b505243c3eb3ff040b95cd7fceec14fd768415174525097346417494fc242de",
+          "loss_word_hex": "40180871",
+          "nonunit_active_fp8_scales": 0,
+          "nonzero_moment_words": 1482,
+          "output_leaves": 162,
+          "output_manifest_sha256": "ec48c3278e97dcf4b9bab7343837f49a72d2049804a362f7097c1b49249c06fa",
+          "output_tree_sha256": "f0c5bfb8b822ca20cb9311214c93f7f60d2ede9caaa26ea2164d08d58ead7394",
+          "step": 1
+        },
+        {
+          "array_mapping_sha256": "88f5de087bdd3097baeb35016b1baa53d472a3f6705a2fc7d37e895807f1e5d7",
+          "counters": [
+            2,
+            2,
+            2
+          ],
+          "input_leaves": 91,
+          "input_manifest_sha256": "ccacc1f96d6aea2c56a4d9eb8ab8539c0ea01ebd109a5d2f4bd963d1bde7ac3c",
+          "input_tree_sha256": "0c27d9f038306403fe0742ac6a4d976ae857083a31ddb9f1f42c41219cecfe2a",
+          "loss_word_hex": "401a6fdc",
+          "nonunit_active_fp8_scales": 21,
+          "nonzero_moment_words": 1486,
+          "output_leaves": 162,
+          "output_manifest_sha256": "71aed0e004fef3c10ef34109eadab4a02bbd2fcad8ed246b5b88b8dd74c8a15b",
+          "output_tree_sha256": "1ffa613cbd9f9e4100b839a2278b3bda81af5f8d491d0cb8fdf2231047fa02fb",
+          "step": 2
+        }
+      ]
+    }
+  },
+  "metadata_export": "portable-paths-v1; host capacity omitted; recorded identities in PUBLIC_PROFILE_PROVENANCE.json",
+  "native_evidence_root": "${EVIDENCE_ROOT}",
+  "public_reference_profile_sha256": "9d0a95d8745d6f979c4f9825fca8f6ca5cdcca0007853b360ee4f55e0ce3a6b9",
+  "recorded_carried_capture_profile_sha256": "1dc3a815044c0c62a2560beef9a911e3429921cb3452604cdabe6c8738ab95eb",
+  "recorded_external_file_hashes": [
+    "environment_file_sha256",
+    "source_pythonpath_file_sha256"
+  ],
+  "schema": "marin-compiled-cpu-tiny-transformer-carried-approval-v1",
+  "source_pythonpath_file_sha256": "f707e07c89c0d0b2cd4b7e4c6ec545d65bea23f9184c0fa9fdfa740597b08629"
+}
