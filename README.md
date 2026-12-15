@@ -256,5 +256,5 @@ and [GPU verification and historical replay](gpu/verifier/README.md#registered-v
 
 We welcome contributions to this repository and to our wider efforts to make
 frontier AI development verifiable. Feel free to pick up one of our
-[open issues](https://github.com/ai-verification-observatory/native-float-training-proof/issues)
+[open issues](https://github.com/OpenLabAIVerification/native-float-training-proof/issues)
 or contact us at [ppeigne@gpaipolicylab.org](mailto:ppeigne@gpaipolicylab.org).
