@@ -294,7 +294,7 @@ const LABEL: &[u8] = b"train-step-sound";
 
 /// **THE PUBLIC SiLU DERIVATIVE — A DEFINITION, NOT THE PROVER'S CLOSURE.**
 ///
-/// `VERIFIER_BOUNDARY.md` finding #3's residue, closed here. What used to
+/// `archive:verifier-boundary` finding #3's residue, closed here. What used to
 /// stand in this slot was
 ///
 /// ```ignore
@@ -306,7 +306,7 @@ const LABEL: &[u8] = b"train-step-sound";
 /// `check_table_spec` holds that same table to it) — so across ~40 gates in
 /// this module the check compared the prover's table against the prover's own
 /// code. `resident::mlp::sound::silu_table_for`'s doc names that as the thing
-/// not to do, and §5.3 of `VERIFIER_BOUNDARY.md` had already closed the twin
+/// not to do, and §5.3 of `archive:verifier-boundary` had already closed the twin
 /// in `examples/resident_sound_train_bench.rs`.
 ///
 /// The replacement is [`mlp::silu_prime_spec_public`]:
@@ -1633,20 +1633,9 @@ fn verifies_tokens(
     verify_inner(&r.pcs, &r.commitments, pubp, tokens, &mut t, &r.proof, checks).is_some()
 }
 
-// MERGE NOTE (round 7) — read before touching
-// `in_debug_the_lying_prover_refuses_the_forgery_before_it_ships`, further
-// down this module.
-//
-// `ligero-t0-fix` DELETED that test; `worktree-agent-ae1ea7782394be2bc`
-// branched earlier and still carried it. This integration KEPT it (nothing
-// that names a forgery is dropped during a merge) but its doc overclaimed and
-// the overclaim is recorded here rather than silently inherited.
-//
-// It called itself "THE DEBUG-PROFILE COMPANION to the five tamper gates that
-// carry `#[cfg_attr(debug_assertions, ignore)]`" — but it exercises only the
-// `fwd_gate` forgery of the five and asserts `msg.contains("must discharge")`,
-// so the other four ignores rested on an UNVERIFIED claim. MEASURED, they do
-// not all produce that message:
+// `in_debug_the_lying_prover_refuses_the_forgery_before_it_ships`
+// checks only `fwd_gate` and asserts `msg.contains("must discharge")`.
+// The five tamper tests have distinct expected refusal messages.
 //
 //     wprime       -> "master opening must reproduce the claim"   (:3025)
 //     attn_split   -> "drmsnorm_reduce must discharge the grad_x claim"
@@ -1654,12 +1643,8 @@ fn verifies_tokens(
 //     fwd_gate     -> "matmul_reduce must discharge the C claim"   (the covered one)
 //     forged x0    -> "matmul_reduce_bt must discharge the grad_in claim"
 //
-// What made the companion NECESSARY is gone: the five gates now RUN IN BOTH
-// PROFILES via `profile::forged_run_or_prover_refusal` and each pins its own
-// message. So this one is now redundant rather than load-bearing — it is a
-// meta-test about a profile artefact, not a forgery gate — and retiring it
-// costs no coverage. Left in place for a human to decide; see the merge
-// commit.
+// Each test runs in both profiles via `profile::forged_run_or_prover_refusal`
+// and pins its own message. The debug-only companion adds no forgery coverage.
 
 /// Replay the verifier through the PUBLIC entry point under a given
 /// statement-level [`VerifyPolicy`] — the two arms every I3 gate needs.
@@ -1865,8 +1850,8 @@ fn the_join_policy_accepts_joins_all() {
 
 /// SHA-256 of the whole prover FS record for one proven SGD step over
 /// `fixture(n_layers, n_q_heads, n_kv_heads)`. `(L, q, kv, digest)`.
-/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1, Pierre's
-/// product decision). The training path is RESIDENT, so it runs the same
+/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1).
+/// The training path is RESIDENT, so it runs the same
 /// attention forward and moves with it; `resident::model::sound::tests`'
 /// `FS_GOLDEN` doc carries the full entry, the KL number and the reasoning
 /// for NOT bumping `wire::VERSION`. Previous values:
@@ -4427,7 +4412,7 @@ fn every_training_exponent_site_refuses_a_declaration_off_by_one() {
                 //   * maximal tightening — `min tz` is computed over the
                 //     revealed mantissas, which a declaration-only forgery
                 //     does not move, so `tz == 0` holds either way.
-                // The reasoning in `SOUNDNESS.md` that makes those two
+                // The reasoning in `archive:soundness` that makes those two
                 // reconstruct `scale::tighten`'s unique answer assumes the
                 // mantissas are stated AT the declared frac, i.e. that a
                 // prover changing the declaration RE-RUNS its cast. Against
@@ -4445,7 +4430,7 @@ fn every_training_exponent_site_refuses_a_declaration_off_by_one() {
                     res.is_ok(),
                     "layer.x3/{k}: the validator is EXPECTED to be silent here \
                      (see the comment). If this now rejects, the note above and \
-                     SOUNDNESS.md's `layer.x3` residual are both stale."
+                     archive:soundness's `layer.x3` residual are both stale."
                 );
                 continue;
             }
@@ -4957,7 +4942,7 @@ fn a_degenerate_row_scale_is_refused() {
 /// # MUTATION (executed 2026-08-04)
 ///
 /// Delete the `head.rms_in` row from `validate_exponent_rows` -> the five
-/// `validate` arms below go RED. Recorded in `VERIFIER_BOUNDARY.md`.
+/// `validate` arms below go RED. Recorded in `archive:verifier-boundary`.
 #[test]
 fn a_forged_head_rmsnorm_statement_is_refused_by_its_own_derivation() {
     use crate::stark::norm::RmsParamFault;
@@ -5516,7 +5501,7 @@ fn the_chain_policy_refuses_an_unlinked_step_and_the_protocol_still_accepts_it()
 }
 // ---------------------------------------------------------------------
 // THE RUN COORDINATES: the step index, the batch commitment, and the
-// run-level verifier that needs both (`TRAINING_STATEMENT.md`).
+// run-level verifier that needs both (`archive:training-statement`).
 // ---------------------------------------------------------------------
 
 /// GATE — the step index and the batch commitment are in the statement's
@@ -5690,7 +5675,7 @@ const RUN_KAPPA: [u8; 32] = [0x27u8; 32];
 /// STRUCTURE is exercised exhaustively and separately over synthetic links in
 /// `crate::train_run::tests`; what this gate adds is that the structural
 /// checks, the per-step argument and the dataset binding compose over an
-/// object the prover really produced. `TRAINING_STATEMENT.md` records the
+/// object the prover really produced. `archive:training-statement` records the
 /// gap and what closing it needs.
 #[test]
 fn a_one_step_run_verifies_against_its_anchors_and_its_dataset() {
@@ -6137,7 +6122,7 @@ fn rt12_k_the_run_anchors_are_the_roots_the_argument_opens() {
 
 /// GATE — **RT12-L: the FORK survives the dataset binding, at the RUN level.**
 ///
-/// `TRAINING_STATEMENT.md` §6 row 6 marks forking "NARROWED, NOT CLOSED" and
+/// `archive:training-statement` §6 row 6 marks forking "NARROWED, NOT CLOSED" and
 /// cites `two_different_successors_of_the_same_weights_both_verify_and_both_chain`
 /// as the gate. That gate calls `verify_train_step_sound_with_policy` — a
 /// STEP-level verifier, with no anchor and no dataset. It is evidence about
@@ -6259,7 +6244,7 @@ fn rt12_m_a_degenerate_dataset_binding_faults_rather_than_aborting_verify_run() 
 /// GATE — **RT12-N: the blinding salt is a FREE re-roll of every challenge in
 /// the step.**
 ///
-/// `TRAINING_STATEMENT.md` §4.3 records that the digest carries 256
+/// `archive:training-statement` §4.3 records that the digest carries 256
 /// prover-chosen bits into the transcript and judges the grinding handle
 /// harmless at a per-attempt soundness error near `2⁻¹⁰⁰`. That judgement is
 /// almost certainly right; what is worth EXECUTING is the premise, because it
@@ -6308,7 +6293,7 @@ fn rt12_n_the_batch_salt_re_rolls_the_challenges_without_moving_the_weights() {
 /// GATE — **RT12-O: `lr` is NOT the only fork axis. The RMSNorm row-scale
 /// precision is a second one, and the tree was already gating it green.**
 ///
-/// `TRAINING_STATEMENT.md` §5.2 names `lr` as "the live one" among per-step
+/// `archive:training-statement` §5.2 names `lr` as "the live one" among per-step
 /// public parameters a prover chooses. It is not alone, and the evidence was
 /// already in the suite pointing the other way:
 /// `the_rmsnorm_r_frac_argument_holds_and_here_is_why` arm (B) asserts, in as

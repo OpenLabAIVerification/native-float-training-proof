@@ -21,6 +21,13 @@ run-directory/                                     Private output outside the ch
 The 8 December 2026 run used the [full CPU quickstart](../docs/training/full_quickstart.md)
 to train and prove two linked updates of the 792-parameter Transformer.
 
+**These measurements predate the learning-rate policy change.** The previous
+circuit admitted zero and subnormal learning rates. The current
+[private-state policy](../verifier/zkml-reduction/src/private_training/deepseek_private_state.rs)
+requires a positive normal FP32 value through 1 inclusive. The earlier receipt
+applies to the earlier circuit. A new full run is needed to report measurements
+for the revised circuit.
+
 | Measurement | Recorded result |
 | --- | --- |
 | Standalone verifier | Accepted all 126 required proof components and checked 9,978 arithmetic packets |
@@ -38,11 +45,3 @@ describes which local status and receipt fields identify a successful run.
 The launcher retains receipts and streams the proofs without saving a
 replayable proof archive. The [CPU prototype status](../README.md#cpu-prototype-status)
 describes the verified relation and its privacy scope.
-
-## Earlier results
-
-- [Tiny792 carried-state evidence](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/blob/1574b85943ecf018fde41e7573d2f1f0f93c9c61/cpu/docs/tiny792-carried-state/README.txt)
-  and [resource breakdown](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/blob/1574b85943ecf018fde41e7573d2f1f0f93c9c61/cpu/docs/tiny792-carried-state/RESOURCE_BREAKDOWN.md)
-  record an earlier handoff experiment.
-- The [Tiny792 CPU audit](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/blob/1574b85943ecf018fde41e7573d2f1f0f93c9c61/cpu/docs/tiny792-cpu-audit/README.txt)
-  records the earlier one-step review and its assumptions.

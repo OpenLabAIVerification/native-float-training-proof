@@ -16,8 +16,8 @@
 //! CARGO_TARGET_DIR=... cargo run --release --bin ftree_bench -- leaves 22
 //! ```
 //!
-//! Arms ALTERNATE within a rep so machine drift (this laptop runs several
-//! agents at once) hits both equally; the loadavg is printed per rep and the
+//! Arms alternate within a repetition to distribute contention evenly.
+//! The load average is printed per repetition and the
 //! MINIMUM over reps is the figure to quote.
 //!
 //! # BOX RUNBOOK — the ftree layer sum-check on device
@@ -502,8 +502,8 @@ fn gpu(lo: usize, hi: usize, reps: usize, min_width: usize) {
 /// `the_spec_arm_is_bit_identical_to_the_cpu_arm` pins that, so any difference
 /// printed here is time and nothing else.
 /// A bare `prove3_ext` over 2^n — the floor the tree cannot beat, timed INSIDE
-/// the alternation. This laptop runs several agents at once and its loadavg
-/// moved 4.8 → 8.0 mid-session, which inflated every absolute by ~1.6×; the
+/// the alternation. In one run the load average rose from 4.8 to 8.0 and
+/// inflated absolute times by ~1.6×. The
 /// ratio to a reference measured seconds apart on the same cores is the only
 /// figure that survives that, and quoting one measured in another process is
 /// how a 1.6× machine artefact gets written down as an implementation win.

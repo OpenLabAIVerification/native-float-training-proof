@@ -20,8 +20,7 @@
 //! transfer-ledger bytes crossed (proving residency eliminates the round-trips).
 //!
 //! SCOPE: this measures the crypto SPINE (GEMM→restrict→sum-check→cast). The
-//! faithful NON-spine ops (softmax / SiLU / RoPE / RMSNorm) are separate agents'
-//! work and are NOT part of this bench.
+//! benchmark excludes softmax, SiLU, RoPE and RMSNorm.
 //!
 //! Run (box, real dims):
 //!   ZKML_GPU_RESIDENT=1 cargo run --release --features cuda_kernels \

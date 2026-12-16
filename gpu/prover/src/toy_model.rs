@@ -472,7 +472,7 @@ impl ToyModel {
 /// every `prove_model_sound` caller in `src/`, the demo and the chat path pass.
 /// `zkml_prove_to_file`'s own default is 12 and is LEFT at 12 — changing it
 /// would move what the binary proves and make every measurement taken before it
-/// non-comparable to every one after (issue #83 option 1, Pierre's call).
+/// non-comparable to every one after (issue #83, option 1).
 pub const PROD_R_FRAC: u32 = crate::scale::ROW_SCALE_TARGET_BITS;
 
 /// The shape at which the row-scale ceiling was MEASURED: real Llama-3.2-1B,

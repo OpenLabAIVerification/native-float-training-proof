@@ -2,10 +2,10 @@
 //! matrix for Llama Nano 8M (`TVBWDCH2`, `ZKML_STMT_DESIGN=full,c2p,bwd`,
 //! `ZKML_M1_CHAIN=1`; author: Deepak Buddha).
 //!
-//! Pure-CPU tests run on `tv-build1` with:
+//! Pure-CPU tests run with:
 //!   `cargo test --release --features cuda_kernels,field_k3,skel,stmt_dev --test tv_m1_oop`
 //!
-//! GPU-box end-to-end out-of-process CLI gate (runs on `tv-rp-sxm1` with a
+//! GPU-box end-to-end out-of-process CLI gate (requires a
 //! checkpoint directory in `ZKML_TV_OOP_MODEL_DIR`):
 //!   `cargo test --release --features cuda_kernels,field_k3,skel,stmt_dev --test tv_m1_oop -- --ignored --nocapture`
 #![cfg(all(feature = "skel", feature = "field_k3"))]
@@ -445,7 +445,7 @@ fn find_subslice(hay: &[u8], needle: &[u8]) -> Option<usize> {
 /// `6` out-of-process tamper / `BwdMutant` controls.
 ///
 /// Requires `ZKML_TV_OOP_MODEL_DIR` pointing to a Llama Nano 8M model fixture directory
-/// on a GPU box (for example `tv-rp-sxm1`).
+/// on a GPU host.
 #[test]
 #[ignore]
 fn gpu_oop_prove_and_verify_stage_b2_with_tamper_controls() {

@@ -330,7 +330,8 @@
 //! `zkml_proto::committed_cast::lambda_fold_gate`, and
 //! `the_pair_fold_challenge_is_extension_valued` guards against a partial revert.
 //!
-//! **MEASURED cost**, `examples/cwexp_ab.rs` run as `cwexp_ab 9 6 2`,
+//! Measured in an earlier run (unsourced: the benchmark is outside this release).
+//! Original command `cwexp_ab 9 6 2`,
 //! `RAYON_NUM_THREADS=4`,
 //! `ZKML_PROFILE=1`, 22-core laptop, the real `n_s_vars = 9` causal cover:
 //! committed prove **16 187.7 -> 21 609.9 ms per head, +33.5 %**; `core_bytes`
@@ -364,7 +365,7 @@
 //!
 //! **BOTH TWINS PORTED 2026-09-03 and the `[D]` held.** `DISCHARGE_FLOOR.md`
 //! §10.4, control and treatment back to back in one window,
-//! `examples/cwexp_ab.rs` at `cwexp_ab 9 6 2`: `bkt.cwexp`
+//! `cwexp_ab 9 6 2` (unsourced: the benchmark is outside this release), `bkt.cwexp`
 //! **16 652.3 → 2 665.6 ms per head** (6.29×) against a predicted 2 774;
 //! `ccl.logup.rhs_sum` 8 864.2 → 38.5, `ccl.logup.absorb` 5 308.8 → 82.5, peak
 //! RSS 2 525 → 1 350 MB. The extension fold therefore costs **+24.6 %** over
@@ -724,7 +725,8 @@ impl Drop for WexpSharedAlphaOverride {
 /// at 6 distinct points + 5 row-arity at 2): one reference layer's committed
 /// wide-exp openings under a private profile are **2 713 859 840 B as built**
 /// and **293 786 976 B fused — 9.24× SMALLER**. At `L = 16` that is the bucket
-/// `docs/findings/polylog-pcs.md` §4 prices: **43.42 GB → 4.70 GB**.
+/// amounts to **43.42 GB → 4.70 GB**.
+/// unsourced: the original aspect probe and measurements are outside this release.
 ///
 /// # Why BOTH levers or neither
 ///

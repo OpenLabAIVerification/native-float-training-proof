@@ -88,6 +88,73 @@ class HygieneTests(unittest.TestCase):
         export.inspect(b"/mnt/" + b"bigdisk/reviewer/build", "gate.sh", issues)
         self.assertEqual(issues, [{"path": "gate.sh", "finding": "personal-home-path"}])
 
+    def test_scan_covers_private_metadata_without_echoing_it(self):
+        # Use a fictitious denylist so the test itself is safe to publish.
+        digest = lambda token: hashlib.sha256(token).hexdigest()
+        with patch.object(export, "UPSTREAM_NAMES", {digest(b"private-source")}), \
+             patch.object(export, "OLD_REVISIONS", {digest(b"f1a2b3c")}):
+            for data, expected in [
+                (b"org/" + b"Private-Source/tree", "upstream-identifier"),
+                (b"f1a2b3c" + b"0" * 33, "pre-migration-revision"),
+                (b"project@" + b"deadbeef:src/name.rs", "upstream-source-annotation"),
+                (b"sprint_" + b"tree/src", "private-workspace-path"),
+                (b"runs_" + b"freeze/example", "private-workspace-path"),
+                (b"experiments/" + b"wp/S2/vectors", "private-workspace-path"),
+                (b"tv-" + b"rp-test", "private-hostname"),
+                (b"tv-" + b"h100-1", "private-hostname"),
+                (b"person@" + b"gmail.com", "personal-email"),
+            ]:
+                with self.subTest(kind=expected):
+                    issues = []
+                    export.inspect(gzip.compress(data), "sample.gz", issues)
+                    self.assertIn(expected, [issue["finding"] for issue in issues])
+                    self.assertNotIn(data.decode(), json.dumps(issues))
+            self.assertFalse(list(export.metadata_findings(b"contact@example.org archive:status")))
+            issues = []
+            label = export.check_member_name("private-source/code", "private-source/code", issues)
+            self.assertEqual(label, "<redacted-name>")
+            self.assertNotIn("private-source", json.dumps(issues))
+
+    def test_history_and_worktree_have_separate_results(self):
+        # Build two synthetic commits in a temporary repository. The removed
+        # blob and both original addresses must remain detectable only in history.
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            public = "tester@users.noreply.github.com"
+            personal = "tester@example.org"
+            def git(*args, data=b"", email=public):
+                env = dict(PATH=os.environ["PATH"], HOME=directory, GIT_CONFIG_NOSYSTEM="1",
+                           GIT_AUTHOR_NAME="Tester", GIT_COMMITTER_NAME="Tester",
+                           GIT_AUTHOR_EMAIL=email, GIT_COMMITTER_EMAIL=email)
+                return subprocess.check_output(["git", "-C", directory, *args], input=data, env=env).strip()
+            git("init", "--quiet")
+            blob = git("hash-object", "-w", "--stdin", data=gzip.compress(b"tv-" + b"build9"))
+            tree = git("mktree", data=b"100644 blob " + blob + b"\tremoved.gz\n")
+            old = git("commit-tree", tree, "-m", "old", email=personal).decode()
+            tip = git("commit-tree", git("mktree"), "-p", old, "-m", "new").decode()
+            self.assertEqual(export.scan(root)["history_status"], "not-scanned")
+            report = export.scan(root, history_refs=[tip])
+            self.assertEqual(report["worktree_status"], "pass")
+            self.assertEqual(report["history_status"], "blocked")
+            self.assertEqual(report["status"], "blocked")
+            self.assertEqual(report["history_commits"], 2)
+            self.assertEqual(report["history_blobs"], 1)
+            self.assertEqual({issue["finding"] for issue in report["issues"]},
+                             {"author-email-needs-review", "committer-email-needs-review", "private-hostname"})
+            self.assertNotIn(personal, json.dumps(report))
+            bounded = export.scan(root, history_refs=[tip], history_base=old, history_only=True)
+            self.assertEqual(bounded["worktree_status"], "not-scanned")
+            self.assertEqual(bounded["worktree_files"], 0)
+            self.assertEqual(bounded["history_status"], "pass")
+            self.assertEqual(bounded["history_commits"], 1)
+            self.assertEqual(bounded["history_base"], old)
+            with self.assertRaises(ValueError):
+                export.scan(root, history_only=True)
+            (root / ".git" / "shallow").write_text(tip + "\n")
+            shallow = export.scan(root, history_refs=[tip], history_only=True)
+            self.assertEqual(shallow["history_status"], "blocked")
+            self.assertEqual(shallow["issues"][0]["finding"], "incomplete-shallow-history")
+
     def test_scan_decompresses_history_content_and_fails_at_resource_limit(self):
         personal = b"/" + b"Users" + b"/reviewer/private-work"
         issues = []

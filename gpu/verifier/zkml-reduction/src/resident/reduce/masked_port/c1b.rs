@@ -3,8 +3,7 @@
 //! The 13 clear parts of Part F (`clear11_counts.txt`) are each a named [`ClearPart`]. At 0xF5 a
 //! clear form of a part is accepted only while the part is on [`CLEAR_AT_C1B`]; a part removed
 //! from the list is refused by its own name ([`ClearPart::name`]). The list started as a copy of
-//! all 13 parts: each slice removes the parts it masks. The C1b exit length is the lead's call
-//! (blueprint target 10), not an empty list.
+//! all 13 parts. Each slice removes the parts it masks. The target is 10 remaining parts.
 //!
 //! 0xF4 is frozen: the C1a lists (`CLEAR_AT_C1A`, `VF_AT_C1A`, `VF_C_AT_C1A`,
 //! `RS_LINK_OFF_BYTE`) are not touched, and every gate here is inert at any byte but 0xF5.
@@ -97,7 +96,7 @@ pub const NAME_C1B_PART: [&str; 13] = [
 /// parts 1 and 2: the logit-row batch and the row-scale batch are masked head port units at
 /// 0xF5. Part 12 (`rowscale_out`) stays: the head tie, the norm and the tie factors read the
 /// clear `rowscale_out` (parts 3, 4), so removing it needs Z-L12, not form A (READY_Z2_B_HEAD_A
-/// section 3). Each later slice removes the parts it masks; the exit length is the lead's call.
+/// section 3). Each later slice removes the parts it masks.
 /// Read only at 0xF5.
 pub const CLEAR_AT_C1B: [ClearPart; 11] = [
     ClearPart::HeadTie,

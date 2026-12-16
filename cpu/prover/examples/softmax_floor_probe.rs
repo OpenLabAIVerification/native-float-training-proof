@@ -1,5 +1,5 @@
 //! Issue #109 — pricing probe for the two claim-batch levers in
-//! `full_zkp_training@8ce4b36f:cpu/docs/findings/softmax-argument-floor-2026-10-02.md`. Bench only; touches no
+//! `archive:softmax-argument-floor-2026-10-02`. Bench only; touches no
 //! product code. Alternating, min-of-N, one process, one witness.
 //!
 //! 1. `eq`: `goldilocks::eq_weights` (serial — the `sub.eq` body inside

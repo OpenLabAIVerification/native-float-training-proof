@@ -1,7 +1,7 @@
-//! Standalone CLI regression using the two saved, honest H100 Nano M2 archives.
+//! Standalone CLI regression using the current and historical H100 Nano M2 archives.
 //!
-//! Set `TV_M2_NANO_CURRENT_FIXTURE` to the TVF8STPB run directory and
-//! `TV_M2_NANO_LEGACY_FIXTURE` to the TVF8STP8 run directory. Each run
+//! Set `TV_M2_NANO_CURRENT_FIXTURE` to the TVF8STPC run directory and
+//! `TV_M2_NANO_LEGACY_FIXTURE` to a TVF8STPB or TVF8STP8 run directory. Each run
 //! directory contains `m2/` and its separate `m2.registration`.
 //! Run the ignored tests with a `stmt_dev` verifier. To reuse a compiled
 //! verifier without a Cargo rebuild, compile this file with `rustc --test`
@@ -22,7 +22,7 @@ const EPOCH_SUMMARY: &[&str] = &[
     "dataset=slots_distinct=2/2",
 ];
 const CURRENT_COVERAGE: &[&str] = &[
-    "archive=TVF8STPB",
+    "archive=TVF8STPC",
     "design=0xf9",
     "b3_wgrad_claims=342/342",
     "floor_br14_blocks=9/9",
@@ -48,6 +48,8 @@ const CURRENT_COVERAGE: &[&str] = &[
     "b2_silu_prime_layers=8/8",
     "gnf_a17_openings=2/2",
     "x0_frac_openings=1/1",
+    "masked_loss_row=1/1",
+    "operand_grids=5/5",
 ];
 
 fn fixture(variable: &str) -> PathBuf {
@@ -120,11 +122,21 @@ fn assert_epoch(receipt: &str, banner: &str, step_fields: &[&str]) {
     }
 }
 
-fn read_pin(run: &Path, filename: &str) -> String {
-    let value = fs::read_to_string(run.join(filename)).expect("read saved replay pin");
-    let pin = value.trim();
-    assert!(pin.len() == 64 && pin.bytes().all(|byte| byte.is_ascii_hexdigit()));
-    pin.to_string()
+// Retained M2 fixtures have a separate registration, but need not include
+// the optional hex sidecars. Never take expected roots from the proof folder.
+fn replay_pins(run: &Path) -> (String, String) {
+    let registration = fs::read_to_string(run.join("m2.registration")).expect("read saved registration");
+    let mut lines = registration.lines();
+    assert_eq!(lines.next(), Some("NANO_F9_REGISTRATION_V1"));
+    let mut pin = || {
+        let value = lines.next().expect("missing registration pin");
+        assert!(value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        value.to_owned()
+    };
+    let _dataset_sha = pin();
+    let pair = (pin(), pin());
+    assert_eq!(lines.next(), Some("2"));
+    pair
 }
 
 #[test]
@@ -140,7 +152,7 @@ fn legacy_nano_archive_is_refused_as_registered() {
     let receipt = registered(&fixture(LEGACY_FIXTURE), 1);
     assert!(receipt.lines().any(|line| {
         line.starts_with("REFUSED F8Epoch RegisteredCoverage (")
-            && line.contains("registered verification requires TVF8STPB and TVOPT19v5")
+            && line.contains("registered verification requires TVF8STPC and TVOPT19v5")
     }));
     assert!(
         !receipt
@@ -152,22 +164,22 @@ fn legacy_nano_archive_is_refused_as_registered() {
 #[test]
 #[ignore = "uses the saved H100 M2 archive in TV_M2_NANO_LEGACY_FIXTURE"]
 fn legacy_nano_archive_is_accepted_as_retrospective_replay() {
-    let proofs = fixture(LEGACY_FIXTURE).join("m2");
+    let run = fixture(LEGACY_FIXTURE);
+    let proofs = run.join("m2");
+    let (start, dataset) = replay_pins(&run);
     let receipt = verify(
         verifier()
             .arg("--f8-replay-epoch")
             .arg(&proofs)
             .args(["--steps", "2", "--expect-start-or14"])
-            .arg(read_pin(&proofs, "start.or14.hex"))
+            .arg(start)
             .arg("--expect-dataset-root")
-            .arg(read_pin(&proofs, "dataset_root.hex")),
+            .arg(dataset),
         0,
     );
-    assert_epoch(
-        &receipt,
-        "TV_F8_EPOCH RETROSPECTIVE REPLAY",
-        &["archive=TVF8STP8"],
-    );
+    let version = if receipt.contains("archive=TVF8STPB") { "archive=TVF8STPB" } else { "archive=TVF8STP8" };
+    assert_epoch(&receipt, "TV_F8_EPOCH RETROSPECTIVE REPLAY", &[version]);
+    assert!(!receipt.contains("masked_loss_row=") && !receipt.contains("operand_grids="));
     assert!(
         !receipt
             .lines()

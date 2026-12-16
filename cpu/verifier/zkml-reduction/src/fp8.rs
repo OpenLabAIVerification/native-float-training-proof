@@ -340,9 +340,9 @@ mod tests {
     }
 
     /// THE CROSS-LANGUAGE PIN. The former exporters and simulator at
-    /// `full_zkp_training@5a96b5bc:cpu/python/export_llama.py`,
-    /// `full_zkp_training@5a96b5bc:cpu/python/export_gpt2.py` and
-    /// `full_zkp_training@5a96b5bc:cpu/python/fp8_sim.py`
+    /// `archive:export_llama.py`,
+    /// `archive:export_gpt2.py` and
+    /// `archive:fp8_sim.py`
     /// each claimed in a comment to be a "byte-exact port of Rust
     /// src/fp8.rs::quantize". Nothing checked that, and two divergences
     /// survived (red-team sweep, 2026-08-03):
@@ -356,7 +356,7 @@ mod tests {
     ///
     /// `python/fp8_vectors.tsv` is the frozen table used by this check. The
     /// original Python harness is at
-    /// `full_zkp_training@5a96b5bc:cpu/python/fp8_ref.py`.
+    /// `archive:fp8_ref.py`.
     /// Inputs are stored as raw IEEE-754 bit patterns so no decimal
     /// round-tripping can perturb an edge case.
     #[test]

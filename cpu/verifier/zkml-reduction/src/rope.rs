@@ -212,7 +212,7 @@ impl RopeConfig {
     /// Neither changes a table byte — see `rope::tests::the_hoist_is_bit_exact`
     /// and `resident::model::sound::tests::fs_transcript_fingerprint_golden`.
     ///
-    /// # THE LAST libm INSIDE AN ACCEPT/REJECT PREDICATE (`VERIFIER_BOUNDARY.md` §5.5)
+    /// # THE LAST libm INSIDE AN ACCEPT/REJECT PREDICATE (`archive:verifier-boundary` §5.5)
     ///
     /// `cos`, `sin` and [`Self::inv_freq`]'s `powf` are libm: not specified
     /// bit-for-bit by any standard. A VERIFIER recomputes these tables and

@@ -69,7 +69,7 @@ pub use zkml_reduction::scale::{fp8_wide_frac, FP8_PRODUCT_FRAC_BITS};
 /// is a bit of field headroom bought, and it costs softmax FRACTIONAL precision
 /// only.
 ///
-/// THE MEASUREMENT that fixes the value (`full_zkp_training@fc272c72:cpu/bench_logs/m0v3_box/`, real
+/// THE MEASUREMENT that fixes the value (`archive:m0v3_box`, real
 /// Llama-3.2-1B, `scripts/real_checkpoint_preflight.sh small`, seq 4):
 ///
 /// ```text
@@ -501,7 +501,7 @@ mod tests {
 
     /// THE BUDGET, in the arithmetic that sizes the constant.
     ///
-    /// Box measurement (`full_zkp_training@12c5badc:bench_logs/m0v3_box/10_gate_real_small.log`, real
+    /// Box measurement (`archive:10_gate_real_small.log`, real
     /// Llama-3.2-1B, `real_checkpoint_preflight.sh small`, seq 4, the OLD
     /// `out_frac_bits = 30`): the uniqueness cap failed by ~1 bit, i.e.
     /// `|q|·D_row ≈ 2^64` against a `p/2 ≈ 2^63` budget. `|q| = |attn|·2^attn_frac`

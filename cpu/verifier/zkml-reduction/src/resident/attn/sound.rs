@@ -414,7 +414,7 @@ pub struct AttnPublic<'a> {
     /// two committed families (the wide exp's fraction tree, per-block and
     /// shared-α, and the committed requant's). Read that function for the
     /// argument that the multiplicity column is private data under EITHER bit,
-    /// and `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md` §5 for the measurement.
+    /// and `archive:exp-histogram-channel` §5 for the measurement.
     ///
     /// It rides HERE for [`AttnPublic::rowscale`]'s reason and no other: it is a
     /// derived public parameter both sides already hold, and threading it as an
@@ -765,7 +765,7 @@ pub fn wide_exp_tables_spec(dims: AttnHalfDims) -> crate::wide_exp::WideExpTable
 /// normalization), a negative one, and anything that is not a bounded dyadic at
 /// the leaf frac the exponent validator then derives `attn.n1` from. It does
 /// NOT establish that `r` is `1/√(mean x²)`. Stated here rather than implied,
-/// and recorded in `SOUNDNESS.md`.
+/// and recorded in `archive:soundness`.
 pub fn row_scales_are_positive_dyadics(r: &[B]) -> bool {
     if r.is_empty() {
         return false;
@@ -952,7 +952,7 @@ pub fn verify_attn_half_sound_general(
     // is never summed into `keyed`, so adding one cannot move `LEAF Σ` by a
     // nanosecond. The catch-all for this function; the two loops and the opening
     // block below nest their own inside it (innermost wins).
-    // `full_zkp_training@12c5badc:docs/analysis/verify-leaves.md` §3.
+    // `archive:verify-leaves` §3.
     let _rg = crate::profile::region("vrf.attn.other");
 
     // `CommittedEligible` since 2026-09-15 (`ZKML_COMMITTED_BF16`); the dispatch

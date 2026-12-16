@@ -6,7 +6,7 @@
 //! makes that gap decisive — the committed cast costs **7 columns per element
 //! without a saturation branch and 12 with it**, and backward casts are ~2/3 of
 //! the per-token cast elements. Forward is MEASURED `saturated = 0`
-//! (`full_zkp_training@a9ec4f3c:cpu/STATUS.md:1290`); backward was unmeasured.
+//! (`archive:status:1290`); backward was unmeasured.
 //!
 //! This module is the instrument. It hooks the four cast entry points in
 //! [`crate::cast`] — [`crate::cast::cast_values`],

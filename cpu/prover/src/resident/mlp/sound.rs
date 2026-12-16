@@ -670,7 +670,7 @@ pub fn grouped_edge_stats(wide: &[B], wide_frac: u32, group: usize) -> GroupedEd
 /// It used to take a host `&[B]`, and both call sites built that slice with
 /// `GpuPipeline::materialize`. Rust evaluates an argument before the callee's
 /// first line, so with `ZKML_OPERAND_GROUPS` unset — which is every run in
-/// `full_zkp_training@12c5badc:logs/lazy_ladder/L11.log` and `full_zkp_training@12c5badc:logs/seq4096_gpu/L11.log` — the prover still
+/// `archive:lazy_ladder-L11.log` and `archive:seq4096_gpu-L11.log` — the prover still
 /// paid a full host read of `normed` (`s·d_model`) and of `h` (`s·d_ff`), twice
 /// per layer, to hand them to a function that returns immediately. Owning the
 /// read puts the guard in front of the transfer, and makes the old mistake
@@ -1624,7 +1624,7 @@ pub fn table_from_witness(gate: &[B], silu: &[B]) -> Table<B> {
     // `s·d_ff` = 33 554 432 indices once per layer per forward pass — 32 times per
     // proof under `ZKML_CKPT=1` — and as `sort_by` it ran on one core of 24 while
     // the comparator took two random loads into a 268 MiB array.
-    // `full_zkp_training@12c5badc:docs/analysis/inference-layer-leaves.md` measured it as the largest unkeyed
+    // `archive:inference-layer-leaves` measured it as the largest unkeyed
     // item inside `inference.layer`, which is 62% of prove.
     //
     // Unstable is SAFE HERE, not a shortcut: the dedup below collapses equal gate
@@ -2003,7 +2003,7 @@ pub fn prove_mlp_half_sound_general(
     // 1 is about, so it is a loud refusal instead.
     let h_arm = zkml_reduction::resident::mlp::sound::committed_h_arm(ns + nf, wit.h_op_frac);
     // ONE SPELLING of the refusal, shared with the prover's post-forward check
-    // and with `full_zkp_training@12c5badc:examples/hfrac_preflight.rs` — both of which raise it EARLIER,
+    // and with `archive:hfrac_preflight.rs` — both of which raise it EARLIER,
     // and neither of which could have re-derived this message without becoming
     // a second copy of the predicate.
     //
@@ -3464,9 +3464,7 @@ mod tests;
 // THE COMMITTED MLP-LOOKUP DISCHARGE — its own gates
 // ---------------------------------------------------------------------------
 //
-// A separate module because `activation_leak.rs` (the extraction harness) is
-// another agent's file this pass: every assertion this increment needs lives
-// here instead.
+// These tests exercise the committed lookup independently of the extraction harness.
 #[cfg(test)]
 mod committed_mlp_lookup_tests {
     use super::tests::*;
@@ -4040,12 +4038,10 @@ mod committed_mlp_lookup_tests {
     /// **THE PRIVACY, at the mechanism.** What an attacker reconstructs from the
     /// wire is `table.inputs[perm[i]]`. On the reveal arm that IS `gate[i]`,
     /// exactly, at every position — the observation side of `Wgate`'s linear
-    /// solve (`full_zkp_training@8ce4b36f:cpu/docs/findings/mlp-residual.md` §1). On this arm it is the fp8
+    /// solve (`archive:mlp-residual` §1). On this arm it is the fp8
     /// ROUNDING of the descaled pre-activation, and the two differ.
     ///
-    /// Pinned here rather than in `activation_leak.rs`, which another agent owns
-    /// this pass. The end-to-end number the harness reports is in the PR:
-    /// **92/192 → 60/192 at the FINE fixture, `Wgate` 32 → 0**, with `Wup` 28 and
+    /// The end-to-end extraction harness measured **92/192 → 60/192 at the FINE fixture, `Wgate` 32 → 0**, with `Wup` 28 and
     /// `Wdown` 32 unmoved.
     #[test]
     fn the_reconstructable_channel_stops_being_the_pre_activation() {
@@ -4267,7 +4263,7 @@ mod committed_mlp_lookup_tests {
 // `mlp.h` — DOES THE SCOPING'S BLOCKER SET HOLD?
 // ---------------------------------------------------------------------------
 //
-// `full_zkp_training@8ce4b36f:cpu/docs/findings/mlp-residual.md` §4 says a committed `mlp.h` is refused FOUR
+// `archive:mlp-residual` §4 says a committed `mlp.h` is refused FOUR
 // times and that the route "needs a MAX argument over committed columns — the
 // thing Design L does not have — and needs it `n/128 + 1` times per tensor,
 // plus a tightening substitute".
@@ -4321,7 +4317,7 @@ mod mlp_h_premise_tests {
     ///
     /// It is a UNIT gate on purpose. The end-to-end statement — a frac-40
     /// `mlp.h` that proves and verifies — is the real checkpoint's own run
-    /// (`full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md` §5); no fixture in this
+    /// (`archive:private-weights-l16-ceiling` §5); no fixture in this
     /// suite has layer 1 of that checkpoint's SwiGLU outlier in it, and
     /// manufacturing one would be a fixture whose exponent chain was reverse
     /// engineered from the answer. What CAN be pinned here without lying is the

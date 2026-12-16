@@ -1418,7 +1418,7 @@ mod slot_collapse {
     /// between the claims and the tag, between the tag and the holes. Moving
     /// the squeeze in [`slot_collapse`] to any of them, or not absorbing the
     /// holes at all, turns this test red (mutation-run
-    /// at the landing, `full_zkp_training@8ce4b36f:cpu/docs/findings/softmax-argument-floor-2026-10-02.md` §8).
+    /// at the landing, `archive:softmax-argument-floor-2026-10-02` §8).
     #[test]
     fn the_slot_point_follows_every_value_it_weighs() {
         for (i, &(n, pad)) in [(6usize, 0usize), (5, 2)].iter().enumerate() {

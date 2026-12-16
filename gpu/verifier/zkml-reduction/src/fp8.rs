@@ -485,30 +485,13 @@ mod tests {
         let _ = Fp8::quantize(diverged);
     }
 
-    /// THE CROSS-LANGUAGE PIN. `python/export_llama.py`, `export_gpt2.py` and
-    /// `fp8_sim.py` each claim in a comment to be a "byte-exact port of Rust
-    /// src/fp8.rs::quantize". Nothing checked that, and two divergences
-    /// survived (red-team sweep, 2026-08-03):
-    ///
-    /// * **NaN** — Python saturated it to byte 127 (480.0), Rust returned byte
-    ///   56 (exactly 1.0). Both wrong; both now ABORT.
-    /// * **exact ties** — Python's `round`/`np.round` are round-half-to-EVEN,
-    ///   Rust's `f64::round` is round-half-AWAY-from-zero. They differ on 4 of
-    ///   the 128 bf16 mantissa patterns, i.e. **3.1% of all inputs**: `464.0`
-    ///   gave byte 126 (448) in Python and byte 127 (480) in Rust.
-    ///
-    /// `python/fp8_vectors.tsv` is the fix: one frozen table, asserted by BOTH
-    /// languages (`python3 python/fp8_ref.py --check` is the other half).
-    /// Inputs are stored as raw IEEE-754 bit patterns so no decimal
-    /// round-tripping can perturb an edge case.
+    /// Frozen legacy FP8 reference. Raw IEEE-754 input bits preserve exact ties
+    /// and NaNs. The CPU runner compares these rows with the Python fixture
+    /// in the full repository. The GPU source package can run on its own.
     #[test]
     fn cross_language_golden_vectors_match_python() {
         use crate::dyadic::Dyadic;
-        // The legacy table belongs to the prover package next to its Python half
-        // (`python3 python/fp8_ref.py --check`). Keep its location independent
-        // of the verifier crate hierarchy; do not duplicate the table here.
-        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../prover/python/fp8_vectors.tsv");
-        let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let text = include_str!("../tests/fixtures/fp8_vectors.tsv");
         let (mut checked, mut aborts) = (0usize, 0usize);
         for raw in text.lines() {
             let (body, label) = match raw.split_once('#') {

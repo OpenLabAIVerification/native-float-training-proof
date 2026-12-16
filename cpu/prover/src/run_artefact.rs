@@ -4,7 +4,7 @@
 //! `src/train_run.rs` is the run-level verifier and it takes LIVE OBJECTS —
 //! `&TrainStepCommitments`, `&TrainStepPublic<'_>`, `&TrainStepProof`. That is
 //! the same shape the inference path had before `proof_wire`, and
-//! `VERIFIER_BOUNDARY.md` §0.2 recorded what it is worth: a verifier invoked on
+//! `archive:verifier-boundary` §0.2 recorded what it is worth: a verifier invoked on
 //! the prover's own objects has not crossed any boundary. This module is the
 //! training path's first byte-level crossing.
 //!
@@ -21,7 +21,7 @@
 //! and `TrainStepPublic` cannot have one as it stands — it carries
 //! `caps: &[LayerCapture]`, which is the prover's live forward witness
 //! (`DeviceResident<B>` → `Arc<GpuMatrix>` → a raw device pointer) and two
-//! `&dyn Fn(B) -> B` closures. `VERIFIER_BOUNDARY.md` §9(c) prices the training
+//! `&dyn Fn(B) -> B` closures. `archive:verifier-boundary` §9(c) prices the training
 //! statement at about a week and lists exactly what is left; until it exists,
 //! obligation (1) of `train_run`'s five — "every step's own argument verifies" —
 //! can only be discharged in the process that holds those objects.

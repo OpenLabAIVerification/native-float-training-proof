@@ -79,7 +79,7 @@
 //! # What is still revealed — `denom`, AND NOTHING ELSE
 //!
 //! **This section used to say `s_max` and `denom`, and `s_max` was not
-//! harmless.** `full_zkp_training@8ce4b36f:cpu/docs/findings/complete-commitment.md` §2c measured the
+//! harmless.** `archive:complete-commitment` §2c measured the
 //! consequence: the public mask makes `s_max[r]` the max over CAUSAL keys and
 //! row 0 has exactly one, so `s_max[0] = scaled[0,0]` handed over ONE bit-exact
 //! entry of `Q·Kᵀ` per head per proof out of a proof in which every other
@@ -280,8 +280,8 @@
 //! `cwexp_ab {9,8} 6 2`, `RAYON_NUM_THREADS=4`, `ZKML_PROFILE=1`, min-of-2, the
 //! MARGINAL being the 9-cover minus the 8-cover over 264 192 covered positions.
 //! Logs:
-//! `full_zkp_training@1574b859:cpu/logs/discharge_floor/zcslots_before_2026-09-03.log`
-//! and `full_zkp_training@1574b859:cpu/logs/discharge_floor/zcslots_after_2026-09-03.log`.
+//! `archive:zcslots_before_2026-09-03.log`
+//! and `archive:zcslots_after_2026-09-03.log`.
 //!
 //! | marginal, ns/covered position | 8 slots | 4 slots | Δ |
 //! |---|---:|---:|---:|
@@ -624,7 +624,7 @@ impl Drop for WexpFtreeOverride {
 /// **Does the layer share ONE α — and therefore ONE table side — across every
 /// causal block of every head?** `ZKML_WEXP_SHARED_ALPHA`, **default off**.
 ///
-/// Decision Q1 of `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-chain-lookup.md` §5/§7, authorised
+/// Decision Q1 of `archive:exp-chain-lookup` §5/§7, authorised
 /// 2026-09-17. The fraction tree's table side is `O(|table|)` **per lookup
 /// instance**, and there is one instance per causal block because α is squeezed
 /// per block: `arg.ftree.gkr` 5.9 s + `arg.ftree.mcommit` 2.9 s over `2^26`
@@ -721,12 +721,12 @@ impl Drop for WexpSharedAlphaOverride {
 ///
 /// # What it buys, measured
 ///
-/// `examples/ligero_aspect_probe -- layer` `[M]`, at `T = 342`, the real
-/// `lc_split` and the real per-block opening census (24 element-arity openings
-/// at 6 distinct points + 5 row-arity at 2): one reference layer's committed
-/// wide-exp openings under a private profile are **2 713 859 840 B as built**
-/// and **293 786 976 B fused — 9.24× SMALLER**. At `L = 16` that is the bucket
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/polylog-pcs.md` §4 prices: **43.42 GB → 4.70 GB**.
+/// `[M]` The layer probe (`prover/examples/ligero_aspect_probe.rs:119`) uses
+/// `T = 342`, `lc_split` and the per-block opening counts (24 element-arity
+/// openings at 6 distinct points and 5 row-arity openings at 2 points).
+/// Under the private profile, fusing reduced the committed wide-exp openings
+/// per layer from **2 713 859 840 B to 293 786 976 B** (9.24× smaller).
+/// Across 16 layers that amounts to **43.42 GB → 4.70 GB**.
 ///
 /// # Why BOTH levers or neither
 ///
@@ -834,7 +834,7 @@ impl Drop for WexpFusedOverride {
 /// opening ships `v = eq_rowᵀ·M` in the clear (channel B) and `T` queried
 /// columns of `Enc(M)` (channel C), on a matrix whose rows are the exponent,
 /// the two `rho` limbs, the mask and the multiplicity of one causal block —
-/// activations of the PROMPT. `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md`
+/// activations of the PROMPT. `archive:activation-commitment-hiding`
 /// §2.2 prices the leak per proof and §6.2 leaves the decision open by name.
 /// With this class set the fusion is committed `with_hiding`, so its ONE
 /// batched opening carries the `K·T` pad and the fresh mask row every other
@@ -1243,7 +1243,7 @@ pub const N_COLS: usize = 7;
 /// `Q·Kᵀ` any committed arm published: the public mask makes `s_max[r]` the max
 /// over CAUSAL keys and row 0 has exactly one, so `s_max[0] = scaled[0,0]` came
 /// out of a fully committed proof bit-exactly, one entry per head per proof
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/complete-commitment.md` §2c).
+/// (`archive:complete-commitment` §2c).
 ///
 /// It is committed here in the SAME two-position split the residual uses:
 /// `sm = s_max·2^frac + OFF = SM_LO + 2^live_bits·SM_HI`, with `OFF = 2^span`
@@ -1270,7 +1270,7 @@ pub const N_SM_COLS: usize = 3;
 /// width these columns could not hide at all — and they are the one committed
 /// activation family that ONE honest proof over-determines, because `m_rows` is
 /// 2–4 there and channel B alone needs `⌈m_rows/2⌉ ≤ 2 ≤ k` openings
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` §0.3–4, executed in
+/// (`archive:activation-commitment-hiding` §0.3–4, executed in
 /// `zkml_proto::redteam_acthide`). **The one site provably leaked was the one
 /// site the mechanism could not cover.**
 ///

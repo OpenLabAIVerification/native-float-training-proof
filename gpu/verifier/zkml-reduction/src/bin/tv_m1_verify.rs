@@ -4,20 +4,17 @@
 //! ```text
 //! tv_m1_verify <proof.zkp> [--expect-model-root <64 hex>]
 //!     [--expect-statement <64 hex>] [--waive-receivers]
-//!     [--mutant skip_finals|skip_bind|wrong_ce_scale]
 //! ```
 //!
 //! Exit 0: PASS (a `PARTIAL` list names what it leaves open); 1: REFUSED;
-//! 2: usage. Links only `zkml-reduction` and `zkml-verifier`; `--mutant`
-//! needs a test-support build.
+//! 2: usage or unsafe configuration. Mutation tests use the library harness.
 
 use std::process::ExitCode;
 use std::time::Instant;
-use zkml_reduction::tv::m1_wire::{verify_m1_bwd_proof_with, M1BwdWireProof, Receivers, VerifyMutant, VerifyOpts};
+use zkml_reduction::tv::m1_wire::{verify_m1_bwd_proof_with, M1BwdWireProof, Receivers, VerifyOpts};
 
 const USAGE: &str = "usage: tv_m1_verify <proof.zkp> [--expect-model-root <64 hex>] \
-                     [--expect-statement <64 hex>] [--waive-receivers] \
-                     [--mutant skip_finals|skip_bind|wrong_ce_scale]";
+                     [--expect-statement <64 hex>] [--waive-receivers]";
 
 fn hex32(s: &str) -> Option<[u8; 32]> {
     if s.len() != 64 || !s.is_ascii() {
@@ -36,6 +33,10 @@ fn usage(why: &str) -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    if let Err(why) = zkml_reduction::runtime::require_strict_verifier() {
+        eprintln!("REFUSED: {why}");
+        return ExitCode::from(2);
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mut path: Option<String> = None;
     let mut o = VerifyOpts::default();
@@ -55,17 +56,6 @@ fn main() -> ExitCode {
                 }
             }
             "--waive-receivers" => o.receivers = Receivers::Waived,
-            "--mutant" => {
-                if !cfg!(feature = "test-support") {
-                    println!("TV_M1_VERIFY REFUSED --mutant needs a test-support build");
-                    return ExitCode::from(2);
-                }
-                i += 1;
-                let Some(m) = args.get(i).and_then(|s| VerifyMutant::parse(s)) else {
-                    return usage("--mutant takes skip_finals, skip_bind or wrong_ce_scale");
-                };
-                o.mutant = Some(m);
-            }
             s if s.starts_with("--") => return usage(&format!("unknown option `{s}`")),
             s => {
                 if path.is_some() {

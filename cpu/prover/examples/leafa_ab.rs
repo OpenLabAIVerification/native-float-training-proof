@@ -102,7 +102,7 @@ fn prove_wexp_shared_lookup_v30(
     // LAYER, and it is charged to `arg.wide_exp`, whose 16 per-layer calls are
     // ~18 s each — ~700x a per-block call and ~58 % of the whole PROVE phase,
     // with no leaf key of its own
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/prove-leaf-profile-l16-2026-09-24.md` §3, §5).
+    // (`archive:prove-leaf-profile-l16-2026-09-24` §3, §5).
     //
     // THE KEY ANSWERED (issue #68): at seq 2048 this was 24.1 s against a 5.6 s
     // table tree — the flat `n_blocks × |table|` term, not the tree. Each block
@@ -191,7 +191,7 @@ fn prove_wexp_shared_lookup_v30(
         // total ~11.3 M leaves across the whole proof; the `SHARED_ALPHA_INSTANCES
         // x 16` table sides total ~2.15 G — a 190x ratio, so 99.5 % of this
         // argument's fraction-tree leaves are on THIS line
-        // (`full_zkp_training@8ce4b36f:cpu/docs/findings/prove-leaf-profile-l16-2026-09-24.md` §5). Both nest
+        // (`archive:prove-leaf-profile-l16-2026-09-24` §5). Both nest
         // inside `arg.wide_exp` and inside `arg.ftree.gkr`, and `ALL_LEAF_PREFIXES`
         // makes nested leaves DOUBLE-COUNT (`profile.rs:225-227`) — do not add
         // this key to either parent.

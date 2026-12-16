@@ -1,7 +1,7 @@
 #![cfg(test)]
 //! Separate-author oracles O-1 to O-6 of item Z-11 A1 (2nd author, not the coder).
-//! Expected texts, tables and counts come from experiments/wp/S2/PLAN100/
-//! a1_design_2026-11-24.md section 3 (P-1 to P-5) and the rulings, not from the
+//! Expected texts, tables and counts come from the A1 design
+//! of 24 Nov 2026, section 3 (P-1 to P-5) and the rulings, not from the
 //! code. Each row prints `ORACLE_ROW <test> <tag> <name> PASS|FAIL`; tag
 //! `design` is a row the design states; `derived` is stricter (D or I).
 //! Run with `--test-threads=1`. O-1, O-4 and O-6 need a GPU.

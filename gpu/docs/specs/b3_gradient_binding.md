@@ -2,7 +2,7 @@
 
 AdamW and the backward proof open the same `BR14` root. The development
 archives record which connections the standalone verifier checks. Registered
-verification requires `TVF8STPB` with `TVOPT19v5` for every step. Use explicit
+verification requires `TVF8STPC` with `TVOPT19v5` for every step. Use explicit
 `--f8-replay-epoch` mode to check older formats under their original proof
 rules.
 
@@ -18,6 +18,28 @@ rules.
 | `TVF8STP9` | Adds eight masked equality openings that bind the B.2 exact-field SiLU derivative to the B.3 derivative checked against the forward gate code. |
 | `TVF8STPA` | Adds the exact A17 guard for B.2 `gnf`. One masked opening ties the committed tensor to the backward computation, and a second is used by the scale proof. |
 | `TVF8STPB` | Adds a masked lookup that derives the initial BF16 embedding fraction from the gathered `x0` values and the tied embedding weight scale. |
+| `TVF8STPC` | Requires the final masked loss row and derives all five common operand grids. The `TVH1GNF8` bridge omits the five legacy grid bytes. |
+
+## Masked loss row and operand grids
+
+- Positions 0 through 254 have next-token labels. Position 255 has no label.
+  The existing numerator and denominator joins cover the 255 supervised
+  positions. B.3 reads all 256 positions, so it also needs a check on the last.
+- The verifier fixes the last target to token 0. After the step context,
+  `BR14` and both head roots are fixed, it draws a vocabulary point and
+  an independent coefficient. One linear opening checks the last row's
+  numerator against the unit vector at token 0 and its denominator against 1.
+  The existing rounded division then gives the target probability 1 and zero
+  gradient for every token. The receipt reports `masked_loss_row=1/1`.
+- The prover and verifier use the same integer grids. Q, K and V use the
+  E4M3 alphabet fraction 9. AV uses the largest checked `avn` across all
+  eight layers, bounded by the forward requantization rule. H uses the
+  largest `h_s + h_shift`, floored at zero, including block descaling.
+  Each layer checks its own shift when opening its operands. The verifier
+  requires all 112 operand joins before reporting `operand_grids=5/5`.
+- The new archive has a distinct seal domain. Registered verification
+  rejects the older versions. Historical replay keeps their original rules
+  and does not report the new checks.
 
 ## Proof interface
 
@@ -75,7 +97,7 @@ requires both before reporting `h6_handoff=2/2`.
 | Gradient input to `N1b` | The `N1` quotient, block exponent, and activity bit. The incoming exponent includes the declared Up fraction. |
 | Paired backward casts | Eight pairs per layer share signed inputs under transpose and map back to the same token-block exponent grid. Each cast keeps its own quantization tiles. |
 | Dlogits A17 scales | Four contiguous, masked BR14 views of 64 token rows each. Auxiliary proofs check every tile maximum, the FP32 rounding cutoffs and the row-clamped exponents. The training guard discards the scale words. |
-| Casts `L23` to `L29` in `TVF8STP8` | Masked joins to the forward SwiGLU product, attention output projection inputs, rotated Q and K, V, and both normalized FP8 operands. The proof checks the token, channel and head layout and the scale between the representations. The archive exposes the five common backward operand grid exponents for H, AV, Q, K and V. |
+| Casts `L23` to `L29` in `TVF8STP8` | Masked joins to the forward SwiGLU product, attention output projection inputs, rotated Q and K, V, and both normalized FP8 operands. The proof checks the token, channel and head layout and the scale between the representations. Through `TVF8STPB`, the archive supplies the five common backward operand grid exponents for H, AV, Q, K and V. |
 | RMSNorm adjoints `N4` and `N15` | The layer proof checks row dot products and elementwise numerators from the authenticated normalized inputs, reciprocal RMS values and upstream gradients. |
 | Softmax and RoPE adjoints | The softmax check authenticates the row dot and score gradient using the `N7` gradient and `L12.p`. The RoPE checks bind both Q and K adjoints to the registered rotation tables. |
 | SwiGLU adjoints | A masked join authenticates the forward gate code. A joint lookup checks SiLU and its derivative for that code, and both activation values feed the checked gradient products. |
@@ -84,15 +106,37 @@ requires both before reporting `h6_handoff=2/2`.
 
 ## Validation and remaining work
 
+On 15 December 2026 the standalone CPU verifier opened both proofs from
+the [registered H100 M2 run](../../experimental_results/05_registered_nano_m2_stpc/README.md).
+Each `TVF8STPC` receipt reported `masked_loss_row=1/1`, `operand_grids=5/5`,
+`b3_forward_operands=112/112` and `b3_wgrad_claims=342/342`. The outgoing
+`OR14` of step 1 matched the incoming `OR14` of step 2. All six handoff
+checks passed. This run did not include an independent numerical comparison.
+
 Targeted CPU fixtures verify the 57 reductions across all nine producer
 sections and the 342-claim inventory against reference cells. The floor,
 scatter and H6 fixtures check signed exponents, repeated token IDs, the
 integer transpose and inactive blocks. The standalone CPU verifier replays
 both steps of the existing H100 `TVF8STP6` run and checks the checkpoint
-handoff. An additional standalone verifier regression uses the saved first
-step to check acceptance and rejection at the backward-to-optimizer BR14
-equality. The rejection case supplies different roots as typed verified facts
-at that check.
+handoff. The CPU regression checks that backward and optimizer facts with
+different `BR14` roots are rejected. The separate, opt-in CLI test requires
+a `TVF8STPC` first step and its separately retained registration.
+It verifies the original proof bytes and substitutes a different optimizer
+root at the equality check.
+
+Two [registered M2 regressions](../../scripts/README.md#registered-m2-boundary-regressions)
+exercise earlier checks against the unchanged H100 proofs. One asks the
+verifier to check a different numerator on row 255, then a different
+denominator in a separate replay. The other checks the layer 0 gate gradient against
+the slot for the same-shaped Up projection. The backward GEMMs and shared
+`BR14` root stay fixed. The tests require refusal at the head opening
+and the proof-end opening respectively. Both use the verifier's test
+build to supply the mismatch.
+
+The [one-step H100 regressions](../../experimental_results/05_registered_nano_m2_stpc/README.md#one-step-h100-boundary-regressions)
+changed the producer instead. The standalone verifier rejected a
+noncanonical masked row at the head opening and a misordered layer 0
+gate gradient at the `BR14` proof-end opening.
 
 The seven linear input-gradient GEMMs per layer read the corresponding MR14
 weights and feed `N1`, `N2N3`, `N6` and `N12N14`. The four attention
@@ -100,24 +144,20 @@ input-gradient GEMMs per layer feed `N7`, `N9`, `N10` and `N11`. A CPU
 fixture checks all 11 GEMMs and their 15 cast openings in layer 0 against
 the Nano reference trace. Both steps of a full H100 `TVF8STP8` run passed
 standalone CPU verification with the checkpoint handoff under that archive's
-original rules. A pinned
-`TVF8STPB` M1 run on H100 passed standalone CPU verification. Its separate
+original rules.
+
+The [earlier `TVF8STPB` M1 run](../../experimental_results/04_registered_nano_m1_m2/README.md)
+on H100 passed standalone CPU verification. Its separate
 numerical comparison found zero differences across 859 recorded boundaries
 and 139,942,987 words. The replay uses a separately implemented Python
 forward pass and the project's CPU backward and AdamW references. The GPU
 backward witness takes host-produced cast inputs and normalizer legs from the
 same backward reference.
 
-A subsequent H100 M2 run with the same binaries opened both `TVF8STPB`
-archives against the registration, checked all 342 backward GEMM claims per
-step, and passed all six handoff checks. Step 1's outgoing checkpoint
-commitment equaled step 2's incoming checkpoint commitment.
-[M1 comparison and M2 verification](../../experimental_results/04_registered_nano_m1_m2/README.md)
-
-The standalone CPU verifier accepted those saved M1 and M2 archives again
-with the current registered coverage policy. The saved-archive regression
-also refused a historical `TVF8STP8` run under registered verification and
-accepted it under retrospective replay. [Verifier modes and regression coverage](../../verifier/README.md#registered-verification-and-historical-replay)
+The 12 December CPU verifier accepted the saved `TVF8STPB` M1 and M2
+archives under its then-current registered policy. The saved-archive
+regression refused historical `TVF8STP8` and `TVF8STPB` runs under registered
+verification and accepted them under retrospective replay. [Verifier modes and regression coverage](../../verifier/README.md#registered-verification-and-historical-replay)
 
 Record-mode builds continue to refuse this development statement.
 Two-opening privacy remains open. See the [Nano M1 boundary list](nano_m1_boundaries.md)

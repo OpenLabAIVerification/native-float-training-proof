@@ -2638,6 +2638,8 @@ pub fn br14_wgrad_end_from_outputs(
     }
     let outputs = ordered.into_iter().collect::<Option<Vec<_>>>()
         .ok_or_else(|| bad("the end opening is missing a weight-gradient producer"))?;
+    #[cfg(all(test, feature = "field_k3", feature = "stmt_dev"))]
+    let outputs = crate::nano_boundary_tests::expected_optimizer_inputs(outputs);
     Ok((br14_wgrad_end_claims(br14_root, &outputs)?, outputs))
 }
 

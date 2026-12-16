@@ -250,7 +250,7 @@
 //! `w_open` is `Θ(T·√N)` — `16·m_cols + T·8·m_rows + Merkle` at `T = 40`
 //! (`zkml-reduction/src/hash_pcs.rs:193-196`), of which the queried columns are
 //! 96.8%. No argument redesign escapes it; only a bigger instance (`1/√N`) or a
-//! polylog-opening PCS does. `full_zkp_training@12c5badc:FORWARD_ONLY.md:603` already stated the ceiling
+//! polylog-opening PCS does. `archive:forward-only:603` already stated the ceiling
 //! this violates: *"Ligero's fixed T = 40 caps the byte win at ≈6.4× across the
 //! four families."*
 //!
@@ -301,7 +301,7 @@
 //! predicted** (`75×` the reveal; that cell divided a whole-argument cost by a
 //! lookup-only one, and §9.1 had already refuted the arithmetic). At `n = 2^17`,
 //! arms ALTERNATING in one process, min-of-7, five runs
-//! (`full_zkp_training@1574b859:cpu/logs/discharge_floor/creq_ftree_2026-09-14.log`):
+//! (`archive:creq_ftree_2026-09-14.log`):
 //!
 //! * **the LOOKUP sub-term: 3.4–4.2× faster** than the committed-helper LogUp;
 //! * **the CONSTRAINT SYSTEM: 0.98–1.08×** — a control, and it holds. This
@@ -337,7 +337,7 @@ use crate::transcript::Transcript;
 use ark_ff::{Field, One, Zero};
 use rayon::prelude::*;
 
-/// **The verifier half lives in the boundary crate** — `VERIFIER_BOUNDARY.md`.
+/// **The verifier half lives in the boundary crate** — `archive:verifier-boundary`.
 /// Re-exported so every call site spells one path, exactly as
 /// `committed_requant` does. `FTreeVirtualProof` and [`verify_ftree_virtual`]
 /// are the VIRTUAL-witness seam the reveal-elimination families wire through;
@@ -520,7 +520,7 @@ impl FTreeGpu {
     /// instance size the tree can fit is the only lever on aggregate wire with
     /// the right exponent (`Total_leaves·C/√N_inst`). MEASURED at `2^24`, table
     /// `2^12`, 6 threads:
-    /// `full_zkp_training@1574b859:cpu/logs/ftree_rss/ftree_rss_2026-08-31_laptop.tsv`.
+    /// `archive:ftree_rss_2026-08-31_laptop.tsv`.
     pub const DEFAULT: Self = Self { arm: FTreeArm::Spec, min_width: usize::MAX };
 
     /// `ZKML_FTREE_GPU` = `0` (the arkworks oracle) / `1` (device) / `2` (the
@@ -788,7 +788,7 @@ fn prove_layer_arm(
 /// de-interleaved moves the peak to the BUILD, whose peak is the tree alone.
 ///
 /// Measured, both arms
-/// (`full_zkp_training@1574b859:cpu/logs/ftree_rss/ftree_rss_2026-08-31_laptop.tsv`):
+/// (`archive:ftree_rss_2026-08-31_laptop.tsv`):
 /// 112.19 → 80.19 B/leaf on the `S` twin and 147.45 → 96.16 here, at `2^24` —
 /// exactly the `2N` elements the model predicts. Time is unchanged: the
 /// floor-normalised rate moved 2.01 → 2.04, inside the noise of a laptop at
@@ -890,7 +890,7 @@ struct SpecTree<'a> {
 ///
 /// Measured on top of the take-and-drop above, spec arm at `2^24`:
 /// 80.19 → 64.20 B/leaf
-/// (`full_zkp_training@1574b859:cpu/logs/ftree_rss/ftree_rss_2026-08-31_laptop.tsv`).
+/// (`archive:ftree_rss_2026-08-31_laptop.tsv`).
 /// That lands the tree side on its floor for this operand layout: the three
 /// remaining high-water moments — build end (`2N` of stored tree), `k = n−2`
 /// (source `N` + its split `N`) and `k = n−1` (operands `N` + eq `N/2` + fold
@@ -1588,7 +1588,7 @@ fn prove_side_spec(
 /// **`ftree.` is NOT in [`crate::profile::ALL_LEAF_PREFIXES`]**, so these two
 /// keys are summed by nothing and nest inside the `arg.` leaf without
 /// double-counting it — §0 of
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/prove-leaf-profile-l16-2026-09-24.md`, the 179.5 % tell.
+/// `archive:prove-leaf-profile-l16-2026-09-24`, the 179.5 % tell.
 /// Every call site below holds a `&mut Transcript`, so no two sides are ever
 /// proven concurrently: this is serial wall, not a thread sum.
 #[inline]
@@ -1951,7 +1951,7 @@ pub fn prove_ftree_virtual_with<O>(
     // It USED TO SAY "`false` for every reveal family — their tables are public
     // and their multiplicities say nothing the reveal does not". That ground was
     // backwards for a COMMITTED family, which exists precisely because its reveal
-    // was eliminated: `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md` §1 measures the
+    // was eliminated: `archive:exp-histogram-channel` §1 measures the
     // wide exp's column to BE the eliminated reveal, `rho` as a multiset,
     // bit-exact. Every caller now derives the bit from the statement's
     // `HidingPolicy` and the public shape through
@@ -3331,7 +3331,7 @@ mod virtual_tests {
     }
 
     /// **THE CAST FAMILY CANNOT HIDE ITS MULTIPLICITIES AT `T = 40`** — the one
-    /// hole `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` leaves open, held
+    /// hole `archive:activation-commitment-hiding` leaves open, held
     /// here so it cannot be forgotten and cannot be silently fixed.
     ///
     /// `committed_cast_lean::QUERIES` is 40; `hash_pcs::pad_len` returns 0 below

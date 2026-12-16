@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The workspace suite, open profile — the gate of record.
 #
-# BASELINE TO BEAT: 2004 passed, 0 failed, 44 ignored, at `8a39280` on the
+# BASELINE TO BEAT: 2004 passed, 0 failed, 44 ignored on the
 # 2026-09-23 CPU box. As of 2026-09-25 the shared branch is 65 commits and 31
 # Rust files past that, with no automated gate in between.
 #
@@ -51,7 +51,7 @@ ls -l --time-style=+%H:%M "$TARGET"/$SUITE_PROFILE/zkml_* 2>/dev/null | awk '{pr
 # overflow that PANICS in debug silently WRAPS in release, which is exactly
 # where a soundness bug hides. Release is ~5.4x faster by the repo's own
 # measurement (Cargo.toml:69, "debug is 108s vs release 20s").
-# So: release is the per-PR gate, debug is the pre-merge-to-share-inference gate.
+# Use release for the routine suite and debug for additional overflow checks.
 # A debug attempt on 2026-09-25 ran 1h25m on the FIRST of 18 targets and was
 # abandoned. Set SUITE_PROFILE=debug to take that arm deliberately.
 echo "== cargo test $PROF_FLAG --workspace --no-fail-fast  (privacy=open, cargo=$SUITE_PROFILE, no --lib)"
@@ -64,7 +64,7 @@ echo "== rc=$RC  elapsed=${ELAPSED}s ($((ELAPSED/60)) min)"
 grep -aE "^test result:" "$OUT/suite_open.log" | awk '
   {p+=$4; f+=$6; i+=$8}
   END {printf "   TOTAL passed=%d failed=%d ignored=%d\n", p, f, i}'
-echo "   baseline at 8a39280: passed=2004 failed=0 ignored=44"
+echo "   baseline on 2026-09-23: passed=2004 failed=0 ignored=44"
 
 if [ "$RC" -ne 0 ]; then
   echo "== FAILURES (names only; full log in $OUT/suite_open.log)"

@@ -3323,6 +3323,48 @@ pub mod opt19 {
 }
 
 #[cfg(feature = "field_k3")]
+/// The optimizer part through the `tv_opt19_verify` pipeline, its AdamW
+/// step pinned to the statement's step index.
+pub fn step_facts(bytes: &[u8], or_in: &[u8; 32], step_t: u32) -> Result<zkml_reduction::tv::f8_step_wire::Opt19Facts, String> {
+    use self::opt19 as o19;
+    use std::time::Instant;
+    use zkml_reduction::tv::f8_step_wire::Opt19Facts;
+
+    let t0 = Instant::now();
+    let hdr = o19::parse_header(bytes).map_err(|e| format!("header: {e}"))?;
+    let pub_st = o19::pub_st_of(&hdr.scales).map_err(|e| format!("PubST: {e}"))?;
+    let out = o19::verify(bytes, or_in, step_t).map_err(|r| format!("TV_OPT19 REFUSED site={} why={:?}", r.site, r.why))?;
+    // The BR14 root the verified O_end opened (root_end order: MR14, BR14, ...).
+    let pb = o19::build_pub(hdr.step_t, hdr.hyper, &hdr.scales).map_err(|e| format!("statement: {e}"))?;
+    let wire = o19::wire_parse(bytes, &pb).map_err(|e| format!("wire: {e}"))?;
+    if wire.root_end[0] != out.mr14 {
+        return Err("the parsed O_end MR14 root differs from the verified one".into());
+    }
+    let ms = t0.elapsed().as_secs_f64() * 1e3;
+    Ok(Opt19Facts {
+        or14_in: *or_in,
+        or14_out: out.or14_out,
+        mr14: out.mr14,
+        br14: wire.root_end[1],
+        floor_br14_blocks: out.floor_br14_blocks,
+        pub_st,
+        recipe_bits: o19::RECIPE_BITS,
+        step_t: out.step_t,
+        hyper_bits: out.hyper_bits,
+        clip_bits: out.clip_bits,
+        line: format!(
+            "{} claims={} terms={} ft_checked={} step_t={}",
+            o19::verified_line(out.lookups),
+            out.claims,
+            out.terms,
+            out.ft_checked,
+            out.step_t
+        ),
+        ms,
+    })
+}
+
+#[cfg(feature = "field_k3")]
 fn main() {
     if let Err(why) = zkml_reduction::runtime::require_strict_verifier() {
         eprintln!("REFUSED: {why}");

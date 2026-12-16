@@ -67,7 +67,7 @@
 //!    consumes as truth. Moving such a value from a witness struct into a
 //!    "statement" struct and calling it public is exactly how `LayerLeafFracs`
 //!    became bound-but-not-proven. Every such field carries a doc comment saying
-//!    so, and `VERIFIER_BOUNDARY.md` ranks them.
+//!    so, and `archive:verifier-boundary` ranks them.
 //! 4. **A statement is only ABOUT a model if the auditor says which model.**
 //!    Nothing in a `(statement, proof)` pair names a checkpoint: the roots, the
 //!    dims, the RoPE config and the leaf exponents all arrive in the same

@@ -770,7 +770,7 @@ impl LigeroProofExt {
 
     /// Read access for the byte codec, and for the forgery gates.
     ///
-    /// `VERIFIER_BOUNDARY.md` §8 named these private fields as blocker (1) for
+    /// `archive:verifier-boundary` §8 named these private fields as blocker (1) for
     /// serialization: "an out-of-crate serializer physically cannot read the
     /// terminal PCS openings". Right about the symptom, wrong about the cure —
     /// the fields do not need to become `pub`. An accessor is enough, and being
@@ -1202,7 +1202,7 @@ impl MultilinearPcsExt for LigeroPcs {
 
 /// **F6 — THE AUDITOR'S OWN SUITE COULD NOT CERTIFY THE AUDITOR'S OWN CODE.**
 ///
-/// `REDTEAM_AUDITOR_CRATE.md` §4, executed three times: mutants deleting the
+/// `archive:redteam-auditor-crate` §4, executed three times: mutants deleting the
 /// query-count check and the RS codeword-consistency check *from this file* left
 /// `cargo test -p zkml-reduction -p zkml-verifier` entirely green (148 tests).
 /// Every gate that killed them lived in `zkml-proto` — the crate the split exists
@@ -2041,7 +2041,7 @@ mod tests {
     ///
     /// # Why this is a finding and not a restatement of textbook Ligero
     ///
-    /// `SOUNDNESS.md` §(b) prices this scheme at "~2^-T at T≈100" and
+    /// `archive:soundness` §(b) prices this scheme at "~2^-T at T≈100" and
     /// `examples/stark_compose.rs` says "production: ~100+", while every
     /// production caller wrote the literal `LigeroPcs { queries: 40 }` —
     /// `src/bin/zkml_prove_to_file.rs`, `src/bin/zkml_train_run_prove.rs` and

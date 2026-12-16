@@ -209,7 +209,7 @@ fn a_masked_key_cannot_be_the_attained_max() {
     );
 }
 
-/// **THE `denom` CHANNEL, EXECUTED.** `full_zkp_training@8ce4b36f:cpu/docs/findings/complete-commitment.md`
+/// **THE `denom` CHANNEL, EXECUTED.** `archive:complete-commitment`
 /// §2c flagged this as "available and not implemented here"; it is implemented
 /// here, because the question of whether `denom` is a privacy item or merely a
 /// size item turns on it and two agents have answered it from a doc comment.
@@ -3061,7 +3061,7 @@ fn the_verifier_refuses_a_fused_element_commitment_of_the_wrong_class() {
 
 /// **THE CLASS WITHOUT THE FUSION IS REFUSED BY NAME, ON THE PROVER.** The
 /// per-column version is eight pads and 29 mask rows per block — the +13 % path
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` §6.2 declined — and serving
+/// `archive:activation-commitment-hiding` §6.2 declined — and serving
 /// it silently is charging a price nobody approved. The read is hoisted ABOVE
 /// the arm branch in `stage_wexp_block` precisely so this fires.
 #[test]

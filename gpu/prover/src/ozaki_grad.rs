@@ -112,14 +112,7 @@
 //!   the arm nulled and the "GEMM" ran on the CPU.** That instrumentation IS here
 //!   ([`stats_enabled`], [`report_gemm_limbs`], emitted from
 //!   `gpu_pipeline::witness_gemm_scaled` tagged `host` and from
-//!   `gpu_ntt::ozaki_gemm_recombine_resident_dev` tagged `dev`). This bullet used
-//!   to say it lived on branch `int8-0826` commit `428380c` and "NOT here"; that
-//!   was written before the rebase. `428380c` is not an ancestor of
-//!   `share-inference` and never will be — it was replayed as `a456a33`
-//!   (**identical `git patch-id`**), which is. Do not conclude from a failed
-//!   `git merge-base --is-ancestor 428380c` that the fix is missing; check the
-//!   CODE, or the limb table below, which is the behavioural form of the same
-//!   question.
+//!   `gpu_ntt::ozaki_gemm_recombine_resident_dev` tagged `dev`). The limb table below shows the expected counts.
 //! * GPU memory. The fused resident entry used to `cudaMalloc` all `l_a·l_b` int32
 //!   planes at once — `Mp·Np·l_a·l_b·4`, 154.6 GB at the seq-4096 unembedding with
 //!   72 limb pairs and still 32.2 GB at 15 — which failed, nulled the arm, and
@@ -221,7 +214,7 @@ pub fn forward_scales_enabled() -> bool {
 /// Off ⇒ not one extra scan (the host arm's [`operand_limbs`] call is behind
 /// this flag; the device arm only formats integers the kernel already returned).
 ///
-/// # The reading, re-taken on the `share-inference` tip (2026-08-27)
+/// # Historical reading (2026-08-27)
 ///
 /// Laptop, no GPU (so every line is tagged `host`), REAL Llama-3.2-1B
 /// checkpoint, REAL widths, `ZKML_LAYERS=1 ZKML_SEQ_VARS=5
@@ -243,8 +236,8 @@ pub fn forward_scales_enabled() -> bool {
 /// not the table: a scale is a performance hint, so the two arms differing in
 /// the fingerprint would mean the recombine's unscale is not exact.
 ///
-/// **15, not 27** — i.e. `normed`'s scale is threaded too (`a456a33`, replayed
-/// from `int8-0826`'s `428380c`). If the unembedding row of this table ever
+/// **15, not 27** — i.e. `normed`'s scale is threaded too.
+/// If the unembedding row of this table ever
 /// reads 27 or 72 again, that threading has been lost and the seq-4096 fused
 /// arm is back to a `cudaMalloc` no H100 can serve.
 pub fn stats_enabled() -> bool {

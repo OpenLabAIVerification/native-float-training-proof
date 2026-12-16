@@ -578,7 +578,7 @@ pub fn absorb_p1_v3_tail(leaves: &[LayerLeafFracs], stmt_v3: bool, t: &mut Trans
 /// framing is length-prefixed and site-tagged), and this way the inference change
 /// does not move the training transcript.
 ///
-/// **What this closes** (`VERIFIER_BOUNDARY.md` finding (A), the residual half).
+/// **What this closes** (`archive:verifier-boundary` finding (A), the residual half).
 /// The auditor boundary DERIVES the SiLU table from `LayerStatement::silu_format`,
 /// and `check_table_spec` refuses a mis-declared format wherever the two public
 /// tables differ at a bin the gather actually touched. That is certain at real
@@ -673,7 +673,7 @@ use crate::scale::Frac;
 /// polynomial behind `LayerCommitted.wq[h].c` is the field embedding of an fp8
 /// tensor whose finest grid is `wq[h]`. That obligation is the same one the
 /// weight commitments already carry (and the same one `silu_specs` carries), and
-/// it is listed in `SOUNDNESS.md` as trusted.
+/// it is listed in `archive:soundness` as trusted.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LayerLeafFracs {
     /// Per q-head `frac(Wq_h)` / `frac(Wo_h)`, read off the FP8 FORMAT.
@@ -701,7 +701,7 @@ pub struct LayerLeafFracs {
 }
 
 /// The LM HEAD's wide-exp statement, and the two verifier-held things its
-/// exponent is derived FROM — `VERIFIER_BOUNDARY.md` finding #8's inputs.
+/// exponent is derived FROM — `archive:verifier-boundary` finding #8's inputs.
 ///
 /// `Some` on the training path, `None` on inference (whose head carries no
 /// `WideExpConfig` of this shape: its softmax denominators are a
@@ -941,7 +941,7 @@ pub fn check_tightened_tz(
 /// and the mapping is fail-closed either way: a rejection stays a rejection).
 ///
 /// Returned rather than folded into a bare `false` so a gate can assert on the
-/// SITE: a rejection for the wrong reason is not a passing gate (`SOUNDNESS.md`,
+/// SITE: a rejection for the wrong reason is not a passing gate (`archive:soundness`,
 /// "TWO FAKE GATES").
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TrainExponentFault {
@@ -1417,7 +1417,7 @@ pub fn layer_exp_probe(fp: &LayerProof) -> LayerExpProbe {
 /// [`check_tightened_tz`] at `layer.x3`. Until this guard existed the whole
 /// refusal of a cross-arm proof rested on one `match` arm in
 /// [`crate::resident::reduce::verify_cast_reduce_scaled`], which runs AFTER
-/// `verify.exponents` — so the ledger, the stage `VERIFIER_BOUNDARY.md` calls
+/// `verify.exponents` — so the ledger, the stage `archive:verifier-boundary` calls
 /// the derivation of every declared frac, was a pure echo of the prover's shape.
 ///
 /// This is the same predicate the dispatch uses, at the same four
@@ -2734,6 +2734,7 @@ pub fn verify_model_sound_views(
                 .map(|((q, k), (v, o))| [q, k, v, o, leaf.gate, leaf.up, leaf.down]);
             crate::skel::v4drv::LayerOperandFracs {
                 normed_edge: layer.normed_edge, up_weight: leaf.up, h_shift, dgrad_weights,
+                h_s: layer.h_s, avn: layer.avn,
             }
         }).collect());
         if crate::skel::v4drv::bwd_section(t).is_none() {

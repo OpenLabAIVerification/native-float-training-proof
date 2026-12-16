@@ -1315,7 +1315,7 @@ impl MultilinearPcsProve for LigeroPcs {
     // a Horner eval of the extension-coefficient poly `v` at a base point. This is
     // the one genuinely new crypto piece the base+ext split needs; soundness is the
     // base Ligero proximity/consistency argument with the linear combination lifted
-    // to GF(p²) (see SOUNDNESS.md — Ligero query soundness is field-independent).
+    // to GF(p²) (see archive:soundness — Ligero query soundness is field-independent).
     //
     // `lift2`, `eq_weights_gl2`, `horner_ext` and `LigeroProofExt` are the `S`
     // half of that piece and moved to `zkml_reduction::hash_pcs` with
@@ -3696,7 +3696,7 @@ mod tests {
     /// **THE DEPLOYED-PARAMETER PROOF COUNTS — and `568` IS NOT ONE OF THEM.**
     ///
     /// `HIDING_PCS_SPIKE.md` §2.3's table, and every restatement of it
-    /// (`FORWARD_ONLY.md:557,700`, `STATUS.md:1240`, `DISCHARGE_FLOOR.md:490`,
+    /// (`archive:forward-only:557,700`, `STATUS.md:1240`, `DISCHARGE_FLOOR.md:490`,
     /// issue #28), was computed at `T = 40` and the BALANCED split
     /// `lc = n_vars / 2`. Both are gone: `T` is
     /// [`MIN_PCS_QUERIES`](zkml_verifier::sound_inference::MIN_PCS_QUERIES)
@@ -5340,8 +5340,7 @@ mod tests {
     /// coverage at all: any future change to the mask's framing is silent in
     /// exactly the way that pin exists to prevent.
     ///
-    /// THE FIX (stated, not applied — `proof_bytes` is production code another
-    /// worktree is editing). Either, in `LigeroProofExt::proof_bytes`
+    /// Two fixes were considered. Either, in `LigeroProofExt::proof_bytes`
     /// (`zkml-reduction/src/hash_pcs.rs`), charge the framing the codec writes:
     ///
     /// ```text

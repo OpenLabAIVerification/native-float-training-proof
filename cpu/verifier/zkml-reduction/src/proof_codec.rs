@@ -240,7 +240,7 @@ pub fn put_mags(w: &mut Vec<u8>, mags: &[u64]) {
     // SHIFT-ACCUMULATE. This used to be bit-at-a-time — `w` bit tests and
     // read-modify-writes per element — under a `ponytail:` note saying it was
     // "noise next to the sum-checks" and to come back "if it ever shows up".
-    // It showed up: `full_zkp_training@12c5badc:docs/analysis/l16-profile.md` measures the leaf that
+    // It showed up: `archive:l16-profile` measures the leaf that
     // contains it, `prove.layer_spill`, at 56.6 % of prove-only at L=16 seq
     // 4096.
     //
@@ -299,7 +299,7 @@ fn get_mags(r: &mut Reader<'_>, n: usize) -> Result<Vec<u64>, WireError> {
         // The mirror of `pack_fixed`: slide a window instead of testing a bit.
         //
         // The decoder is not a footnote to the encoder here. At L=16 seq 4096
-        // `full_zkp_training@12c5badc:docs/analysis/l16-profile.md` puts VERIFY at 867 s — the second
+        // `archive:l16-profile` puts VERIFY at 867 s — the second
         // largest bucket — and derives ~535 s of it as spill decode, which is
         // this loop. Strictness is untouched: the tail-slack refusal above and
         // the arm re-derivation below both still run, on the same bytes.
@@ -345,7 +345,7 @@ fn get_mags(r: &mut Reader<'_>, n: usize) -> Result<Vec<u64>, WireError> {
 /// element paid `into_bigint` — a Montgomery reduction, not a load — TWICE, and
 /// a `Vec<bool>` the width of the vector was allocated to be immediately folded
 /// into a bitmap. At the reference shape these runs are the bulk of the layer
-/// proof, and `full_zkp_training@12c5badc:docs/analysis/l16-profile.md` measures the encode that contains
+/// proof, and `archive:l16-profile` measures the encode that contains
 /// them at 56 % of prove-only.
 pub fn put_bs_packed(w: &mut Vec<u8>, v: &[B]) {
     wire::put_len(w, v.len());
@@ -1277,7 +1277,7 @@ impl ProofWire for ChainedLookupProof {
         // VARINT since `wire::VERSION` 23. A perm index is `< 2^n_vars`, three
         // bytes at the deployed MLP widths, and `put_usize` spent eight on it:
         // `lookup_perm` was 4 294 967 424 B of the reference `.zkp` (8.3 %),
-        // 4.03 GB of it the fixed width (`full_zkp_training@8ce4b36f:cpu/docs/findings/sequence-flat-attention.md`
+        // 4.03 GB of it the fixed width (`archive:sequence-flat-attention`
         // F2). The decoder accepts any LEB128 the reader accepts; the verifier
         // still range-checks every index against the table.
         // …and ACROSS THE POOL ([`put_chunked`]) since it was measured: the run
@@ -1303,8 +1303,8 @@ impl<T: WireDyadic> ProofWire for CastProof<B, T> {
     /// the last fully serial encoder in the proof and it is the biggest bucket on
     /// the wire after F1 took the requant reveal out — `cast_reveal` is 65.8 % of
     /// the `.zkp` at L=4 seq 512 real width
-    /// (`full_zkp_training@12c5badc:docs/analysis/l16-profile.md` §12, `[PROOFCSV]`), and F1 leaves it the
-    /// largest reference-shape bucket too (`full_zkp_training@8ce4b36f:cpu/docs/findings/sequence-flat-attention.md`
+    /// (`archive:l16-profile` §12, `[PROOFCSV]`), and F1 leaves it the
+    /// largest reference-shape bucket too (`archive:sequence-flat-attention`
     /// §1.2 + §7.6). `wire.cast` measured **53 % of
     /// `prove.layer_spill.encode`** there, against a `wide_exp` run four times
     /// its size per second because that one had been through PR #49.

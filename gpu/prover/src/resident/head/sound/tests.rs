@@ -38,7 +38,7 @@ pub(crate) fn fixture(dims: HeadDims, seed_shift: u64) -> Fixture {
     // A LEGITIMATE row scale: positive exact dyadics at a common leaf frac.
     // This used to be `B::rand`, i.e. uniform field elements — which no
     // RMSNorm reciprocal can be, and which the screen this verifier now runs
-    // (`row_scales_are_positive_dyadics`, VERIFIER_BOUNDARY.md finding #4)
+    // (`row_scales_are_positive_dyadics`, archive:verifier-boundary finding #4)
     // correctly refuses. The fixture was asserting the honest path against a
     // row scale the honest forward cannot produce.
     let rf: Vec<B> = (0..s)

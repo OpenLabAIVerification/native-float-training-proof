@@ -526,7 +526,7 @@ pub struct DsiluProofExt {
 /// SiLU derivative: `silu'(x) = σ(x) + x·σ(x)·(1−σ(x))`, σ the logistic sigmoid.
 ///
 /// The DEFINITION `resident::mlp::sound::silu_prime_public_table` recomputes the
-/// backward's public derivative table from — `VERIFIER_BOUNDARY.md` finding #3's
+/// backward's public derivative table from — `archive:verifier-boundary` finding #3's
 /// fix — so it is read by the auditor and crossed with that table.
 /// `zkml_proto::stark::train::ext` re-exports it; there is still exactly one body.
 pub fn silu_prime_ref(x: f64) -> f64 {
@@ -539,7 +539,7 @@ pub fn silu_prime_ref(x: f64) -> f64 {
     s + x * s * (1.0 - s)
 }
 
-/// **`spec` IS MANDATORY** (`VERIFIER_BOUNDARY.md` finding #5, closed
+/// **`spec` IS MANDATORY** (`archive:verifier-boundary` finding #5, closed
 /// 2026-08-04). This used to forward `table_deriv` to
 /// [`crate::stark::attn::ext::verify_lookup_chained_ext`], the delegate marked
 /// "UNSOUND FOR A PROVER-SUPPLIED TABLE", and rely on every caller to run

@@ -466,7 +466,7 @@ all. That is a hole with an owner: re-run tier 2 on the GPU box with
 > under-gated-Merkle-side shape as the `verify_path` deletion that left all 934
 > tests green, and it is now evidence rather than anecdote: **the commitment
 > side's coverage is measurably weaker than the argument side's.** Recorded in
-> `full_zkp_training@a9ec4f3c:cpu/STATUS.md` §6.2 as an open item. Full tier-2 numbers land when the sweep
+> `archive:status` §6.2 as an open item. Full tier-2 numbers land when the sweep
 > finishes.
 
 2276 mutants at the measured ~65s each is **~41 CPU-hours**. That is nightly
@@ -538,7 +538,7 @@ exact)*
   reads `τ_a` first and then solves `Σ_r eq(τ_a,r)·sum_sq_r = <the sum-check's
   own answer>` -- one linear equation in `rows` unknowns -- and carries a forged
   row scale with it. Same class as the `stark::requant_ext` /
-  `stark::wide_exp_ext` reveal-after-the-point defects (`full_zkp_training@a9ec4f3c:cpu/SOUNDNESS.md`
+  `stark::wide_exp_ext` reveal-after-the-point defects (`archive:soundness`
   2026-07-25): transcript order is a discipline that cannot be gated from inside
   a fixture.
 
@@ -796,9 +796,8 @@ at that size — it predates the fork and double-counted the empty shim.
 
 ## 4. Per-file scores
 
-Five runs, all on the 22-core dev box, 2026-08-15, at `-j 4`. **The box was
-contended throughout by a second agent running its own four-job cargo-mutants
-sweep; load average sat at 90–135 on 22 cores.** Wall-clock figures below are
+Five runs on 22 cores, 2026-08-15, at `-j 4`. **A concurrent four-job
+cargo-mutants sweep kept load average at 90–135.** Wall-clock figures below are
 therefore an upper bound on cost and say nothing about the tool.
 
 ### `zkml-reduction/src/wide.rs` — 82/82, **100%**
@@ -1040,10 +1039,9 @@ The consequence for how this is used:
   handful of mutable lines; minutes.
 * **Whole-file and whole-tier sweeps are an overnight job on a box nobody else
   is using.** The target set is 4597 mutants. At 3.3 min/mutant and `-j 4` that
-  is about 63 hours; on a quiet box it will be a good deal less, but it is not a
-  working-session activity, and this session measured it while a second agent
-  ran its own four-job sweep on the same 22 cores (load average 90–135
-  throughout).
+  is about 63 hours. A concurrent four-job sweep shared the same 22 cores
+  during measurement (load average 90–135 throughout). A dedicated host
+  should finish sooner.
 * The `--iterate` resume is what makes this tolerable: an interrupted sweep
   costs only what it had not reached.
 

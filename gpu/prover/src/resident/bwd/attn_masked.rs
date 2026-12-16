@@ -16,12 +16,16 @@
 //!   3. `wo^T(h)` (`k = nm = 8`, `h = 0..nq`, x4 at Nano)
 //! - Device-first: no host fallback on any masked device path.
 
-pub use super::mlp_masked::{draw_unit_rho, MlpBwdLayerChainProof};
+pub use super::mlp_masked::draw_unit_rho;
+#[cfg(feature = "field_k3")]
+pub use super::mlp_masked::MlpBwdLayerChainProof;
 use crate::goldilocks::{challenge_goldilocks2, Goldilocks};
 use crate::gpu_pipeline::{DeviceResident, GpuPipeline};
 use crate::resident::attn::block::AttnDims;
+#[cfg(feature = "field_k3")]
+use crate::resident::reduce::bwd_masked::{wire_raised_wds, wire_unit_from_masked_port};
 use crate::resident::reduce::bwd_masked::{
-    wire_raised_wds, wire_unit_from_masked_port, BwdMmProof, CausalBlockBwd, DrmsAuxResident,
+    BwdMmProof, CausalBlockBwd, DrmsAuxResident,
     DrmsPortProof, DsoftmaxPerBlockProof, DsoftmaxPortProof, LayerBwdChainSink, MaskedClaim,
     MatmulBtMaskedProof, OuterDsProof, SlotDesc, SplitPortProof,
 };
@@ -29,6 +33,7 @@ use crate::transcript::Transcript;
 use ark_ff::Zero;
 use zkml_reduction::fasr_next::msc::MscRaisedProof;
 use zkml_reduction::resident::reduce::masked_port::MaskedPort;
+#[cfg(feature = "field_k3")]
 use zkml_reduction::tv::m1_bwd_section::{WireLayerBwd, WireMaskedUnit, WireRaisedWds};
 
 type B = Goldilocks;
@@ -1047,6 +1052,7 @@ pub struct AttnBwdGroupLayerChainProof {
     pub v_batch: Option<MaskedPort>,
 }
 
+#[cfg(feature = "field_k3")]
 /// Stage B.2 chained proof record for one layer's GQA attention backward half:
 /// - `10` raised degree-3 backward W-DS proofs at Nano (`4 wq_t + 1 wk_t + 1 wv_t + 4 wo_t`)
 /// - `95` wire `WireMaskedUnit` entries (`179` finals) matching `bwd_port_units[PORT_MLP_KINDS..]`
@@ -1066,6 +1072,7 @@ pub struct AttnBwdLayerChainProof {
     pub wds_raised: Vec<WireRaisedWds>,
 }
 
+#[cfg(feature = "field_k3")]
 /// Pack one layer's attention backward sub-proofs into the exact `95` [`WireMaskedUnit`]s
 /// (`179` finals at Nano `4q/1kv/4 blocks`) matching `bwd_layer::bwd_port_units[PORT_MLP_KINDS..]`.
 pub fn build_attn_port_units(
@@ -1180,6 +1187,7 @@ pub fn build_attn_port_units(
     Ok(u)
 }
 
+#[cfg(feature = "field_k3")]
 /// Assemble one layer's complete `WireLayerBwd` (`103` units / `192` finals at Nano)
 /// for `M1BwdChainPayload::layers` from its MLP (`8` units / `13` finals) and
 /// Attention (`95` units / `179` finals) chained proofs.
@@ -1200,6 +1208,7 @@ pub fn assemble_wire_layer_bwd(
     Ok(WireLayerBwd { layer, units })
 }
 
+#[cfg(feature = "field_k3")]
 /// Assemble one layer's `13` raised backward W-DS wire entries in exact
 /// `schedule_ks_m1_exec_dims` per-layer order:
 /// `wq_t(0..nq)`, `wk_t(g), wv_t(g)` (`0..nkv`), `wo_t(0..nq)`, `gate_t`, `up_t`, `down_t`.
@@ -1223,7 +1232,7 @@ pub fn assemble_layer_wds_bwd(
 /// - Runs raised degree-3 backward weight-DS (`matmul_reduce_bt_w_raised`, zero `MaskedClaim::clear`)
 ///   for `wq_t(0..nq)`, `wk_t(g)/wv_t(g)`, `wo_t(0..nq)` in `schedule_ks_m1_exec_dims` order.
 /// - Emits the exact `95` Attn `WireMaskedUnit`s (`179` finals at Nano) + `10` `WireRaisedWds`.
-#[cfg(all(feature = "cuda_kernels", feature = "skel"))]
+#[cfg(all(feature = "cuda_kernels", feature = "skel", feature = "field_k3"))]
 #[allow(clippy::too_many_arguments)]
 pub fn prove_attn_bwd_layer_chain(
     p: &mut GpuPipeline,
@@ -2054,6 +2063,7 @@ mod tests {
     use zkml_reduction::fasr_next::tview::TView;
     use zkml_reduction::skel::v4v::bwd::DS_RHO;
 
+    #[cfg(feature = "field_k3")]
     #[test]
     #[ignore = "retired: legacy 103-unit assembler; the chain emits the 67-unit bwd_port_units schedule"]
     fn layer_bwd_chain_wire_assembly_matches_bwd_port_units_and_screens_payload() {

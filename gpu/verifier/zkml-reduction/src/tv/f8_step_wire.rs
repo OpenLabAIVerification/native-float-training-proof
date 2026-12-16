@@ -39,6 +39,8 @@
 //! `TVF8STP8` requires the extended backward checks, layer input-gradient
 //! GEMMs, and the forward operand openings used for those checks.
 //! `TVF8STP9` also binds the exact-field B.2 SiLU derivative at every layer.
+//! TVF8STPC adds the final loss-masked row and derives the five B.3 operand
+//! grids from the verified forward ledger. Older formats are replay only.
 //!
 //! Zero prover: this module links verifier code only.
 
@@ -310,6 +312,9 @@ const GNF_A17_ARCHIVE_LABEL: &[u8] = b"tv/f8/gnf_a17_step_archive";
 pub const X0_FRAC_ARCHIVE_MAGIC: &[u8; 8] = b"TVF8STPB";
 pub const X0_FRAC_ARCHIVE_VERSION: u32 = 11;
 const X0_FRAC_ARCHIVE_LABEL: &[u8] = b"tv/f8/x0_frac_step_archive";
+pub const MASKED_ROW_ARCHIVE_MAGIC: &[u8; 8] = b"TVF8STPC";
+pub const MASKED_ROW_ARCHIVE_VERSION: u32 = 12;
+const MASKED_ROW_ARCHIVE_LABEL: &[u8] = b"tv/f8/masked_row_step_archive";
 const NANO_DGRADS: usize = super::f8_contract::N_LAYERS * DGRADS_PER_LAYER;
 const NANO_FORWARD_OPERANDS: usize = super::f8_contract::N_LAYERS
     * (super::b3_forward_operands::PER_LAYER + super::b3_normed_operands::PER_LAYER + 1);
@@ -317,6 +322,7 @@ const GRADIENT_TAG: Tag = Tag::new(b"tv/f8/arch/b3_gradient_bridge");
 
 fn wgrad_archive_ident(version: u32) -> (&'static [u8; 8], &'static [u8]) {
     match version {
+        MASKED_ROW_ARCHIVE_VERSION => (MASKED_ROW_ARCHIVE_MAGIC, MASKED_ROW_ARCHIVE_LABEL),
         X0_FRAC_ARCHIVE_VERSION => (X0_FRAC_ARCHIVE_MAGIC, X0_FRAC_ARCHIVE_LABEL),
         GNF_A17_ARCHIVE_VERSION => (GNF_A17_ARCHIVE_MAGIC, GNF_A17_ARCHIVE_LABEL),
         B2_SILU_ARCHIVE_VERSION => (B2_SILU_ARCHIVE_MAGIC, B2_SILU_ARCHIVE_LABEL),
@@ -479,7 +485,9 @@ impl F8GradientStepArchive {
     }
 
     pub fn decode(bytes: &[u8]) -> StepRes<(Self, [u8; 32])> {
-        let version = if bytes.starts_with(X0_FRAC_ARCHIVE_MAGIC) {
+        let version = if bytes.starts_with(MASKED_ROW_ARCHIVE_MAGIC) {
+            MASKED_ROW_ARCHIVE_VERSION
+        } else if bytes.starts_with(X0_FRAC_ARCHIVE_MAGIC) {
             X0_FRAC_ARCHIVE_VERSION
         } else if bytes.starts_with(GNF_A17_ARCHIVE_MAGIC) {
             GNF_A17_ARCHIVE_VERSION
@@ -520,12 +528,29 @@ pub fn decode_step_archive_with_gradient_bridge(bytes: &[u8]) -> StepRes<(F8Step
         || bytes.starts_with(JOINED_ARCHIVE_MAGIC) || bytes.starts_with(EXTENDED_ARCHIVE_MAGIC)
         || bytes.starts_with(OPERAND_ARCHIVE_MAGIC) || bytes.starts_with(B2_SILU_ARCHIVE_MAGIC)
         || bytes.starts_with(GNF_A17_ARCHIVE_MAGIC) || bytes.starts_with(X0_FRAC_ARCHIVE_MAGIC)
+        || bytes.starts_with(MASKED_ROW_ARCHIVE_MAGIC)
     {
         let (archive, seal) = F8GradientStepArchive::decode(bytes)?;
         Ok((archive.step, Some(archive.wgrads), Some(archive.gradient_bridge), seal))
     } else {
         let (step, wgrads, seal) = decode_step_archive(bytes)?;
         Ok((step, wgrads, None, seal))
+    }
+}
+
+/// Re-encode a regression-control fixture using the same sections as the
+/// original archive. Never substitute the legacy encoder for a gradient proof.
+#[cfg(any(test, feature = "test-support"))]
+pub fn encode_control_archive(
+    step: F8StepArchive,
+    messages: Option<B3WgradPayload>,
+    bridge: Option<GradientBridgePayload>,
+) -> StepRes<Vec<u8>> {
+    match (messages, bridge) {
+        (Some(wgrads), Some(gradient_bridge)) => F8GradientStepArchive { step, wgrads, gradient_bridge }.encode(),
+        (Some(wgrads), None) => F8WgradStepArchive { step, wgrads }.encode(),
+        (None, None) => Ok(step.encode()),
+        (None, Some(_)) => Err(rf(NAME_ARCHIVE, "gradient bridge without weight gradients")),
     }
 }
 
@@ -542,6 +567,7 @@ pub fn is_archive(b: &[u8]) -> bool {
         || b.starts_with(HEAD_ARCHIVE_MAGIC) || b.starts_with(JOINED_ARCHIVE_MAGIC) || b.starts_with(EXTENDED_ARCHIVE_MAGIC)
         || b.starts_with(OPERAND_ARCHIVE_MAGIC) || b.starts_with(B2_SILU_ARCHIVE_MAGIC)
         || b.starts_with(GNF_A17_ARCHIVE_MAGIC) || b.starts_with(X0_FRAC_ARCHIVE_MAGIC)
+        || b.starts_with(MASKED_ROW_ARCHIVE_MAGIC)
 }
 
 // ---- Public digests the prover and the verifier share
@@ -788,6 +814,8 @@ pub struct B8Facts {
     pub b2_silu_prime_checked: usize,
     pub gnf_a17_checked: usize,
     pub x0_frac_checked: usize,
+    pub masked_row_checked: bool,
+    pub operand_grids_checked: usize,
     pub dgrad_gemms_checked: usize,
     pub dgrad_model_claims_checked: usize,
     pub ms: f64,
@@ -871,6 +899,7 @@ pub fn verify_b8_parts_with_gradient_bridge(
     let has_backward_operands = gradient_bridge.as_ref().and_then(GradientBridgePayload::dgrad).is_some();
     let has_b2_silu_prime = gradient_bridge.as_ref().and_then(GradientBridgePayload::b2_silu_prime).is_some();
     let has_gnf_a17 = gradient_bridge.as_ref().and_then(GradientBridgePayload::gnf_a17).is_some();
+    let has_masked_row = gradient_bridge.as_ref().is_some_and(GradientBridgePayload::masked_row);
     let has_x0_frac = gradient_bridge.as_ref().and_then(GradientBridgePayload::x0_frac).is_some();
     need(!has_gradient_bridge || wgrads.is_some(), NAME_GRADIENT_BRIDGE, || "weight-gradient messages are required for the gradient bridge".into())?;
     need(!B8_RAN.swap(true, Ordering::SeqCst), NAME_ONE_STEP, || "this process already ran a 0xB8 verification".into())?;
@@ -984,6 +1013,9 @@ pub fn verify_b8_parts_with_gradient_bridge(
     need(head_summary.backward_joins_checked == has_joined_backward, NAME_HEAD, || {
         "backward openings do not match the archive".into()
     })?;
+    need(head_summary.masked_row_checked == has_masked_row, NAME_HEAD, || {
+        "masked loss row opening does not match the archive".into()
+    })?;
     let head_line = head_summary.line();
     let layers_line =
         layers_b3::summary().map(|s| s.line()).ok_or_else(|| rf(NAME_LAYERS, "the staged layers section did not run to its openings"))?;
@@ -1074,6 +1106,10 @@ pub fn verify_b8_parts_with_gradient_bridge(
         b2_silu_prime_checked,
         gnf_a17_checked,
         x0_frac_checked,
+        masked_row_checked: head_summary.masked_row_checked,
+        // C derives every grid before the layer joins. All 112 claims must
+        // have opened successfully above to reach this point.
+        operand_grids_checked: if has_masked_row { super::b3_forward_operands::GRID_COUNT } else { 0 },
         dgrad_gemms_checked,
         dgrad_model_claims_checked,
         ms,
@@ -1244,6 +1280,7 @@ pub struct F8StepReport {
     pub opt19: Opt19Facts,
     pub checks: usize,
     pub pins: usize,
+    pub start_pinned: bool,
     /// The `H_D` slot of the batch digest, when a dataset root was pinned.
     pub slot_idx: Option<u64>,
     pub ms: f64,
@@ -1326,6 +1363,10 @@ impl F8StepReport {
             if self.archive_version >= X0_FRAC_ARCHIVE_VERSION {
                 line.push_str(&format!(" x0_frac_openings={}/1", self.b8.x0_frac_checked));
             }
+            if self.archive_version >= MASKED_ROW_ARCHIVE_VERSION {
+                line.push_str(&format!(" masked_loss_row={}/1 operand_grids={}/{}",
+                    u8::from(self.b8.masked_row_checked), self.b8.operand_grids_checked, super::b3_forward_operands::GRID_COUNT));
+            }
             line
         } else if self.archive_version == WGRAD_ARCHIVE_VERSION {
             format!("{line} archive=TVF8STP3 b3_wgrad_claims={}/{NANO_BR14_WGRAD_CLAIMS}", self.b8.wgrad_claims_checked)
@@ -1357,6 +1398,21 @@ pub fn verify_f8_step(
     expected_dataset_root: Option<[u8; 32]>,
     opt19: Opt19Verify<'_>,
 ) -> StepRes<F8StepReport> {
+    verify_f8_step_inner(bytes, expected_batch, expected_or14_in, expected_dataset_root, opt19,
+        |a, wgrads, bridge| verify_b8_parts_with_gradient_bridge(&a.expect, &a.main_0xb8, &a.head_b3, &a.layers_b3, wgrads, bridge))
+}
+
+// Keep the two subproof verifiers behind the same private composition boundary.
+// Only tests in this module supply synthetic model facts. The public entry point
+// above always authenticates the model proof and every required extension.
+fn verify_f8_step_inner(
+    bytes: &[u8],
+    expected_batch: Option<[u8; 32]>,
+    expected_or14_in: Option<[u8; 32]>,
+    expected_dataset_root: Option<[u8; 32]>,
+    opt19: Opt19Verify<'_>,
+    model: impl FnOnce(&F8StepArchive, Option<B3WgradPayload>, Option<GradientBridgePayload>) -> StepRes<B8Facts>,
+) -> StepRes<F8StepReport> {
     let t0 = Instant::now();
     let (a, wgrads, gradient_bridge, seal) = decode_step_archive_with_gradient_bridge(bytes)?;
     let archive_version = archive_version(wgrads.is_some(), gradient_bridge.as_ref());
@@ -1381,7 +1437,7 @@ pub fn verify_f8_step(
         }
         None => None,
     };
-    let b8 = verify_b8_parts_with_gradient_bridge(&a.expect, &a.main_0xb8, &a.head_b3, &a.layers_b3, wgrads, gradient_bridge)?;
+    let b8 = model(&a, wgrads, gradient_bridge)?;
     let o = opt19(&a.opt19, &s.or14_in_root, s.step_index).map_err(|w| rf(NAME_OPT19, w))?;
     let checks = cross_bind(&s, &B8Bind::from(&b8), &o)?;
     let required_optimizer_blocks = if archive_version >= GRADIENT_ARCHIVE_VERSION { FLOOR_BLOCKS } else { 0 };
@@ -1390,11 +1446,12 @@ pub fn verify_f8_step(
     })?;
     let stmt_digest = s.digest();
     let ms = t0.elapsed().as_secs_f64() * 1e3;
-    Ok(F8StepReport { archive_version, seal, stmt: s, stmt_digest, b8, opt19: o, checks, pins, slot_idx, ms })
+    Ok(F8StepReport { archive_version, seal, stmt: s, stmt_digest, b8, opt19: o, checks, pins, start_pinned: expected_or14_in.is_some(), slot_idx, ms })
 }
 
 fn archive_version(wgrads: bool, bridge: Option<&GradientBridgePayload>) -> u32 {
     match (wgrads, bridge) {
+        (_, Some(bridge)) if bridge.masked_row() => MASKED_ROW_ARCHIVE_VERSION,
         (_, Some(bridge)) if bridge.x0_frac().is_some() => X0_FRAC_ARCHIVE_VERSION,
         (_, Some(bridge)) if bridge.gnf_a17().is_some() => GNF_A17_ARCHIVE_VERSION,
         (_, Some(bridge)) if bridge.b2_silu_prime().is_some() => B2_SILU_ARCHIVE_VERSION,
@@ -1430,7 +1487,8 @@ const F8_LAYERS_ATTENTION_JOINED: &str =
 
 const F8_LAYERS_OPERANDS_JOINED: &str =
     "B3-L layers section: the backward trace is staged on the host. \
-     The five common backward operand grid exponents are public";
+     Legacy replay takes five public backward operand grids from the proof and does not bind the final masked loss row";
+const F8_LAYERS_BOUND_GRIDS: &str = "B3-L layers section: the backward trace is staged on the host";
 
 const F8_LEGACY_HEAD_OPEN: &str =
     "B3-H head section: its 6 named conditions (the HN1 and HN2 inputs are not tied to their upstream matmuls; the H6 \
@@ -1507,8 +1565,13 @@ fn close_gradient_conditions(open: &mut Vec<&'static str>, head_norms: bool, bac
     }
 }
 
+const F8_OPEN_NO_START: &str = "no external starting checkpoint supplied (--expect-or14-in). The optimizer uses the archive's own incoming root";
+
 fn report_open(report: &F8StepReport) -> Vec<&'static str> {
     let mut open = step_open_with_wgrads(report.slot_idx.is_some(), report.archive_version, report.b8.wgrad_claims_checked);
+    if !report.start_pinned {
+        open.push(F8_OPEN_NO_START);
+    }
     if report.checked_gradient_bridge() {
         close_gradient_conditions(&mut open, report.archive_version >= HEAD_ARCHIVE_VERSION, report.archive_version >= JOINED_ARCHIVE_VERSION);
         if report.archive_version >= EXTENDED_ARCHIVE_VERSION {
@@ -1517,6 +1580,11 @@ fn report_open(report: &F8StepReport) -> Vec<&'static str> {
         }
         if report.archive_version >= OPERAND_ARCHIVE_VERSION {
             close_operand_condition(&mut open);
+            if report.archive_version >= MASKED_ROW_ARCHIVE_VERSION && report.b8.masked_row_checked
+                && report.b8.operand_grids_checked == super::b3_forward_operands::GRID_COUNT
+            {
+                close_masked_row_condition(&mut open);
+            }
         }
         if report.archive_version >= B2_SILU_ARCHIVE_VERSION {
             close_b2_silu_condition(&mut open);
@@ -1540,6 +1608,12 @@ fn close_attention_condition(open: &mut [&'static str]) {
 fn close_operand_condition(open: &mut [&'static str]) {
     if let Some(condition) = open.iter_mut().find(|condition| **condition == F8_LAYERS_ATTENTION_JOINED) {
         *condition = F8_LAYERS_OPERANDS_JOINED;
+    }
+}
+
+fn close_masked_row_condition(open: &mut [&'static str]) {
+    if let Some(condition) = open.iter_mut().find(|condition| **condition == F8_LAYERS_OPERANDS_JOINED) {
+        *condition = F8_LAYERS_BOUND_GRIDS;
     }
 }
 
@@ -1755,6 +1829,7 @@ impl F8StepEcho {
             B2_SILU_ARCHIVE_VERSION => Some("TVF8STP9"),
             GNF_A17_ARCHIVE_VERSION => Some("TVF8STPA"),
             X0_FRAC_ARCHIVE_VERSION => Some("TVF8STPB"),
+            MASKED_ROW_ARCHIVE_VERSION => Some("TVF8STPC"),
             _ => return false,
         };
         let has_gradients = version >= GRADIENT_ARCHIVE_VERSION;
@@ -1789,6 +1864,8 @@ impl F8StepEcho {
             && exact("b2_silu_prime_layers=", has_b2_silu.then_some(b2_silu.as_str()))
             && exact("gnf_a17_openings=", (version >= GNF_A17_ARCHIVE_VERSION).then_some("2/2"))
             && exact("x0_frac_openings=", (version >= X0_FRAC_ARCHIVE_VERSION).then_some("1/1"))
+            && exact("masked_loss_row=", (version >= MASKED_ROW_ARCHIVE_VERSION).then_some("1/1"))
+            && exact("operand_grids=", (version >= MASKED_ROW_ARCHIVE_VERSION).then_some("5/5"))
             && (version < X0_FRAC_ARCHIVE_VERSION || exact("design=", Some("0xf9")))
     }
 
@@ -1826,7 +1903,11 @@ impl F8StepEcho {
     }
 
     pub fn checked_nano_x0_frac(&self) -> bool {
-        self.matches_gradient_receipt(X0_FRAC_ARCHIVE_VERSION)
+        self.matches_gradient_receipt(X0_FRAC_ARCHIVE_VERSION) || self.checked_nano_masked_row()
+    }
+
+    pub fn checked_nano_masked_row(&self) -> bool {
+        self.matches_gradient_receipt(MASKED_ROW_ARCHIVE_VERSION)
     }
 }
 
@@ -1848,6 +1929,9 @@ fn open_for_echoes(dataset_pinned: bool, opened: &[F8StepEcho]) -> Vec<&'static 
         }
         if opened.iter().all(F8StepEcho::checked_nano_backward_operands) {
             close_operand_condition(&mut open);
+        }
+        if opened.iter().all(F8StepEcho::checked_nano_masked_row) {
+            close_masked_row_condition(&mut open);
         }
         if opened.iter().all(F8StepEcho::checked_nano_b2_silu_prime) {
             close_b2_silu_condition(&mut open);
@@ -2086,8 +2170,8 @@ enum EpochCoverage {
 }
 
 fn require_registered_archive(t: u32, version: u32, optimizer: &[u8]) -> StepRes<()> {
-    if version != X0_FRAC_ARCHIVE_VERSION || !optimizer.starts_with(OPT19_FLOOR_BR14_MAGIC) {
-        return Err(erf(NAME_REGISTERED_COVERAGE, format!("step {t}: registered verification requires TVF8STPB and TVOPT19v5")));
+    if version != MASKED_ROW_ARCHIVE_VERSION || !optimizer.starts_with(OPT19_FLOOR_BR14_MAGIC) {
+        return Err(erf(NAME_REGISTERED_COVERAGE, format!("step {t}: registered verification requires TVF8STPC and TVOPT19v5")));
     }
     Ok(())
 }
@@ -2172,7 +2256,7 @@ fn verify_epoch(
         let e = run(t, &bytes, Some(s.batch_digest), or_in).map_err(|w| rf(NAME_RUNNER, format!("step {t}: {w}")))?;
         let same = e.step == t && e.seal == seal && e.stmt_digest == digests[i];
         need(same, NAME_ECHO, || format!("step {t}: the child verified other bytes"))?;
-        // Registered epochs have already pinned the version to TVF8STPB, so
+        // Registered epochs have already pinned the version to TVF8STPC, so
         // matching the receipt requires all of that format's coverage checks.
         need(e.matches_gradient_receipt(version), NAME_WGRADS, || format!("step {t}: the child gradient verdict differs from the archive version"))?;
         opened.push(e);
@@ -2270,10 +2354,11 @@ mod tests {
 
     #[test]
     fn registered_archive_requires_both_formats_at_each_step() {
-        let latest = X0_FRAC_ARCHIVE_VERSION;
+        let latest = MASKED_ROW_ARCHIVE_VERSION;
         let optimizer = OPT19_FLOOR_BR14_MAGIC;
         for step in [1, 2] {
             require_registered_archive(step, latest, optimizer).unwrap();
+            assert!(require_registered_archive(step, X0_FRAC_ARCHIVE_VERSION, optimizer).is_err());
             let older = require_registered_archive(step, OPERAND_ARCHIVE_VERSION, optimizer).unwrap_err();
             assert_eq!(older.name, NAME_REGISTERED_COVERAGE);
             assert!(older.why.starts_with(&format!("step {step}:")));
@@ -2406,6 +2491,8 @@ mod tests {
     fn wgrad_archive_roundtrip_is_separate_from_legacy() {
         let archive = wgrad_archive();
         let legacy = archive.step.encode();
+        check_archive_control(&legacy);
+        check_archive_control(&archive.encode().unwrap());
         let (old, absent, old_seal) = decode_step_archive(&legacy).unwrap();
         assert_eq!(old, archive.step);
         assert!(absent.is_none());
@@ -2437,6 +2524,53 @@ mod tests {
         }.encode().unwrap();
         let gradient_bridge = GradientBridgePayload { floors: [E::zero(); FLOOR_BLOCKS], h6_values: [E::zero(); 2], scatter, head_norms: None };
         F8GradientStepArchive { step: legacy.step.clone(), wgrads: legacy.wgrads.clone(), gradient_bridge }
+    }
+
+    // Exercise the actual single-step assembly and both pin checks without
+    // depending on an H100 archive. The model and optimizer facts are fixtures,
+    // so this checks the composition, not the underlying cryptographic proofs.
+    #[cfg(feature = "stmt_dev")]
+    #[test]
+    fn f8_step_assembly_requires_s6_gradient_binding() {
+        let (mut statement, b, mut optimizer) = honest();
+        statement.design = DESIGN_M1_STEP_DECLARED;
+        optimizer.floor_br14_blocks = FLOOR_BLOCKS;
+        let mut archive = gradient_archive(&wgrad_archive());
+        archive.step.stmt = statement.encode();
+        let bytes = archive.encode().unwrap();
+        let root = tree(&[(5, statement.batch_digest)]).root();
+        let run = |o: &Opt19Facts, start: Option<[u8; 32]>| verify_f8_step_inner(
+            &bytes, Some(statement.batch_digest), start, Some(root),
+            &|raw, start, index| {
+                assert_eq!(raw, archive.step.opt19);
+                assert_eq!(*start, statement.or14_in_root);
+                assert_eq!(index, statement.step_index);
+                Ok(o.clone())
+            },
+            |a, wgrads, bridge| {
+                assert_eq!(a, &archive.step);
+                assert_eq!(wgrads.as_ref(), Some(&archive.wgrads));
+                assert_eq!(bridge.as_ref(), Some(&archive.gradient_bridge));
+                Ok(B8Facts {
+                    batch: b.batch, mr14: b.mr14, br14: b.br14, design: DESIGN_M1_CHAIN_DECLARED,
+                    fwd: b.fwd, bwd: b.bwd, leaves: b.leaves.clone(), w_unemb_frac: b.w_unemb_frac, stmt_version: b.stmt_version,
+                    pins: String::new(), bwd_stmt: String::new(), bwd_line: String::new(), head_line: String::new(), layers_line: String::new(),
+                    wgrad_claims_checked: 342, floor_br14_blocks: FLOOR_BLOCKS, scatter_bridge_checked: true,
+                    attention_numerator_heads_checked: 0, a17_scale_slices_checked: 0, layer_row_scales_checked: 0, loss_numerators_checked: false,
+                    mlp_up_layers_checked: 0, forward_operands_checked: 0, b2_silu_prime_checked: 0, gnf_a17_checked: 0, x0_frac_checked: 0,
+                    masked_row_checked: false, operand_grids_checked: 0,
+                    dgrad_gemms_checked: 0, dgrad_model_claims_checked: 0, ms: 0.0,
+                })
+            },
+        );
+        let pinned = Some(statement.or14_in_root);
+        let ok = run(&optimizer, pinned).unwrap();
+        assert!(!step_banner(&ok).contains(F8_OPEN_NO_START));
+        assert!(step_banner(&run(&optimizer, None).unwrap()).contains(F8_OPEN_NO_START));
+        assert_eq!((ok.checks, ok.pins, ok.slot_idx), (CROSS_CHECKS, STEP_PINS, Some(5)));
+        optimizer.br14 = [0xA5; 32];
+        let refusal = run(&optimizer, pinned).err().expect("inconsistent optimizer BR14 accepted");
+        assert_eq!(refusal.name, NAME_BR14_TIE);
     }
 
     #[test]
@@ -2506,6 +2640,25 @@ mod tests {
         assert!(open.contains(&F8_HEAD_NORMS_JOINED));
     }
 
+    fn check_archive_control(original: &[u8]) {
+        let (mut step, messages, bridge, seal) = decode_step_archive_with_gradient_bridge(original).unwrap();
+        let mut statement = F8StepStatement::decode(&step.stmt).unwrap();
+        statement.design = DESIGN_M1_STEP_DECLARED;
+        statement.hyper[5] = 2f32.to_bits();
+        step.stmt = statement.encode();
+        let bytes = encode_control_archive(step.clone(), messages.clone(), bridge.clone()).unwrap();
+        assert_eq!(bytes[..12], original[..12]);
+        let (decoded, retained, links, fresh_seal) = decode_step_archive_with_gradient_bridge(&bytes).unwrap();
+        assert_eq!((decoded, retained, links), (step, messages, bridge));
+        assert_ne!(fresh_seal, seal);
+        if DEV_BUILD {
+            let err = verify_f8_step(&bytes, None, None, None, &|_, _, _| panic!("invalid recipe reached optimizer"))
+                .err().expect("invalid recipe accepted");
+            assert_eq!(err.name, NAME_STMT);
+            assert!(err.why.contains("hyper words"), "{}", err.line());
+        }
+    }
+
     #[test]
     fn joined_archive_roundtrip_preserves_all_consumption_messages() {
         use crate::tv::b3_gradient_bridge::{HeadNormMessages, JoinedBackwardMessages};
@@ -2563,7 +2716,7 @@ mod tests {
             }).collect(),
         });
         joined.forward_operands = Some(crate::tv::b3_forward_operands::ForwardOperandPayload {
-            frac: [14; crate::tv::b3_forward_operands::GRID_COUNT],
+            legacy_frac: Some([14; crate::tv::b3_forward_operands::GRID_COUNT]),
             values: [[E::zero(); crate::tv::b3_forward_operands::PER_LAYER]; crate::tv::f8_contract::N_LAYERS],
             gate_codes: [E::zero(); crate::tv::f8_contract::N_LAYERS],
         });
@@ -2594,6 +2747,22 @@ mod tests {
         assert!(x0_bytes.starts_with(X0_FRAC_ARCHIVE_MAGIC) && is_archive(&x0_bytes));
         assert_ne!(x0_seal, gnf_seal);
         assert_eq!(F8GradientStepArchive::decode(&x0_bytes).unwrap(), (x0.clone(), x0_seal));
+        check_archive_control(&x0_bytes);
+        let mut masked = x0.clone();
+        let joined = masked.gradient_bridge.head_norms.as_mut().unwrap().joined.as_mut().unwrap();
+        joined.forward_operands.as_mut().unwrap().legacy_frac = None;
+        let masked_bytes = masked.encode().unwrap();
+        let masked_seal = masked.seal().unwrap();
+        assert!(masked_bytes.starts_with(MASKED_ROW_ARCHIVE_MAGIC) && is_archive(&masked_bytes));
+        assert_eq!(masked_bytes.len() + crate::tv::b3_forward_operands::GRID_COUNT, x0_bytes.len());
+        assert_ne!(masked_seal, x0_seal);
+        assert_eq!(F8GradientStepArchive::decode(&masked_bytes).unwrap(), (masked.clone(), masked_seal));
+        check_archive_control(&masked_bytes);
+        let mut mislabeled = x0_bytes.clone();
+        mislabeled[..12].copy_from_slice(&masked_bytes[..12]);
+        assert!(F8GradientStepArchive::decode(&mislabeled).is_err());
+        masked.gradient_bridge.head_norms.as_mut().unwrap().joined.as_mut().unwrap().x0_frac = None;
+        assert!(masked.encode().is_err());
         let joined = x0.gradient_bridge.head_norms.as_mut().unwrap().joined.as_mut().unwrap();
         joined.x0_frac = Some(Vec::new());
         assert!(x0.encode().is_err());
@@ -2660,6 +2829,17 @@ mod tests {
         assert!(!receipt(format!("{x0} design=0xf9 x0_frac_openings=1/1 x0_frac_openings=1/1")).checked_nano_x0_frac());
         let x0_complete = receipt(format!("{x0} design=0xf9 x0_frac_openings=1/1"));
         assert!(x0_complete.checked_nano_x0_frac());
+        assert!(!x0_complete.checked_nano_masked_row());
+        let masked = x0_complete.line.replace("TVF8STPB", "TVF8STPC");
+        let full = receipt(format!("{masked} masked_loss_row=1/1 operand_grids=5/5"));
+        assert!(full.checked_nano_masked_row());
+        assert!(open_for_echoes(true, std::slice::from_ref(&full)).contains(&F8_LAYERS_BOUND_GRIDS));
+        assert!(open_for_echoes(true, &[full, x0_complete.clone()]).contains(&F8_LAYERS_OPERANDS_JOINED));
+        for incomplete in ["masked_loss_row=1/1", "operand_grids=5/5",
+            "masked_loss_row=0/1 operand_grids=5/5", "masked_loss_row=1/1 operand_grids=4/5",
+            "masked_loss_row=1/1 operand_grids=5/5 operand_grids=5/5"] {
+            assert!(!receipt(format!("{masked} {incomplete}")).checked_nano_masked_row());
+        }
         assert!(x0_complete.checked_nano_gnf_a17());
         assert!(!open_for_echoes(true, std::slice::from_ref(&x0_complete)).contains(&F8_X0_FRAC_OPEN));
         assert!(open_for_echoes(true, &[x0_complete, gnf_complete]).contains(&F8_X0_FRAC_OPEN));

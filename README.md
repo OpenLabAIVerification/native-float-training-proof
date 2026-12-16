@@ -1,10 +1,10 @@
-# Zero-knowledge verification of frontier AI training
+# Towards zero-knowledge verification of frontier AI training
 
 [![Paper on arXiv](https://img.shields.io/badge/Paper-arXiv-B31B1B?style=for-the-badge)](https://arxiv.org/html/2606.05433v3)
 [![CPU quick start](https://img.shields.io/badge/CPU-Quick_Start-285943?style=for-the-badge)](cpu/docs/training/full_quickstart.md)
 [![GPU quick start](https://img.shields.io/badge/GPU-Quick_Start-76B900?style=for-the-badge)](gpu/README.md#exact-run-sequence)
 [![Model — Llama Nano 8M](https://img.shields.io/badge/Model-Llama_Nano_8M-375A7F?style=for-the-badge)](#21-gpu-training-setup)
-[![M1 and M2 results](https://img.shields.io/badge/Results-M1_%26_M2-94680F?style=for-the-badge)](gpu/experimental_results/04_registered_nano_m1_m2/README.md)
+[![M1 and M2 results](https://img.shields.io/badge/Results-M1_%26_M2-94680F?style=for-the-badge)](gpu/experimental_results/README.md)
 
 Can an independent verifier check that a model was trained according to a
 declared recipe without exposing the weights or training data?
@@ -42,7 +42,7 @@ pre-training against a declared numerical recipe.
 | Generate and verify one proof component locally | [CPU component quickstart](cpu/docs/training/quickstart.md). Start here for a proof of the token and label component with synthetic inputs. |
 | Train, prove, and verify two CPU updates | [Full CPU quickstart](cpu/docs/training/full_quickstart.md). This uses a 792-parameter Transformer and the pinned Apple Silicon macOS reference environment. |
 | Train and prove Llama Nano 8M on H100 | [GPU setup](gpu/README.md#requirements-and-setup) and [run sequence](gpu/README.md#exact-run-sequence). **M1** is one step. **M2** is two steps with a verified state handoff. Both use the standalone CPU verifier. |
-| Read the measurements | [CPU results](cpu/experimental_results/README.md) and [GPU results](gpu/experimental_results/README.md), including the [registered Nano M1/M2 evidence](gpu/experimental_results/04_registered_nano_m1_m2/README.md). |
+| Read the measurements | [CPU results](cpu/experimental_results/README.md) and [GPU results](gpu/experimental_results/README.md), including the [registered Nano M2 run](gpu/experimental_results/05_registered_nano_m2_stpc/README.md) and [earlier M1 numerical comparison](gpu/experimental_results/04_registered_nano_m1_m2/README.md). |
 
 ## 1. Overview
 
@@ -65,7 +65,9 @@ checks the saved **Nano M2** proofs and the checkpoint handoff between them.
 
 The recorded CPU run passed checks for batch derivation, forward and loss,
 backward, clipping, AdamW, and the state handoff. The numerical checks are
-scoped to the pinned compiled CPU recipe.
+scoped to the pinned compiled CPU recipe. The current verifier also requires
+a positive, normal FP32 learning rate at most 1. The recorded run predates
+this policy change.
 [CPU verification and retained files](cpu/docs/training/full_quickstart.md#verification-and-retained-files)
 
 ### 1.2. GPU implementation
@@ -76,14 +78,19 @@ After training, it checks the full run against the registration.
 
 ![The H100 prover registers the starting state, trains and proves one step for M1 or two for M2. The CPU verifier checks each step and the registered run, including the M2 checkpoint handoff.](docs/figures/gpu-pipeline.svg)
 
-The 256-token M1 capture matched CPU replay at 859 recorded boundaries,
-with zero differences across 139,942,987 words. The replay uses a separately
-implemented Python forward pass followed by the project's CPU backward and
-AdamW references. The updated standalone CPU verifier, built without test
-support, accepted both saved M2 `TVF8STPB` proofs against the registration,
-checked all 342 backward GEMM claims per step, bound the gradients to AdamW,
-and verified the checkpoint handoff.
-[M1 comparison and M2 verification](gpu/experimental_results/04_registered_nano_m1_m2/README.md)
+On 15 December 2026, the H100 prover generated two `TVF8STPC` proofs for
+the [registered Nano M2 run](gpu/experimental_results/05_registered_nano_m2_stpc/README.md).
+The standalone CPU verifier, built without test support, accepted both
+steps and all six checkpoint handoff checks. For each step it checked that
+the last token contributes zero loss gradient, derived five backward
+precision settings, and checked all 342 claims linking the weight-gradient
+matrix products to the gradients used by AdamW.
+
+The [earlier M1 comparison](gpu/experimental_results/04_registered_nano_m1_m2/README.md)
+found zero differences across 139,942,987 words at 859 recorded boundaries
+of one 256-token `TVF8STPB` step. It used a separately implemented Python
+forward pass and the project's CPU backward and AdamW references. The
+15 December M2 run did not repeat this numerical comparison.
 
 ## 2. Our approach
 
@@ -168,9 +175,8 @@ proof format. Run the commands in the [CPU quickstart](cpu/docs/training/full_qu
 from `cpu/` and those in the [GPU quickstart](gpu/README.md#exact-run-sequence)
 from `gpu/`.
 
-This branch is scoped to training verification. CPU inference entry points and
-their CI gates were intentionally removed. The inference code and tests are
-available in the [pre-cleanup inference snapshot](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/tree/9dc0427d6b0f874cbd52bf2b0f7c4b964f0d2578).
+This repository focuses on training verification. The CPU workspace excludes
+the older inference entry points and their CI checks.
 
 | Look here for | CPU | GPU |
 | --- | --- | --- |
@@ -230,9 +236,11 @@ recorded results.
     high confidence that these individual components work as intended.
   - However, we are not yet confident enough to claim end-to-end zero
     knowledge. The [GPU prototype](gpu/FUTURE_WORK.md#1-closing-the-remaining-soundness-and-zero-knowledge-conditions)
-    exposes batch token IDs and some scale information. We still need to
-    establish what the verifier can learn from opening the same commitment
-    twice.
+    exposes batch token IDs, scales, attention denominators (`d_rows` and
+    `D_pub`), 11 of 13 forward proof parts at `C1b` and, when present, a
+    normalization value and its index (`normed_exhibit`). We still need to
+    establish what the verifier can learn from repeated openings of the
+    same commitment.
   - We would like to build a simulator and run more thorough integration
     tests to check what the full transcript reveals. Separately, we would
     like to build a knowledge extractor to establish knowledge soundness.
@@ -255,6 +263,6 @@ and [GPU verification and historical replay](gpu/verifier/README.md#registered-v
 ## 6. Contributing
 
 We welcome contributions to this repository and to our wider efforts to make
-frontier AI development verifiable. Feel free to pick up one of our
-[open issues](https://github.com/OpenLabAIVerification/native-float-training-proof/issues)
-or contact us at [ppeigne@gpaipolicylab.org](mailto:ppeigne@gpaipolicylab.org).
+frontier AI development verifiable. Visit the
+[issue tracker](https://github.com/OpenLabAIVerification/native-float-training-proof/issues)
+to find open tasks, report a problem, or propose a change.

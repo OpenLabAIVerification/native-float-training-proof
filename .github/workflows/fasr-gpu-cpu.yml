@@ -4,14 +4,8 @@ name: fasr training CPU
 
 on:
   push:
-    branches: [integration-*, share-inference, main]
-    paths:
-      - gpu/**
-      - .github/workflows/fasr-gpu-cpu.yml
+    branches: [main]
   pull_request:
-    paths:
-      - gpu/**
-      - .github/workflows/fasr-gpu-cpu.yml
   workflow_dispatch:
 
 permissions:
@@ -62,8 +56,10 @@ jobs:
           uv sync --locked
       - name: Fetch locked Cargo dependencies
         run: cargo fetch --locked --manifest-path Cargo.toml
-      - name: Standalone package CPU checks
+      - name: Release hygiene, offline Nano and CPU-only GPU workspace checks
         run: uv run --no-sync bash scripts/run_tests.sh --cpu
+        env:
+          CARGO_NET_OFFLINE: "true"
       - name: Verify dependency locks stayed unchanged
         if: always()
         working-directory: .

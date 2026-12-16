@@ -1,5 +1,5 @@
 //! **THE REGISTERED HIDING COMMITMENT'S TWO HALVES** — a DERIVABLE pad and a
-//! PERSISTED opening counter. Step 3 of `full_zkp_training@8ce4b36f:cpu/docs/findings/model-pin-under-hiding.md`
+//! PERSISTED opening counter. Step 3 of `archive:model-pin-under-hiding`
 //! §E (Route 2).
 //!
 //! # The problem this closes

@@ -455,7 +455,7 @@ pub fn prove_attn_half_sound_general(
     // per proof instead of 2 048×. What it costs is that every block's columns
     // must be committed BEFORE α is squeezed, i.e. one layer's wide-exp data
     // resident at once — a prover-side memory cost, not a reveal
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/exp-chain-lookup.md` §5, decision Q1).
+    // (`archive:exp-chain-lookup` §5, decision Q1).
     let shared_alpha = cwexp && crate::committed_wide_exp::wexp_shared_alpha_on();
     // **`HidingPolicy::ACTIVATIONS` IS DEFINED ON THE SHARED-α FUSED ARM ONLY**
     // (every private bundle's arm). On any other arm no commitment carries the

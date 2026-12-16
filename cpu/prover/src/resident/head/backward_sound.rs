@@ -262,7 +262,7 @@ fn unscale(c: EvalClaim<E>, s: i32) -> EvalClaim<E> {
 /// what ties the head's forward closure to the same normalization its backward
 /// differentiated — see the module doc.
 ///
-/// # `None` on an inadmissible `rms` — `VERIFIER_BOUNDARY.md` §5.6 row 3
+/// # `None` on an inadmissible `rms` — `archive:verifier-boundary` §5.6 row 3
 ///
 /// `rms.r_frac` is a raw `u32` off the wire and this is `pow2(-(r_frac as i32))`
 /// once per row, which **panics in RELEASE** at `r_frac >= 1024`. Nothing bounded

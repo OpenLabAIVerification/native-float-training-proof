@@ -39,7 +39,7 @@
 // launch shapes only; no secret-indexed address; no local memory; no float or
 // MUFU op. Shapes, degrees, plans and gate structure are public.
 //
-// Build (tv-build1, CUDA 12.9):
+// Build (CUDA 12.9):
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -cubin -Xptxas -v -o deg5_zc.cubin deg5_zc.cu
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -DTV_DEG5_ZC_MAIN -o deg5_zc_kat deg5_zc.cu
 // Taint: python3 scripts/tv/sass_taint.py --strict --cubin deg5_zc.cubin

@@ -3,7 +3,7 @@
 //! The prover, the specialised field arm, the GPU dispatch and the whole design
 //! are `zkml_proto::logup_ftree`, which re-exports everything here so call sites
 //! spell one path. What lives in this crate is only what the AUDITOR runs, plus
-//! the proof types it has to name — the `VERIFIER_BOUNDARY.md` split, applied to
+//! the proof types it has to name — the `archive:verifier-boundary` split, applied to
 //! the fraction tree for the same reason `committed_requant` is already split.
 //!
 //! # THE SEAM: `FTreeVirtualProof`, and why it is not `FTreeLookupProof`
@@ -120,7 +120,7 @@ pub fn verify_side(
 /// no reveal for the multiplicities to say nothing beyond. What the column holds
 /// is the eliminated reveal's own payload with the position labels removed —
 /// measured, bit-exact, for the wide exp in
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md` §1, which asserts the vector IS the
+/// `archive:exp-histogram-channel` §1, which asserts the vector IS the
 /// softmax residual matrix `rho` as a multiset at the reveal arm's own 25-bit
 /// resolution. A non-hiding Ligero column then falls to channel C
 /// (`LIGERO_HIDING_STATUS.md` Q1): `open_ext` ships `v = eq_rowᵀ·M` in the clear
@@ -158,7 +158,7 @@ pub fn verify_side(
 /// cast families this function is `false` for every `n_t`, whatever the policy
 /// says — the cast's multiplicity column cannot be padded at all until the cast
 /// runs at the shipped `T`. That is a REAL hole, not a fixed one; it is priced in
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` and gated below by
+/// `archive:activation-commitment-hiding` and gated below by
 /// `the_cast_family_cannot_hide_its_multiplicities_at_t_40`, which goes red the
 /// day the cast's `T` moves. The requant, wide-exp and row-scale families all run
 /// at `MIN_PCS_QUERIES`, where the hatch is open (`n_t >= 13`; their tables are

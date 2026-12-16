@@ -37,7 +37,7 @@
 //! `ozaki_int8`/`ozaki_grad`: each operand maps to an exact integer image under
 //! `Z → F` (balanced base-256 limbs), the int8 limb-pair products recombine in
 //! the field with `2^(8(i+j))` shifts, and the `2^-s` unscale is a field
-//! identity. The GPU follow-up (owned by the concurrent GPU-crypto agent)
+//! identity. The proposed GPU implementation
 //! replaces only the inner `int8×int8→int32` limb GEMM with a tensor-core call;
 //! the decomposition and recombination here are the CPU reference it mirrors.
 //!
@@ -122,7 +122,7 @@ impl BaseOperand {
 
 /// Decompose a base-field slice into int8 limb planes under an explicit scale
 /// policy (mirrors `ozaki_grad::decompose_operand_scaled`, specialized to
-/// Goldilocks so the GPU-crypto agent has a base-only entry point):
+/// Goldilocks to expose a base-only GPU entry point).
 ///
 ///  * `Some(s)` — an ON-GRID operand (a base witness/eq on a KNOWN `2^-s` dyadic
 ///    grid). `x·2^s` is a small signed integer whose balanced residue is that
@@ -151,8 +151,7 @@ pub fn decompose_base(evals: &[B], scale: Option<u32>) -> BaseOperand {
 /// One `int8 × int8 → int32` limb-pair GEMM (`a` is `n_i×n_k` row-major, `b` is
 /// `n_k×n_j` row-major): `P[i,j] = Σ_k a[i,k]·b[k,j]`, accumulated in i64.
 /// Returns the int32 output AND the max `|accumulator|` (int32-sufficiency
-/// witness). This is EXACTLY the kernel a WMMA int8 tensor-core call replaces —
-/// the GPU-crypto agent swaps this body for a device call, unchanged interface.
+/// witness). A WMMA int8 tensor-core call can use the same interface.
 fn limb_gemm_cpu(a: &[i8], b: &[i8], n_i: usize, n_k: usize, n_j: usize) -> (Vec<i32>, i64) {
     let rows: Vec<(Vec<i32>, i64)> = (0..n_i)
         .into_par_iter()
@@ -296,7 +295,7 @@ pub struct RestrictSliceReport {
 /// (`Some(s)` on-grid witness → few limbs; `None` full-width). The eq components
 /// are always full-width (a uniform-random FS challenge) → ~9 limbs each.
 ///
-/// This is the CPU reference the GPU-crypto agent mirrors: it can decompose the
+/// A GPU implementation can follow this CPU reference, decompose the
 /// eq components + base matrix, then issue the (eq_c0/eq_c1 × base) int8 limb
 /// GEMMs on tensor cores and recombine with the same field shifts.
 pub fn restrict_base_by_ext_ozaki(

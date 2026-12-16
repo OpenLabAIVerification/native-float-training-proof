@@ -1,6 +1,6 @@
 //! STARK bet, WS4: measured prover cost of moving Fiat–Shamir challenges from
 //! the base field to the degree-2 extension (the soundness upgrade in
-//! SOUNDNESS.md). Same base-field witness both sides; the only difference is the
+//! archive:soundness). Same base-field witness both sides; the only difference is the
 //! challenge field (Goldilocks vs GF(p²)), so the ratio is the *pure* price of
 //! cryptographic soundness for one product sum-check. Round 0 stays in base in
 //! both, so the ratio reflects the ~half of work that moves to the extension.

@@ -1,6 +1,6 @@
 //! **Bytes for the headline path.** `ModelSoundProof` <-> `Vec<u8>`.
 //!
-//! `VERIFIER_BOUNDARY.md` §6.2 recorded that the boundary was TYPE-level and not
+//! `archive:verifier-boundary` §6.2 recorded that the boundary was TYPE-level and not
 //! BYTE-level: the statement was wire-shaped, the proof was not. §8 recorded the
 //! consequence — **no proof in this repository had ever been serialized, and
 //! every quoted proof size was a structural count.** This module closes both.
@@ -66,7 +66,7 @@
 //! `CastReduceProof::reveal_bytes`, `LookupReduceProof::reveal_bytes`,
 //! `AttnHalfProof::reveal_bytes`, `LayerMlpProof::reveal_bytes` and
 //! `MlpHalfProof::reveal_bytes` are prover-DECLARED counters that no verifier
-//! reads (`VERIFIER_BOUNDARY.md` finding #12). **They are no longer encoded**,
+//! reads (`archive:verifier-boundary` finding #12). **They are no longer encoded**,
 //! and decode to zero.
 //!
 //! They used to ride along on the argument that a bit-exact round trip needed
@@ -2534,7 +2534,7 @@ impl ProofWire for ModelSoundProof {
 
 /// **THE REAL PROOF SIZE.** Serialize a sound-inference proof to bytes.
 ///
-/// `buf.len()` is the number `VERIFIER_BOUNDARY.md` §8 says has never existed in
+/// `buf.len()` is the number `archive:verifier-boundary` §8 says has never existed in
 /// this repository: every published figure was a structural count, and the two
 /// conventions in use (12 B/elem for inference, 18 B/elem for training) disagree
 /// by 1.5x on the cast terms. This produces bytes.
@@ -2567,7 +2567,7 @@ pub fn proof_to_bytes(p: &ModelSoundProof) -> Vec<u8> {
 /// 4096". **No such run exists** — nothing at L=15 or L=16 has ever been proven
 /// at seq 4096, the deepest real-1B seq-4096 run on record is the L=10 above,
 /// and 42.17 GB sits between that ladder's L=11 and L=12. The figure was quoted
-/// onward as if measured; `FORWARD_ONLY.md` §3.2 is now the canonical accounting
+/// onward as if measured; `archive:forward-only` §3.2 is now the canonical accounting
 /// and the per-layer law lives there.)
 ///
 /// The peak transient here is the LARGEST SINGLE PART — one `LayerProof`, which
@@ -2808,8 +2808,8 @@ pub fn read_proof_file(
 /// through it, and the floor rises with depth on a **zero intercept**, which is
 /// an accumulation and not a transient.
 ///
-/// MEASURED at L=3 seq 512 on a laptop (`logs/issue29/L3S512_A_reveal.log:143`
-/// and `:147`, the `[MEMCSV]` rows): `proof.wire` 0.308 GiB/layer against
+/// Measured in an earlier run (unsourced: the original memory log is outside this release).
+/// At L=3 seq 512 on a laptop, `proof.wire` used 0.308 GiB/layer against
 /// `capture.view` 0.051 GiB/layer — the proof is 6x the views it sits beside,
 /// and the ratio grows with sequence length because the packed reveal families
 /// are the ones that scale in `S`. `ARCHITECTURE.md:305` carries the

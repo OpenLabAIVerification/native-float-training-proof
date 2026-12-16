@@ -171,7 +171,7 @@ fn mean_square_headroom_is_pinned_at_both_ends() {
 }
 
 /// **WHAT `s_mag_bits = 62` MEANS, AT THE REAL CHECKPOINT'S OWN OPERATING
-/// POINT** — row 1 of `full_zkp_training@8ce4b36f:cpu/docs/findings/field-bound-sweep-2026-09-23.md`.
+/// POINT** — row 1 of `archive:field-bound-sweep-2026-09-23`.
 ///
 /// The test above pins that the real `final_norm` (`in_frac` 19, `n_col` 11)
 /// lands on 62 and that clause (2a) still admits it. This pins what 62 BUYS:
@@ -800,7 +800,7 @@ fn rmsnorm_matrix_verifies_and_rejects_a_lying_scale_at_real_llama_final_norm_di
 }
 
 // -----------------------------------------------------------------------
-// The ONE-SIDED ACCURACY BAND (`VERIFIER_BOUNDARY.md` finding #7's live
+// The ONE-SIDED ACCURACY BAND (`archive:verifier-boundary` finding #7's live
 // half): at `accuracy_bits = 0` clause (4) reads `|r²·s_mag − 2^rfb| < 2^rfb`
 // — the cap EQUALS the target, so the band is `prod ∈ (0, 2·target)` and an
 // arbitrarily SMALL `r` is admitted.

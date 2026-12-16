@@ -9,7 +9,7 @@
 //! item, `faithful_silu_spec` — the reference SiLU the verifier recomputes so
 //! the table it checks is DERIVED rather than READ.
 //!
-//! That matters beyond the call graph, and `VERIFIER_BOUNDARY.md` / §6.1 say
+//! That matters beyond the call graph, and `archive:verifier-boundary` / §6.1 say
 //! why: `LayerStatement::silu_table` is a prover-supplied array, and out of
 //! process there is no caller to supply an independent one. A derivation on the
 //! auditor's side is the only thing that can ever close that, so it belongs

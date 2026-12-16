@@ -2859,7 +2859,7 @@ fn run_faithful_gqa_full_sgd(n_s_vars: usize, n_q_heads: usize, n_kv_heads: usiz
     //   * tampered E' -> `model_embed_scatter_{single,multi}_row_verifies_
     //     and_rejects` at unit level, and `run_faithful_gqa_full_sgd_batched`
     //     at whole-model level (twice: reveal and LogUp discharge).
-    //   * blind PCS   -> moot. `VERIFIER_BOUNDARY.md` §3 keeps the result.
+    //   * blind PCS   -> moot. `archive:verifier-boundary` §3 keeps the result.
     // A2 dynamic path: when ZKML_OZAKI_STATS is set, dump the per-operand
     // slice-count distribution recorded across this full forward+backward+SGD
     // step (captures backward stacked-scale gradients, not just fp8 forward).

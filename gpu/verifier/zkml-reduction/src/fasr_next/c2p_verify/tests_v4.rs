@@ -908,7 +908,7 @@ fn open_ledger_names() {
 
 fn kat_text_bin(name: &str) -> (String, Vec<u8>) {
     let dir = std::env::var("RPCS_KAT_DIR")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../experiments/wp/S2/RPCS/kat").into());
+        .expect("set RPCS_KAT_DIR to the external test vector directory");
     let txt = std::fs::read_to_string(format!("{dir}/{name}.txt")).unwrap_or_else(|e| panic!("{dir}/{name}.txt: {e}"));
     let bin = std::fs::read(format!("{dir}/{name}.bin")).unwrap_or_else(|e| panic!("{dir}/{name}.bin: {e}"));
     let want = txt.lines().find(|l| l.starts_with("BINFILE ")).and_then(|l| l.split_whitespace().find_map(|w| w.strip_prefix("sha256="))).unwrap();

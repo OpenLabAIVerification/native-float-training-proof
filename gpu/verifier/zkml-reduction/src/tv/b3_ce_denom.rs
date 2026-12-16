@@ -66,6 +66,45 @@ impl CeDenomContext {
         Ok(value + lambda * home_value(home))
     }
 
+    /// The supervised joins deliberately skip the last row. B.3 still reads it
+    /// when forming dlogits. Open the public dummy numerator e_0 and denominator
+    /// 1 together, at a fresh vocabulary point after both head roots are fixed.
+    /// With target zero, the proved Q24 division then gives zero gradient.
+    pub fn masked_row(&self, head: &OHeadBwdLayout) -> Result<LinClaim<E>, Refused> {
+        const VOCAB_LOG: u32 = 12;
+        let e = head.inputs.ce_e;
+        let d = head.inputs.ce_d;
+        if e.oracle != ORACLE_HEAD_BWD || e.log_size != ROW_LOG + VOCAB_LOG
+            || d.oracle != ORACLE_HEAD_BWD || d.log_size != ROW_LOG
+            || head.inputs.targets.len() != ROWS || head.inputs.targets.last() != Some(&0)
+        {
+            return Err(refuse("invalid masked row layout or target"));
+        }
+        let mut fs = Blake3Chain::new(b"tv/b3/ce-masked-row/v1", MODE_H1K3E, FIELD_GF3, &self.step);
+        fs.absorb(Tag::new(b"ce-masked/br14"), &self.br14);
+        for root in &self.head_roots {
+            fs.absorb(Tag::new(b"ce-masked/head"), root);
+        }
+        let mut point: Vec<E> = challenges(&mut fs, Tag::new(b"ce-masked/vocab"), VOCAB_LOG as usize);
+        let beta = E::challenge(&mut fs, Tag::new(b"ce-masked/denom"));
+        if beta.is_zero() || point.iter().any(|x| x.is_zero() || x.is_one()) {
+            return Err(refuse("degenerate masked row challenge"));
+        }
+        let first = point.iter().map(|&x| E::one() - x).product::<E>();
+        let row = vec![E::one(); ROW_LOG as usize];
+        point.extend_from_slice(&row);
+        let value = first + beta;
+        #[cfg(all(test, feature = "field_k3", feature = "stmt_dev"))]
+        let value = crate::nano_boundary_tests::expected_masked_row(value, beta, &point[..VOCAB_LOG as usize]);
+        Ok(LinClaim {
+            value,
+            terms: vec![
+                LinTerm { oracle: e.oracle, offset: e.offset, log_size: e.log_size, point, coef: E::one() },
+                LinTerm { oracle: d.oracle, offset: d.offset, log_size: d.log_size, point: row, coef: beta },
+            ],
+        }.canonical())
+    }
+
     pub fn claims(&self, head: &OHeadBwdLayout, value: E) -> Result<CeDenomClaims, Refused> {
         let (point, lambda) = self.point()?;
         let last = point.iter().copied().product::<E>();
@@ -98,6 +137,29 @@ impl CeDenomContext {
 mod tests {
     use super::*;
     use crate::tv::m1_bwd_chain::head_b3::head_b3_layout;
+
+    #[test]
+    fn masked_row_requires_public_dummy_distribution_and_unit_denominator() {
+        let head = head_b3_layout(24, vec![0; ROWS]).unwrap();
+        let mut c = CeDenomContext { step: [1; 32], br14: [2; 32], head_roots: [[3; 32], [4; 32]] };
+        let claim = c.masked_row(&head).unwrap();
+        assert_eq!(claim.terms.len(), 2);
+        let e = claim.terms.iter().find(|t| t.offset == head.inputs.ce_e.offset).unwrap();
+        let d = claim.terms.iter().find(|t| t.offset == head.inputs.ce_d.offset).unwrap();
+        assert_eq!(e.point[12..], [E::one(); 8]);
+        assert_eq!(d.point, vec![E::one(); 8]);
+        let weights = eq_table(&e.point[..12]);
+        assert_eq!(weights.len(), 4096);
+        let evaluate = |token: usize, denom: E| e.coef * weights[token] + d.coef * denom;
+        assert_eq!(evaluate(0, E::one()), claim.value);
+        assert_ne!(evaluate(0, E::one() + E::one()), claim.value);
+        for token in 1..4096 {
+            assert_ne!(evaluate(token, E::one()), claim.value);
+        }
+        c.head_roots[1][0] ^= 1;
+        assert_ne!(c.masked_row(&head).unwrap().value, claim.value);
+        assert!(c.masked_row(&head_b3_layout(24, vec![1; ROWS]).unwrap()).is_err());
+    }
 
     #[test]
     fn nano_ce_denominators_join_only_supervised_rows() {

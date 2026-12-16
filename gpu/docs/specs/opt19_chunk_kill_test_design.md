@@ -1,4 +1,4 @@
-> Historical design record (30 Nov 2026; Stage C.2 one-chunk optimizer kill-test design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). References to `sprint_tree/` map to `prover/`, and `PLAN` / `D*` tags are internal sprint references.
+> Historical design record (30 Nov 2026; Stage C.2 one-chunk optimizer kill-test design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). Source paths refer to the historical checkout. `PLAN` and `D*` identify design decisions from that period.
 
 ---
 id: tv-stage-c2-kc2-design
@@ -6,13 +6,13 @@ title: "Stage C.2 K-C2: 1-chunk kill test design (lean record, degree-5 masked z
 author: "Deepak Buddha"
 updated: 2026-11-30
 type: design
-status: "draft: every design choice is a proposal for Deepak's review; no code written, no box used"
+status: "draft pending review, before implementation and hardware testing"
 inputs: "TV_STAGE_C_GEMINI_REDTEAM.md (the 7 P0s), TV_STAGE_C_ADAMW_COMPOSITION_SPEC.md, the code lines cited below"
 ---
 
 # Stage C.2 K-C2 design
 
-Evidence labels: [M] a line in this tree (path:line, paths relative to `sprint_tree/`), [D] arithmetic from [M] inputs, [E] a design choice or an estimate that a run or a proof must still confirm, [C] a claim from the red-team document that this file did not re-derive. No number here is a measurement of a run: K-C2 (section 6) makes the first ones.
+Evidence labels: [M] a line in this tree (path:line in the original source tree), [D] arithmetic from [M] inputs, [E] a design choice or an estimate that a run or a proof must still confirm, [C] a claim from the red-team document that this file did not re-derive. No number here is a measurement of a run: K-C2 (section 6) makes the first ones.
 
 ## 0. Bottom line
 
@@ -22,7 +22,7 @@ Evidence labels: [M] a line in this tree (path:line, paths relative to `sprint_t
 4. **Shared RG table:** 1 table of 2^25 entries per step, 1 multiplicity column in O_tail, 1 masked table-side FT, and 1 squeeze of (γ, μ, β) after all chunk roots and the O_tail root [E]. Against per-chunk tables this removes 16 × 2^25 = 536,870,912 committed cells and 16 table-side FTs per step [D].
 5. **Degree-5 masked zero-check:** Form (b), with only the last variable (round 18) raised. That round has degree 5, which `block_shape(5)` puts in a 32-cell block [M `masked_arm/block.rs`]. The GPU computes it from 1 folded pair, so it is cheap. The CPU arm is `verify_masked_unit` plus `round_block` plus a generated constraint evaluator (section 4).
 6. **Wire [D]:** C2' for 17 chunks under `c2p::defer` with n_g = 17 is about 7.54 MB. With the zero-check and FT data the optimizer proof is about 8.3 MB per step. Without defer the C2' part alone is 16.2 MB.
-7. **K-C2** (`tv_kc2_gate`, section 6) uses a stand-in end oracle (O_kc2), so it does not wait for Stage C.1. It needs a box and Deepak's word.
+7. **K-C2** (`tv_kc2_gate`, section 6) uses a stand-in end oracle (O_kc2), so it does not wait for Stage C.1. It requires access to a GPU host.
 8. **Spec conflict:** decision C-D2 says "a binary tree per tensor plus a 74-leaf tree" [M `TV_STAGE_C_ADAMW_COMPOSITION_SPEC.md:124, 367`]. The engine kernel and the reference compute 1 perfect binary tree over 2^24 leaves [M `cuda/tv/fp32_rne.cu:871-879`, `zkml-reduction/src/tv/fp32_rne_ref.rs:429-435`]. The two orders give different FP32 sums. Decision D-KC2-2.
 
 ## 1. Scope and reads
@@ -45,7 +45,7 @@ Out of scope here: the forward and backward proofs, the composed ZK theorem, and
 | Deep FT layers | `cuda/e1ft/e1_ft.cu:378` stacked mode (`flags & 16`), tags at `:60` | Clear rounds, children, roots, un-stack values | KATs | Yes, clear |
 | FT verifiers | `zkml-reduction/src/fasr_next/ft.rs`, `ft_stack.rs` | Clear roots and children; form (a) stacked | Unit tests | Yes, clear |
 
-Result: sprint_tree has **no** masked FT route. The forward `fasr_next` does not mask its FT stacks today. A file `v4v/ft_a.rs` does not exist. The blinding needs the wiring of section 5; it does not need a new design.
+Result: the historical checkout has **no** masked FT route. The forward `fasr_next` does not mask its FT stacks today. A file `v4v/ft_a.rs` does not exist. The blinding needs the wiring of section 5; it does not need a new design.
 
 ## 3. Blueprint 1: lean packed record
 
@@ -275,7 +275,7 @@ Savings [D]: 16 × 2^25 = 536,870,912 committed cells and 16 table-side FTs of 2
 - Soundness:
   - the written uniqueness proof (OC1);
   - mutation tests: delete each constraint in turn; the test must find a forged output that passes, which shows that every constraint carries load.
-- Twin rule (AGENTS):
+- Twin rule for the independent implementations
   - the CPU reference `zkml-reduction/src/tv/lean_rne_ref.rs` by a separate author (who counts is open, D7);
   - the GPU twin `cuda/tv/kc2_pack.cu`, byte-equal on sm_90;
   - the verifier arm (4.5);
@@ -466,7 +466,7 @@ Level A reduces Σ_y eq(ζ, y)(X + λY)Z with X = R_num + c·R_den, Y = R_den, Z
 - Option (a): put the R-C blinds of all 19 stacks in the O_tail slot. Σ c = 0 is then 1 LinClaim with value 0 inside the O_tail opening, and each stack's c, d claims become O_tail LinClaims. This is the recommendation.
 - Option (b): reveal each S_k unblinded. This leaks; reject it.
 
-How P-FTB itself closes the top (its rule for Σ c) is in the P-FTB spec text, which is not in sprint_tree. That text must be read before 5.2 item 1 fixes the top.
+How P-FTB itself closes the top (its rule for Σ c) is in the P-FTB spec text, which is not in this checkout. That text must be read before 5.2 item 1 fixes the top.
 
 ### 5.4 Forward note
 
@@ -511,7 +511,7 @@ Runs:
 | R3 | chunk 16 (49 pieces, 266,496 params + pads), n_g = 1 | the case with the most atoms |
 | R0 (no box) | the CPU lean reference and constraint system against `fp32_rne_ref.rs` on the Mac | equivalence before any GPU spend |
 
-Hosts: H100 SXM, then H100 PCIe. Box and window on Deepak's word only.
+Hosts: H100 SXM, then H100 PCIe.
 
 ### 6.2 Metrics (1 TSV row per run)
 
@@ -523,7 +523,7 @@ Hosts: H100 SXM, then H100 PCIe. Box and window on Deepak's word only.
 - `verify_s`: the out-of-process CPU verifier, with 1 thread and with 8.
 - Counts: params; cells per param and lookups per param, as counted by the packer and the histogram; constraints checked; controls caught.
 
-### 6.3 Pass and kill thresholds (proposed; Deepak to rule, D-KC2-6)
+### 6.3 Pass and kill thresholds (proposed, D-KC2-6)
 
 | Gate | Pass | Kill action |
 |---|---|---|
@@ -667,7 +667,7 @@ All line numbers below were read in this tree [M].
 - OC9. Forward parts 9 and 11 on `CLEAR_AT_C1B` (5.4).
 - OC10. An advisor review of the C.1 change to 1 seed per commitment.
 
-## 9. Decisions needed from you
+## 9. Design options and recommendations
 
 **D-KC2-1. Chunk geometry.**
 - Context: 490 cells per param; 8,655,104 params.
@@ -696,13 +696,11 @@ All line numbers below were read in this tree [M].
   - (b) form (a), like `ft_ragged`, which needs a new arm.
 - Recommendation: (a). It needs 1 verifier arm, not 2.
 
-**D-KC2-5. K-C2 box.**
-- Context: R1 to R3 need H100 SXM and PCIe hours; R0 runs on the Mac.
-- Options:
-  - (a) run R0 now and the box runs after your word on the box and the window;
-  - (b) wait for C.1 first.
-- Recommendation: (a). O_kc2 removes the C.1 dependency.
+**D-KC2-5. Test order.** R0 checks the CPU reference on macOS. R1 through R3
+require H100 SXM and PCIe hardware. The design recommends running R0 first
+and scheduling the GPU tests as hardware becomes available. `O_kc2` removes
+the dependency on C.1.
 
 **D-KC2-6. K-C2 thresholds G4 to G8.**
 - Context: the values in 6.3 are targets, not estimates.
-- Recommendation: rule them before R1, so that the kill decision does not move after the data.
+- Fix the thresholds before R1 to prevent the measured results from influencing the acceptance criteria.

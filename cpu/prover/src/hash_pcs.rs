@@ -629,7 +629,7 @@ impl<F: FftField> LigeroProverState<F> {
     ///
     /// # It meters OPEN commitments too, and the reason it did not was circular
     ///
-    /// Until `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` §3 this function
+    /// Until `archive:activation-commitment-hiding` §3 this function
     /// returned early on `pad_cols == 0`, on the ground that with no pad there is
     /// nothing to spend. **That reads the budget backwards.** `K` is not a
     /// property of the pad, it is the number of openings the pad was SIZED for,
@@ -824,7 +824,7 @@ impl MaskRow {
 /// is a function of the COMMITMENT shape and not of the sequence length, so a
 /// short private turn pays nearly the same bill as the reference shape. It is
 /// the `serial-loop-in-parallel-code` shape in a file whose neighbours are all
-/// `par_iter` (`full_zkp_training@8ce4b36f:cpu/docs/findings/gpu-residency-audit-2026-09-22.md`, §"What would
+/// `par_iter` (`archive:gpu-residency-audit-2026-09-22`, §"What would
 /// change the picture", item 3).
 ///
 /// `GF(p^2)` addition is exactly associative and commutative, so the reduction
@@ -1370,7 +1370,7 @@ impl MultilinearPcsProve for LigeroPcs {
     // a Horner eval of the extension-coefficient poly `v` at a base point. This is
     // the one genuinely new crypto piece the base+ext split needs; soundness is the
     // base Ligero proximity/consistency argument with the linear combination lifted
-    // to GF(p²) (see SOUNDNESS.md — Ligero query soundness is field-independent).
+    // to GF(p²) (see archive:soundness — Ligero query soundness is field-independent).
     //
     // `lift2`, `eq_weights_gl2`, `horner_ext` and `LigeroProofExt` are the `S`
     // half of that piece and moved to `zkml_reduction::hash_pcs` with
@@ -3846,11 +3846,11 @@ mod tests {
 
     /// **THE DEPLOYED-PARAMETER PROOF COUNTS — and `568` IS NOT ONE OF THEM.**
     ///
-    /// The table in §2.3 of `full_zkp_training@a9ec4f3c:cpu/HIDING_PCS_SPIKE.md`
+    /// The table in §2.3 of `archive:hiding-pcs-spike`
     /// and every restatement of it
-    /// (`full_zkp_training@12c5badc:FORWARD_ONLY.md:557,700`,
-    /// `full_zkp_training@a9ec4f3c:cpu/STATUS.md:1837`,
-    /// `full_zkp_training@a9ec4f3c:cpu/DISCHARGE_FLOOR.md:493`,
+    /// (`archive:forward-only:557,700`,
+    /// `archive:status:1837`,
+    /// `archive:discharge-floor:493`,
     /// issue #28), was computed at `T = 40` and the BALANCED split
     /// `lc = n_vars / 2`. Both are gone: `T` is
     /// [`MIN_PCS_QUERIES`](zkml_verifier::model_statement::MIN_PCS_QUERIES)
@@ -4089,7 +4089,7 @@ mod tests {
     /// returned early on `pad_cols == 0`. It no longer does (see `charge_open`:
     /// an open commitment has NO budget, which is not an exemption), so the
     /// unpadded arm now spends exactly `K` and the REFUSAL past it is
-    /// historically covered by `full_zkp_training@12c5badc:src/redteam_acthide.rs`.
+    /// historically covered by `archive:redteam_acthide.rs`.
     /// Only the exemption is silent.
     #[test]
     fn the_k_rule_is_metered_without_a_pad_and_silent_under_the_exemption() {
@@ -4458,7 +4458,7 @@ mod tests {
     // neither does `fresh_pad`'s per-commitment entropy, because `eq_rowᵀ·M` is
     // a function of the MESSAGE and the PUBLIC POINT alone. §3.1(ii) specified
     // the fix (a mask row); it was never built.
-    // `full_zkp_training@8ce4b36f:cpu/docs/findings/model-pin-under-hiding.md` §A.4 derived the consequence by reading
+    // `archive:model-pin-under-hiding` §A.4 derived the consequence by reading
     // (`[D]`): ⌈m_rows/2⌉ honest openings determine the tensor. This block
     // runs it against the production commit/open/verify path at the SHIPPED
     // `T` and asserts bit-equality — `[D]` → `[M]`.
@@ -5802,8 +5802,7 @@ mod tests {
     /// coverage at all: any future change to the mask's framing is silent in
     /// exactly the way that pin exists to prevent.
     ///
-    /// THE FIX (stated, not applied — `proof_bytes` is production code another
-    /// worktree is editing). Either, in `LigeroProofExt::proof_bytes`
+    /// Two fixes were considered. Either, in `LigeroProofExt::proof_bytes`
     /// (`zkml-reduction/src/hash_pcs.rs`), charge the framing the codec writes:
     ///
     /// ```text

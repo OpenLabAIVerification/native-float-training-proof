@@ -77,7 +77,7 @@
 //!   `resident::model::train_sound::tests::rt12_l_two_runs_over_one_dataset_both_verify_against_their_own_final_model`
 //!   (two branches, one `C₀`, one step index, one published dataset, both
 //!   `Ok(())`). Pinning it needs a published `lr` schedule in the anchor, which
-//!   is a product decision and is recorded in `TRAINING_STATEMENT.md` rather
+//!   is a product decision and is recorded in `archive:training-statement` rather
 //!   than made here.
 //! * **The DATASET BINDING BINDS MEMBERSHIP; it binds the POSITION only as far
 //!   as [`RunAnchor::first_step`] and [`DatasetBinding`]'s three window fields

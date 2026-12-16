@@ -1,6 +1,6 @@
 //! **The byte-level half of the boundary.** A tiny, total, dependency-free codec.
 //!
-//! `VERIFIER_BOUNDARY.md` §6.2 recorded that the boundary achieved was TYPE-level
+//! `archive:verifier-boundary` §6.2 recorded that the boundary achieved was TYPE-level
 //! and not BYTE-level: the statement was wire-SHAPED (plain owned data) but there
 //! was no wire. This module is the wire, and it lives HERE — in the crate with an
 //! empty `[dependencies]` table — for three reasons:
@@ -1191,7 +1191,7 @@ pub const MAGIC: &[u8; 8] = b"ZKMLPRF3";
 ///   did not ask for.
 ///
 /// * **30 — THE SUFFIX TIE** (2026-09-23, `docs/findings/suffix-gather-design-2026-09-23.md`
-///   construction (a), decided by Pierre the same day). The private-prompt arm
+///   construction (a)). The private-prompt arm
 ///   could not express teacher forcing — no `token_ids`, and the membership
 ///   gather proves only "every `x0` row is SOME row of `E`" — so `shape_ok` and
 ///   the head refused `prompt_len < 2^n_s_vars` there and the arm proved ONE
@@ -1599,7 +1599,7 @@ pub const fn soundness_epoch(breaks: &[Break]) -> u32 {
 ///
 /// # THE OTHER HALF OF THE DEFECT, AND WHY IT IS NOT A FIELD HERE
 ///
-/// `FORWARD_ONLY.md`'s "protocol-version dispatch is read from the ENVIRONMENT"
+/// `archive:forward-only`'s "protocol-version dispatch is read from the ENVIRONMENT"
 /// row is a SECOND, live way the accept set escapes the auditor's file:
 /// `zkml_reduction::rowscale_certify::rowscale_cert_version` and
 /// `zkml_reduction::cast::committed_cast_version` read `ZKML_ROWSCALE_CERT` /

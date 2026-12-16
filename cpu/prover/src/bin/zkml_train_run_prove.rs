@@ -15,7 +15,7 @@
 //!
 //! # What was missing, and what this closes
 //!
-//! `TRAINING_STATEMENT.md` §3.3 is unusually precise about the gap:
+//! `archive:training-statement` §3.3 is unusually precise about the gap:
 //!
 //! > **There is no end-to-end run with two GENUINE proofs.** For step `t+1` to be
 //! > honest its masters must be exactly step `t`'s `W'` with `round_fp8(W')` as

@@ -4,7 +4,7 @@
 //!
 //! -- the shape behind every linear layer (Q/K/V/output/gate/up/down and the
 //! LM head), mirroring the mixed-mode `gemm` in
-//! `full_zkp_training@5a96b5bc:cpu/python/fp8_sim.py`: the two
+//! `archive:fp8_sim.py`: the two
 //! matmul OPERANDS in FP8 (industry-standard mixed precision), everything else
 //! in BF16. Weights arrive already FP8 (pre-scaled by 2^s_w at load).
 //!

@@ -893,7 +893,7 @@ pub fn verify<G: CurveGroup, T: Dyadic>(
 //
 //  3. The historical benchmarks called the base spine directly. See
 //     `examples/stark_mlp_spine_bench.rs:137,153` and
-//     `examples/stark_ext_spine_bench.rs:177,181` in `full_zkp_training@12c5badc`.
+//     `examples/stark_ext_spine_bench.rs:177,181` in the archived benchmark suite.
 //     "Production-dead" in the census means dead under a root set that
 //     deliberately excludes those benches — `stark/mlp/base.rs:41` records the
 //     deprecate-as-dead option being weighed and REJECTED for exactly this.

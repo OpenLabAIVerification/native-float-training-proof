@@ -788,7 +788,7 @@ pub fn wide_exp_tables_spec(dims: AttnHalfDims) -> crate::wide_exp::WideExpTable
 /// normalization), a negative one, and anything that is not a bounded dyadic at
 /// the leaf frac the exponent validator then derives `attn.n1` from. It does
 /// NOT establish that `r` is `1/√(mean x²)`. Stated here rather than implied,
-/// and recorded in `SOUNDNESS.md`.
+/// and recorded in `archive:soundness`.
 pub fn row_scales_are_positive_dyadics(r: &[B]) -> bool {
     if r.is_empty() {
         return false;

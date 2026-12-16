@@ -41,6 +41,11 @@ The local recorder supplies the approved run history.
 
 ## Scope and maintenance
 
+- The [private-state circuit](zkml-reduction/src/private_training/deepseek_private_state/machine.rs)
+  enforces the same learning rate at initialization and across both updates.
+  The allowed FP32 interval is `[2^-126, 1]`. This excludes zero and subnormal
+  rates. A positive rate alone cannot guarantee that rounding changes a weight
+  or that training improves the model.
 - The generic builder refuses unused inputs. Adding the same check to the
   [streaming machine builder](zkml-reduction/src/private_training/deepseek_trace_binding/coordinator/machine.rs)
   remains open.
@@ -49,4 +54,6 @@ The local recorder supplies the approved run history.
   uses the separate reduction crate.
 - The CPU and [GPU verifier libraries](../../gpu/verifier/README.md) maintain
   separate code. Review fixes to shared relations in both workspaces.
-  Historical design citations and source scanner coverage still need review.
+- The documentation test checks citations for measured byte counts. A historical
+  `archive:<label>` alone does not count as evidence. If the source is unavailable,
+  explain why with an `unsourced:` note next to the figure.

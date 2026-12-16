@@ -792,8 +792,8 @@ fn cap_margin_line_prints_from_both_provers_and_only_when_traced() {
     cap_sink::force(None);
 }
 
-/// GATE: the live-exp flush report — the review's ask, because a real
-/// checkpoint's attention sinks may flush harder at the 20-bit exp scale than
+/// Check the live-exp flush report. A real checkpoint's attention sinks
+/// may flush more often at the 20-bit exp scale than
 /// any fixture does. Both denominators are pinned, since conflating causally
 /// masked cells (structurally zero) with flushed ones would overstate the loss.
 #[test]

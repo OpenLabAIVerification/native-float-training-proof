@@ -17,7 +17,7 @@
 //!
 //! [`verify_sound_inference`] no longer links `zkml-proto`. Neither does
 //! `zkml_verify_file`, which is now a binary of this crate. That is the property
-//! `VERIFIER_BOUNDARY.md` §6.2 listed as a "CODE-ORGANISATION residual" — the
+//! `archive:verifier-boundary` §6.2 listed as a "CODE-ORGANISATION residual" — the
 //! auditor's binary containing prover code it never runs — and it is gone.
 //!
 //! # Visibility, named

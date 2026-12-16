@@ -11,7 +11,7 @@
 //! `check_table_spec` and `tables_share_alphabet` came with them, and belong on
 //! the auditor's side by their nature: they are the difference between a
 //! verifier that READS a prover's table and one that CHECKS it against a
-//! DERIVATION (VERIFIER_BOUNDARY.md §5.4 findings #5/#6/#9 — a constant-42
+//! DERIVATION (archive:verifier-boundary §5.4 findings #5/#6/#9 — a constant-42
 //! "SiLU" used to verify).
 //!
 //! Everything that BUILDS a witness stayed in `zkml-proto`: every `prove_*`,
@@ -742,7 +742,7 @@ pub fn post_reveal_lookup_point(
 /// Every OTHER caller is forging-open and must move to
 /// [`verify_lookup_chained_spec_ext`].
 ///
-/// # `pub(crate)` — `VERIFIER_BOUNDARY.md` §5.6 row 6
+/// # `pub(crate)` — `archive:verifier-boundary` §5.6 row 6
 ///
 /// A header that says "UNSOUND FOR A PROVER-SUPPLIED TABLE" and then delegates
 /// the entire precondition to the caller IN PROSE is the row-1-of-the-class

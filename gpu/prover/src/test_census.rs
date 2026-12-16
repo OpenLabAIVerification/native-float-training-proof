@@ -1442,9 +1442,7 @@ mod tests {
     /// committed_discharge_inside_claims`. A RED-TEAM FORGERY THAT CURRENTLY
     /// FAILS — the proof-size census charges the whole committed discharge to
     /// `claims` (97.6 % of a bf16-arm proof), and the fix lives in
-    /// `proof_wire.rs`, which is owned by another worktree. Parked rather than
-    /// deleted so that the defect is a failing test somebody has to un-ignore,
-    /// not a paragraph in a report. Its reason names the fix.
+    /// `proof_wire.rs`. The ignored test records the defect and the expected fix.
     fn the_ignored_set_is_pinned() {
         let root = manifest_dir();
         let mut with_reason = 0usize;
@@ -1796,7 +1794,7 @@ mod tests {
             // by a `--private-prompt` expectation and refused by one over a
             // different response
             // (`a_private_prompt_response_from_a_short_prompt_round_trips_through_the_three_binaries`).
-            // BUMPED 2026-09-25 by the first full-suite run since `8a39280`.
+            // BUMPED 2026-09-25 by the first full-suite run since 2026-09-23.
             // Three moves landed without touching this pin, which is exactly
             // what it exists to catch: `leaf_reading_differential.rs` (2) and
             // `quantized_frac_differential.rs` (4) are new binaries, and
@@ -1834,7 +1832,7 @@ mod tests {
             // auditor-crate red team's nine gates and their `..._is_not_vacuous`
             // twins are statements about the TCB, and the TCB could not run
             // them: they lived in the prover crate, which is the crate the split
-            // exists to make untrusted (REDTEAM_AUDITOR_CRATE.md F6). They are
+            // exists to make untrusted (archive:redteam-auditor-crate F6). They are
             // now `zkml_reduction::tcb_scan::tests` (the boundary and source
             // scans) and `zkml_verifier::sound_inference::codec_census` (the
             // wire-coverage tripwire and the bit-flip totality sweep), where

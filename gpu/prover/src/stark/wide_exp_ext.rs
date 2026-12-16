@@ -93,13 +93,14 @@
 //! absorbed by `Transcript::absorb_u64s` → `absorb_records`, i.e. one SERIAL
 //! streaming SHA-256 over the concatenated byte image (`transcript.rs`). It is
 //! not a chunk tree. The 144 GB/s GPU SHA-256 primitive
-//! (`docs/archive/M0_GPU.md:104`, `cuda/keccak_merkle.cu`'s `sha256_chunk_kernel`)
+//! (`cuda/keccak_merkle.cu`'s `sha256_chunk_kernel`)
 //! computes a flat list of INDEPENDENT per-chunk digests, framed host-side under
 //! `zkml.cast-reveal-sha256-tree.v2` — a different digest of the same bytes.
 //! Pointing it at this absorb would move `rho` and every downstream challenge in
 //! every wide-exp proof in the repo. It is also not free where it *does* apply:
 //! the same kernel IS wired for `cast.absorb` (`ZKML_GPU_REVEAL`) and measured
 //! 895 ms → 46 210 ms, launch-bound, which is why that arm defaults OFF.
+//! unsourced: the original M0 benchmark report is outside this release.
 //!
 //! # BOX RUNBOOK — the wide-exp reveal leaf on device
 //!

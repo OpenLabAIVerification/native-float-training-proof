@@ -197,7 +197,7 @@ pub fn silu_fp8_spec<F: PrimeField>() -> impl Fn(F) -> F {
 /// **THE PUBLIC POINTWISE SPEC of [`silu_bf16_table`]** — the derivation an
 /// auditor of the legacy BN254 decode path runs instead of trusting the array.
 ///
-/// `VERIFIER_BOUNDARY.md` finding #9: `lookup::verify` and `verify_chained`
+/// `archive:verifier-boundary` finding #9: `lookup::verify` and `verify_chained`
 /// consume `table` unchecked and never absorb it — they *define* the activation
 /// as `table.outputs[perm[.]]` with only a perm range-check — and
 /// `examples/llama_demo.rs` hands the SAME object to prover and verifier, so

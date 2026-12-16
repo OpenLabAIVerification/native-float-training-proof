@@ -1045,8 +1045,8 @@ mod tests {
     #[cfg(feature = "cuda_kernels")]
     #[test]
     fn gpu_parity_and_tamper_refusal_when_cuda_device_present() {
-        // On CPU-only build boxes (e.g. tv-build1), skip CUDA execution cleanly;
-        // on GPU boxes (e.g. tv-rp-sxm1), run full H100 KAT parity + tamper refusal.
+        // On CPU-only build hosts, skip CUDA execution cleanly;
+        // on GPU hosts, run full H100 KAT parity + tamper refusal.
         let has_dev = unsafe { crate::gpu1to1::k2_ffi::zkml_1to1_k2_device_sync() == 0 };
         if !has_dev {
             let _ = crate::gpu1to1::k2_ffi::clear_error();

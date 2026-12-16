@@ -1,4 +1,4 @@
-> Historical design record (29 Nov 2026; Stage B.2 backward chaining design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). References to `sprint_tree/` map to `prover/`, and `PLAN` / `D*` tags are internal sprint references.
+> Historical design record (29 Nov 2026; Stage B.2 backward chaining design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). Source paths refer to the historical checkout. `PLAN` and `D*` identify design decisions from that period.
 
 ---
 id: tv-stage-b2-chaining-spec
@@ -8,15 +8,15 @@ date: 2026-11-29
 version: "2.0"
 status: "revised for execution after cross-model red-team review"
 predecessors:
-  - "sprint_tree/TV_M1_SPRINT_SPEC.md"
-  - "sprint_tree/TV_STAGE_B2_OPUS_REDTEAM.md"
+  - "M1 specification (archived)"
+  - "Stage B.2 design review (archived)"
 ---
 
 # Stage B.2 Zero-Waiver `M1-bwd` Composed Chaining Spec (v2)
 
 ## 0. Revision Summary (v1 -> v2) and Target Claim Words
 
-Version 2 closes all 4 P0 findings, 6 P1 findings, 9 P2 findings, and 3 P3 findings from the cross-model red-team review (`sprint_tree/TV_STAGE_B2_OPUS_REDTEAM.md`, verdict `REVISE_SPEC_FIRST`):
+Version 2 closes all 4 P0 findings, 6 P1 findings, 9 P2 findings, and 3 P3 findings from the cross-model red-team review (verdict `REVISE_SPEC_FIRST`):
 
 1. **P0-1 closed (`is_bwd_slot` privacy gate):** Oracle-6 privacy is driven from an explicit `private: bool` flag on every entry of `BoundarySlot` / `boundary_wants` / `o6_groups`, covering all 11 new bridge/intermediate slots (`grad_x_1..8`, `dlogits`, `normed_final`, `ce_probs`) plus all existing backward slots (`g_*`, `tgt`, `drms_dot_*`, `ce_denom`). Unit tests and positive controls fail `check_no_clear_grad` with `NAME_GRAD_CLEAR` on every new slot family.
 2. **P0-2 closed (`A17` removed from Stage B.2 clear wire):** `WireA17Row`, `a17_layer_rows`, `a17_tiles_checked`, `BwdMutant::SkipA17Clamp`, and clear `amax` FP32 words are removed from the Stage B.2 proof wire, verifier, and claim words so zero private tile maxima leak. `scale_a17` (`K1-7` `clamped_max_abs`) stays a prover-side exact enforcement and standalone verified `sm_90` kernel (`cuda/tv/scale_a17.cu` + `scale_a17_ref.rs` + `scale_a17_gpu.rs`). An in-proof masked `A17` argument is tracked as a separate risk-first study (covering open decision `D12`). Removing the 7 `BwdA17Tile` columns shrinks Layer Oracle-1 backward additions to **7 cols (`983,296` cells) at `l = 1..7`** and **8 cols (`1,048,832` cells) at `l = 0`**.
@@ -33,7 +33,7 @@ Version 2 closes all 4 P0 findings, 6 P1 findings, 9 P2 findings, and 3 P3 findi
 The **5 open conditions** carried explicitly on the Stage B.2 acceptance line and in any report are:
 1. **Forward `CLEAR_AT_C1B` parts at `0xF5` (`zkml-reduction/src/resident/reduce/masked_port/c1b.rs:102-114`):** 11 forward clear parts remain on `CLEAR_AT_C1B` (parts 3..13: `HeadTie`, `HeadNorm`, `RowscaleLinkOff`, `AvFinal`, `VfinalA`, `ClassC`, `RangeTie`, `ExpSplit`, `RangeMult`, `RowscaleOutHead`, and part 13 forward weight-DS activation final `c`; forward parts 1 and 2 are masked).
 2. **`A17` (`K1-7` scale clamp) prover-side only:** Enforced identically on CPU and `sm_90` GPU (`scale_a17.cu` / `scale_a17_ref.rs`) by the prover, not yet proved inside the zero-knowledge circuit; a masked in-proof `A17` argument is a separate study (`D12` open).
-3. **Twin-rule separate author (`PLAN D7`):** Who counts as an independent reference author remains open for Deepak's ruling.
+3. **Twin-rule separate author (`PLAN D7`):** Who counts as an independent reference author remains open.
 4. **Auditor statement & model-root pinning:** Composed security requires the auditor to supply independent `--expect <model.zkexp>` and `--expect-bwd-statement <hex>` pins (never accepted from the prover).
 5. **Step scope (M1-bwd only, before Stage C):** Global norm clipping (`A10`), FP32 AdamW update (`A9`), and 2-step checkpoint handoff (`M2`) are not yet included in Stage B.2.
 

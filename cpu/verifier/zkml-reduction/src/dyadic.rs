@@ -223,7 +223,7 @@ pub trait Dyadic: Copy + PartialEq + Send + Sync + 'static {
     /// Two formats have one (`committed_cast_lean::Alphabet`): [`crate::fp8::Fp8`]
     /// on the 256-row fp8 grid with the `q`-scaled residual, and
     /// [`crate::bf16::Bf16`] since 2026-09-15 on the FTZ'd bf16 grid AT THE SITE'S
-    /// FRAC with a per-row half-ulp column. `full_zkp_training@8ce4b36f:cpu/docs/findings/mlp-residual.md` §5
+    /// FRAC with a per-row half-ulp column. `archive:mlp-residual` §5
     /// said a bf16 arm was "arithmetically impossible over Goldilocks" because
     /// `T = 255·2^(f+120)` exceeds the field; read `Alphabet::Bf16`'s doc for why
     /// that row is unreachable by any wide integer and what fits instead.

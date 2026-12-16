@@ -1,5 +1,5 @@
 //! Ragged top levels A and B of 1 FT stack (P-FTB R-T2, R-T3) on the device: `cuda/e1ft/ft_ragged.cu`
-//! against the separate-author reference of experiments/wp/S2/RPCS/kat_ragged (RRAG). The sent
+//! against the separate-author reference for the ragged test vectors (RRAG). The sent
 //! values (form (a): t(0), t(2), .., t(1) derived) and the 3 masked children per level are compared
 //! word for word. `RRAG_KAT_DIR` names the KAT directory (a missing one fails the test).
 
@@ -115,7 +115,7 @@ fn parse(text: &str) -> Vec<Case> {
 }
 
 fn kat(name: &str) -> String {
-    let dir = std::env::var("RRAG_KAT_DIR").expect("RRAG_KAT_DIR names experiments/wp/S2/RPCS/kat_ragged");
+    let dir = std::env::var("RRAG_KAT_DIR").expect("set RRAG_KAT_DIR to the ragged reference vector directory");
     std::fs::read_to_string(format!("{dir}/{name}")).unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 

@@ -78,7 +78,7 @@ pub const REVEAL_CHUNK_TARGET_LEAVES: usize = 1 << 14;
 /// SHA-256 chunk tree as thread-starved at `chunk_records = 4096` (~911 threads
 /// on a 188-SM GPU at a 64 MiB absorb, flat 7.2–7.5 ms from 64 MiB to 1 GiB) —
 /// but 4096 was a value local to
-/// `full_zkp_training@5a96b5bc:cpu/scripts/m0_gpu/hash_bench.cu`, not the
+/// `archive:hash_bench.cu`, not the
 /// production granularity. **Production was 16× coarser**, so a 64 MiB absorb
 /// launched ~57 threads, not ~911: the finding was understated, not overstated.
 /// The same starvation hits the CPU: a `2^17`-record weight cast (1280 of them
@@ -132,7 +132,7 @@ pub const REVEAL_TREE_TAG: &[u8] = b"zkml.cast-reveal-sha256-tree.v2";
 ///
 /// # Why the framing is part of THIS change and not a follow-up
 ///
-/// The un-framed stream was a known open item (`SOUNDNESS.md`: *"the deployed
+/// The un-framed stream was a known open item (`archive:soundness`: *"the deployed
 /// parallel chunk-tree absorb has no domain tag and no length/chunk framing"*).
 /// It was not obviously exploitable while the granularity was a compile-time
 /// constant and `n_records` was separately pinned by the verifier's arity check —

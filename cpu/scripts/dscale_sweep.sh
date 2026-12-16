@@ -28,7 +28,7 @@ HEAD_VARS=${HEAD_VARS:-6}    # d_head 64, HELD FIXED
 VOCAB_VARS=${VOCAB_VARS:-12} # vocab 4096, HELD FIXED
 TAG=${TAG:-d}
 
-# Pin the rayon pool: this is a 22-core desktop that also runs sibling agents, and
+# Pin the rayon pool. On a shared 22-core host,
 # an unpinned pool makes the small-d points (least parallel work per region) the
 # noisiest, which would masquerade as a d-independent fixed cost.
 export RAYON_NUM_THREADS=${RAYON_NUM_THREADS:-16}

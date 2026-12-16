@@ -1,8 +1,8 @@
 //! **The instrument behind `committed_cast_logup::HIST_MAX_ENTRIES`.**
 //!
-//! Five bodies on the identical witness+table, alternating in ONE process (this
-//! laptop runs several agents at once and a cross-process comparison is worth
-//! nothing here — see the loadavg column). `v0` is the `HashMap` body production
+//! Five bodies alternate in one process on the same witness and table to
+//! limit the effects of varying host load (see the loadavg column).
+//! `v0` is the `HashMap` body production
 //! used until 2026-08-26; `v2`/`v3` are the two shapes production picks between;
 //! `prod` is the shipped function, asserted bit-identical to `v0` so this probe
 //! cannot drift away from what it claims to measure.

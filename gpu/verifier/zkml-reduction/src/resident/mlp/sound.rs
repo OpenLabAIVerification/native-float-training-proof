@@ -595,7 +595,7 @@ pub fn silu_prime_public_table<T: crate::dyadic::Dyadic>() -> Vec<B> {
 /// [`silu_spec_public`] for the DERIVATIVE — the public pointwise map a
 /// backward's proof-supplied `deriv_table` must implement.
 ///
-/// **This exists because of `VERIFIER_BOUNDARY.md` finding #3.** The training
+/// **This exists because of `archive:verifier-boundary` finding #3.** The training
 /// bench's "public spec" was `|v| v + v + 5` — the IDENTICAL closure it also
 /// handed `model_backward`, so `check_table_spec` was comparing the prover's
 /// table against the prover's own code and `silu_table_for`'s doc says exactly

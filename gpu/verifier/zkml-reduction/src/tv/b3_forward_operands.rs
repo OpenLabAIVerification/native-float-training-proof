@@ -57,20 +57,59 @@ pub const OPERANDS: [Operand; PER_LAYER] = [
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ForwardOperandPayload {
-    pub frac: [u8; GRID_COUNT],
+    /// Only the historical TVH1GNF4..7 formats transmit grid choices.
+    pub legacy_frac: Option<[u8; GRID_COUNT]>,
     pub values: [[E; PER_LAYER]; N_LAYERS],
     pub gate_codes: [E; N_LAYERS],
 }
 
-pub const WIRE_BYTES: usize = GRID_COUNT + N_LAYERS * (PER_LAYER + 1) * 24;
+pub const BOUND_WIRE_BYTES: usize = N_LAYERS * (PER_LAYER + 1) * 24;
+pub const WIRE_BYTES: usize = GRID_COUNT + BOUND_WIRE_BYTES;
+
+/// Per-layer data from the checked forward exponent ledger.
+#[derive(Clone, Copy, Debug)]
+pub struct OperandLedger {
+    pub h_shift: i32,
+    pub h_s: u32,
+    pub avn: Option<u32>,
+}
+
+/// Lift to a common exact dyadic grid before the B.3 casts. AV has magnitude
+/// below 2^24, so even the largest permitted AV grid uses at most 61 bits.
+/// H is a block-descaled E4M3 value (magnitude <= 448). Account for both
+/// its block spread and the inter-layer shift before encoding the integer.
+pub fn nano_operand_fracs(layers: &[OperandLedger]) -> Result<[u8; GRID_COUNT], String> {
+    use crate::stark::requant_ext::MAX_OUT_FRAC;
+    let fp8 = super::b3_vjp_fracs::E4M3_FRAC;
+    if layers.len() != N_LAYERS {
+        return Err("expected the full Nano operand ledger".into());
+    }
+    let mut h = 0i64;
+    let mut av = 0;
+    for layer in layers {
+        let frac = layer.avn.filter(|&f| f <= MAX_OUT_FRAC)
+            .ok_or("missing or invalid AV normalization grid")?;
+        av = av.max(frac);
+        h = h.max(i64::from(layer.h_s) + i64::from(layer.h_shift));
+    }
+    if h > 60 || layers.iter().any(|l| {
+        let local = h - i64::from(l.h_shift);
+        local < i64::from(l.h_s) || local > 53
+    }) {
+        return Err("H operand grid exceeds the exact integer domain".into());
+    }
+    Ok([h as u8, av as u8, fp8 as u8, fp8 as u8, fp8 as u8])
+}
 
 impl ForwardOperandPayload {
     pub fn encode(&self) -> Result<Vec<u8>, zkml_verifier::wire::WireError> {
-        if self.frac.iter().any(|&f| f > 62) {
-            return Err(zkml_verifier::wire::WireError::NonCanonical);
-        }
         let mut out = Vec::with_capacity(WIRE_BYTES);
-        out.extend_from_slice(&self.frac);
+        if let Some(fracs) = self.legacy_frac {
+            if fracs.iter().any(|&f| f > 62) {
+                return Err(zkml_verifier::wire::WireError::NonCanonical);
+            }
+            out.extend_from_slice(&fracs);
+        }
         for layer in &self.values {
             out.extend(crate::fasr_next::fs::ext_bytes(layer));
         }
@@ -80,19 +119,23 @@ impl ForwardOperandPayload {
 
     pub fn decode(bytes: &[u8]) -> Result<Self, zkml_verifier::wire::WireError> {
         use zkml_verifier::wire::WireError;
-        if bytes.len() != WIRE_BYTES {
-            return Err(WireError::BadLength);
-        }
-        let (fracs, words) = bytes.split_at(GRID_COUNT);
-        if fracs.iter().any(|&f| f > 62) {
-            return Err(WireError::NonCanonical);
-        }
+        let (legacy_frac, words) = match bytes.len() {
+            BOUND_WIRE_BYTES => (None, bytes),
+            WIRE_BYTES => {
+                let (fracs, words) = bytes.split_at(GRID_COUNT);
+                if fracs.iter().any(|&f| f > 62) {
+                    return Err(WireError::NonCanonical);
+                }
+                (Some(fracs.try_into().map_err(|_| WireError::BadLength)?), words)
+            }
+            _ => return Err(WireError::BadLength),
+        };
         let mut values = [[E::zero(); PER_LAYER]; N_LAYERS];
         let mut gate_codes = [E::zero(); N_LAYERS];
         for (out, encoded) in values.iter_mut().flatten().chain(&mut gate_codes).zip(words.chunks_exact(24)) {
             *out = E::read_le(encoded).ok_or(WireError::NonCanonical)?;
         }
-        Ok(Self { frac: fracs.try_into().map_err(|_| WireError::BadLength)?, values, gate_codes })
+        Ok(Self { legacy_frac, values, gate_codes })
     }
 }
 
@@ -242,7 +285,31 @@ mod tests {
                 row[index] = opening.value;
             }
         }
-        let payload = ForwardOperandPayload { frac: common, values, gate_codes: [E::one(); N_LAYERS] };
+        let payload = ForwardOperandPayload { legacy_frac: Some(common), values, gate_codes: [E::one(); N_LAYERS] };
         assert_eq!(ForwardOperandPayload::decode(&payload.encode().unwrap()).unwrap(), payload);
+        let current = ForwardOperandPayload { legacy_frac: None, ..payload };
+        let bytes = current.encode().unwrap();
+        assert_eq!(bytes.len(), WIRE_BYTES - GRID_COUNT);
+        assert_eq!(ForwardOperandPayload::decode(&bytes).unwrap(), current);
+    }
+
+    #[test]
+    fn nano_grids_follow_all_forward_layers_and_refuse_out_of_domain_values() {
+        let mut ledger = [OperandLedger { h_s: 9, h_shift: -2, avn: Some(23) }; N_LAYERS];
+        ledger[1].h_s = 12;
+        ledger[6].h_shift = 2;
+        ledger[3].avn = Some(27);
+        assert_eq!(nano_operand_fracs(&ledger).unwrap(), [11, 27, 9, 9, 9]);
+        assert!(nano_operand_fracs(&ledger[1..]).is_err());
+        ledger[7].avn = None;
+        assert!(nano_operand_fracs(&ledger).is_err());
+        ledger[7].avn = Some(62);
+        assert!(nano_operand_fracs(&ledger).is_err());
+        ledger[7].avn = Some(37);
+        assert_eq!(nano_operand_fracs(&ledger).unwrap()[1], 37);
+        ledger[0].h_shift = i32::MIN;
+        assert!(nano_operand_fracs(&ledger).is_err());
+        ledger[0].h_shift = i32::MAX;
+        assert!(nano_operand_fracs(&ledger).is_err());
     }
 }

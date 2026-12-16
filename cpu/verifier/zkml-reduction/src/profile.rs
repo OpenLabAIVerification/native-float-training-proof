@@ -147,7 +147,7 @@ pub struct Scope {
     /// the one line every Fiat–Shamir challenge goes through — aborted the
     /// guest with "time not implemented on this platform" before the verifier
     /// could count a single element. See
-    /// `full_zkp_training@8ce4b36f:cpu/docs/archive/KAPPA_SPIKE.md`.
+    /// `archive:kappa-spike`.
     start: Option<Instant>,
     /// Decided ONCE, at construction. `enabled()` is process-global and a test
     /// may flip it mid-scope; a guard whose `Drop` disagreed with its `new`
@@ -1007,7 +1007,7 @@ fn status_kib_field(prefix: &str) -> Option<u64> {
 // WHY A SAMPLER AND NOT MORE MARKS. `VmHWM` is monotone, so [`print_mem_marks`]
 // can say a phase's peak ROSE inside it but never WHERE, and it cannot say what
 // the peak instant looked like — only what the boundary after it did. At L=8
-// seq 4096 (`full_zkp_training@12c5badc:logs/runB/L8_A_reveal.log`) the marks read `PROVE` ending at
+// seq 4096 (`archive:L8_A_reveal.log`) the marks read `PROVE` ending at
 // VmRSS 103.749 GiB with VmHWM 121.724 GiB: 18 GiB of the high-water mark was
 // allocated and freed INSIDE `PROVE`, and no boundary observation can attribute
 // it. A time-stamped trace can, because the peak instant is a sample.
@@ -1029,7 +1029,7 @@ fn status_kib_field(prefix: &str) -> Option<u64> {
 // flag apart and back to back in one window on one binary — the committed
 // wide-exp arm peaked at **36.297 GiB TOUCHED against 133.948 GiB RESERVED**,
 // i.e. **97.651 GiB mapped and never written**, climbing monotonically through
-// `PROVE` and never released (`full_zkp_training@12c5badc:logs/issue29/L3S512_B_committed.log`). The reveal
+// `PROVE` and never released (`archive:L3S512_B_committed.log`). The reveal
 // arm's slack at its own peak is 0.166 GiB (`L3S512_A_reveal.log`). A byte total
 // would have called that arm 3.7x the size it costs.
 //
@@ -1069,7 +1069,7 @@ fn status_kib_field(prefix: &str) -> Option<u64> {
 // quoted for the ANSWER.
 //
 // THE DECOMPOSITION AT THE REFERENCE SHAPE, L=8 seq 4096, reveal arm,
-// `ZKML_CKPT=1 ZKML_LAZY_MIRROR=1`, from `full_zkp_training@12c5badc:logs/runB/L8_A_reveal.log`. Every term
+// `ZKML_CKPT=1 ZKML_LAZY_MIRROR=1`, from `archive:L8_A_reveal.log`. Every term
 // is TOUCHED — a VmRSS delta across a free, or a mark difference. None is a byte
 // total.
 //

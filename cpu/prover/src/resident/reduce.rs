@@ -653,7 +653,7 @@ pub fn cast_reduce_scaled<T: crate::dyadic::Dyadic>(
     // `reveal_record::reveal_record_len` is `8 + table_bits.div_ceil(8)` since the
     // packed target encoding landed: **9 B for Fp8, 10 B for Bf16**. MEASURED as
     // 9 B/element at three shapes on both wired sites —
-    // `full_zkp_training@1574b859:cpu/logs/issue14/ccast_site_rho_2026-09-03.log`,
+    // `archive:ccast_site_rho_2026-09-03.log`,
     // e.g. 2 359 296 B over 2^18 elements. The privacy ledger uses it for
     // every per-layer reveal-byte figure.
     let reveal_bytes = revealed.len() * crate::cast::reveal_record_len::<T>();
@@ -1659,7 +1659,7 @@ pub fn split_sum_n(
 /// reference shape** (`R = 513`, `n_vars = 30`), which is why
 /// the historical committed logit row never reached the reference shape and would
 /// not have reached it however long the box ran.
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/batch-claims-memory-2026-09-23.md` carries the caller table.
+/// `archive:batch-claims-memory-2026-09-23` carries the caller table.
 ///
 /// Streaming pairwise makes the peak `3 · 2^n_vars · EXT_ELEM_BYTES` —
 /// accumulator, scratch `eq`, and the RLC's output — INDEPENDENT of `m`.

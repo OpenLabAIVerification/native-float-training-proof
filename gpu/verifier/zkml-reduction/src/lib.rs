@@ -77,6 +77,16 @@
 //! stop being reachable from its tests, which is fixed with accessors and
 //! `from_parts`, never by making the fields `pub`.
 
+// Compile the same optimizer verifier into the private-archive library tests.
+#[cfg(all(test, feature = "field_k3", feature = "stmt_dev"))]
+extern crate self as zkml_reduction;
+#[cfg(all(test, feature = "field_k3", feature = "stmt_dev"))]
+#[allow(dead_code)]
+#[path = "bin/tv_opt19_verify.rs"]
+mod opt19_fixture;
+#[cfg(all(test, feature = "field_k3", feature = "stmt_dev"))]
+mod nano_boundary_tests;
+
 pub mod bf16;
 pub mod cast;
 pub mod cast_exact_ref;

@@ -26,7 +26,7 @@ fn commit(pcs: &LigeroPcs, m: &Matrix<B>) -> (LigeroProverState<B>, LigeroCommit
 /// deleted one cannot leave a stale row behind. Then it refuses, by module,
 /// any inference-path entry: the meter exists because the activation and
 /// weight commitments an inference proof opens are the ones an observer
-/// collects, and `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` is about
+/// collects, and `archive:activation-commitment-hiding` is about
 /// exactly those. Training is parked; inference is not, and an exemption
 /// there would be a surprise instead of a refusal.
 #[test]
@@ -846,7 +846,7 @@ fn an_all_zero_silu_derivative_table_is_refused_by_the_primitive() {
     assert!(
         !ok,
         "an all-zero `silu-derivative` table VERIFIED. That is a proven SGD step whose \
-         gate weight does not move — `VERIFIER_BOUNDARY.md` finding #5. The `spec` \
+         gate weight does not move — `archive:verifier-boundary` finding #5. The `spec` \
          parameter is what refuses it; if this assertion fires, the primitive stopped \
          checking it again."
     );

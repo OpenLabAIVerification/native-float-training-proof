@@ -596,7 +596,7 @@ pub fn active_backend_name() -> &'static str {
 /// STATUS: written against the ICICLE v3 Rust API but NOT compiled or
 /// run on this repo's dev machine (no NVIDIA GPU / CUDA toolkit / cmake
 /// locally) -- the original cloud VM setup was
-/// `full_zkp_training@5a96b5bc:cpu/scripts/setup_gpu_vm.sh`. Minor API drift fixes are
+/// `archive:setup_gpu_vm.sh`. Minor API drift fixes are
 /// expected. Keep all CUDA-specific code inside this module.
 #[cfg(feature = "cuda")]
 mod cuda {

@@ -154,7 +154,7 @@ pub enum ShiftMleMode {
 /// `Shift(r, y) = 1` iff `r in {0, ..., 2^n - 2}` and `y = r + 1`, and `0` otherwise
 /// (in particular, `Shift(2^n - 1, y) = 0` for all `y`, unconditionally masking position `S - 1`).
 ///
-/// Little-endian bit order (`r_row[0]` = LSB, matching `eq_eval` across `sprint_tree`).
+/// Little-endian bit order (`r_row[0]` = LSB, matching `eq_eval` in the original code).
 /// Cost: `O(n) = O(log S)` field multiplications.
 pub fn shift_mle_eval(r_row: &[E], y_row: &[E]) -> Result<E, &'static str> {
     if r_row.len() != y_row.len() || r_row.is_empty() {

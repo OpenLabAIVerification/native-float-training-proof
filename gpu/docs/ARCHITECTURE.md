@@ -20,11 +20,13 @@ The verifier boundary is enforced by Cargo's one-way crate graph (`zkml-verifier
 
 ## Registered coverage and open conditions
 
-Registered verification requires `TVF8STPB` with `TVOPT19v5` for every
-step. The saved registered M2 run verified 342 backward GEMM claims per
+Registered verification requires `TVF8STPC` with `TVOPT19v5` for every
+step. In the [15 December M2 run](../experimental_results/05_registered_nano_m2_stpc/README.md),
+the CPU verifier checked the masked loss row and derived all five backward
+operand grids for each step. It also verified 342 backward GEMM claims per
 step, nine floor-exponent blocks on each side of `BR14`, the tied embedding
-scatter, the remaining authenticated head and layer joins, and all six
-checkpoint handoff checks. [B3 gradient binding and archive history](specs/b3_gradient_binding.md)
+scatter, head and layer joins, and all six checkpoint handoff obligations.
+[B3 gradient binding and archive history](specs/b3_gradient_binding.md)
 
 The verifier checks that the first incoming state matches the prover's
 recorded start root. Its relationship to the public seed-42 initializer

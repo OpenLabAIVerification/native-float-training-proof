@@ -52,7 +52,7 @@ fn mk_emb_fp8(voc: usize, dm: usize, seed: usize) -> Vec<Fp8> {
 }
 
 /// The PUBLIC SiLU table — not a hash-derived array. See
-/// `VERIFIER_BOUNDARY.md` finding #3: a "public spec" built from the harness's
+/// `archive:verifier-boundary` finding #3: a "public spec" built from the harness's
 /// own array is a statement about the harness, and the same applies to a residue
 /// harness that is also a soundness fixture (it asserts `verified`).
 fn silu_table() -> Vec<B> {

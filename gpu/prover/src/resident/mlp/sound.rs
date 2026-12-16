@@ -3843,9 +3843,7 @@ mod tests;
 // THE COMMITTED MLP-LOOKUP DISCHARGE — its own gates
 // ---------------------------------------------------------------------------
 //
-// A separate module because `activation_leak.rs` (the extraction harness) is
-// another agent's file this pass: every assertion this increment needs lives
-// here instead.
+// These tests exercise the committed lookup independently of the extraction harness.
 #[cfg(test)]
 mod committed_mlp_lookup_tests {
     use super::tests::*;
@@ -4422,9 +4420,7 @@ mod committed_mlp_lookup_tests {
     /// solve (`docs/findings/mlp-residual.md` §1). On this arm it is the fp8
     /// ROUNDING of the descaled pre-activation, and the two differ.
     ///
-    /// Pinned here rather than in `activation_leak.rs`, which another agent owns
-    /// this pass. The end-to-end number the harness reports is in the PR:
-    /// **92/192 → 60/192 at the FINE fixture, `Wgate` 32 → 0**, with `Wup` 28 and
+    /// The end-to-end extraction harness measured **92/192 → 60/192 at the FINE fixture, `Wgate` 32 → 0**, with `Wup` 28 and
     /// `Wdown` 32 unmoved.
     #[test]
     fn the_reconstructable_channel_stops_being_the_pre_activation() {

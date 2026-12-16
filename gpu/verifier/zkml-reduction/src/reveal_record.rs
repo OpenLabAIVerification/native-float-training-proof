@@ -131,7 +131,7 @@ pub const REVEAL_TREE_TAG: &[u8] = b"zkml.cast-reveal-sha256-tree.v2";
 ///
 /// # Why the framing is part of THIS change and not a follow-up
 ///
-/// The un-framed stream was a known open item (`SOUNDNESS.md`: *"the deployed
+/// The un-framed stream was a known open item (`archive:soundness`: *"the deployed
 /// parallel chunk-tree absorb has no domain tag and no length/chunk framing"*).
 /// It was not obviously exploitable while the granularity was a compile-time
 /// constant and `n_records` was separately pinned by the verifier's arity check —

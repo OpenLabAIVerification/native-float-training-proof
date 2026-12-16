@@ -4,8 +4,8 @@
 //!
 //! Written from the spec text of the brief (sections 1 and 3 of the design
 //! note, the interface signatures, the accepted refusal texts). The lines of
-//! the check that the author saw before the commit are listed in the file
-//! experiments/wp/S2/A1SA/STATE.txt (L-117). Credit: Deepak Buddha.
+//! the check that the author saw before the commit are listed in the
+//! archived test record (L-117). Credit: Deepak Buddha.
 //!
 //! Both entries are called as arms from the 1 existing test of each
 //! process-wide global, so no `#[test]` lives here:

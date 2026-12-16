@@ -488,7 +488,7 @@ pub fn master_from_shadow<'a>(
 ///
 /// [`master_from_shadow`] goes shadow → master, which is what a fixture does when
 /// it makes a model up. Step `t+1` of a run has the opposite problem, and
-/// `TRAINING_STATEMENT.md` §3.3 named it as the reason the run-level positive
+/// `archive:training-statement` §3.3 named it as the reason the run-level positive
 /// control stopped at ONE step:
 ///
 /// > For step `t+1` to be honest its masters must be exactly step `t`'s `W'` with
@@ -526,7 +526,7 @@ pub fn master_from_shadow<'a>(
 /// but it means the bound that decides whether a master EXISTS is 62, and a
 /// precondition checked at 64 reports success and then fails inside the tie.
 ///
-/// `TRAINING_STATEMENT.md` §3.3 called the precondition "a fixture whose `W'`
+/// `archive:training-statement` §3.3 called the precondition "a fixture whose `W'`
 /// stays inside fp8 range". That is the wrong quantity; fp8 saturation is
 /// harmless (`quantize_dyadic` clamps). The binding constraint is the
 /// DECOMPOSITION, and `W' = W − lr·grad` inherits the gradient's dyadic scale
@@ -1061,7 +1061,7 @@ fn rms_site(
 /// consistent.
 ///
 /// **`0` on every production path.** It exists because
-/// `VERIFIER_BOUNDARY.md` finding #7 is that `RmsNormParams::r_frac` is the one
+/// `archive:verifier-boundary` finding #7 is that `RmsNormParams::r_frac` is the one
 /// field of the struct with no equality row, and the argued reason for leaving
 /// it absorbed-only is that "once `in_frac` is pinned, clause (4) makes every
 /// accepted `(r_mag, r_frac)` denote the same real `r`". That argument is not
@@ -1292,7 +1292,7 @@ pub fn derive_row_scales_with_edge(
 /// ([`rms_site_at`]), and the whole forward run on the result — an internally
 /// CONSISTENT prover that made a different precision choice.
 ///
-/// `0` on every production path; `VERIFIER_BOUNDARY.md` finding #7's executable
+/// `0` on every production path; `archive:verifier-boundary` finding #7's executable
 /// handle. See [`tests::the_rmsnorm_r_frac_argument_holds_and_here_is_why`].
 pub fn derive_row_scales_forged(
     p: &mut GpuPipeline,
@@ -1664,7 +1664,7 @@ pub fn lm_head_wide_exp(
 /// own realized frac, `num_digits` their span) and is therefore the one public
 /// parameter of the training statement whose recomputation
 /// `WideExpTables::matches_spec` runs *from* rather than *against*
-/// (`VERIFIER_BOUNDARY.md` finding #8). Everything downstream recomputes from it
+/// (`archive:verifier-boundary` finding #8). Everything downstream recomputes from it
 /// (`score_digits`, `WideExpTables::new`, `exp_int`, `Σexp`, `grad_logits`), so
 /// over-declaring produces an internally CONSISTENT step.
 ///
@@ -2410,7 +2410,7 @@ impl Joins {
 // SGD step, plus the public-constant spec checks the training path was missing.
 //
 // `resident::model::sound::validate_exponents` closed this for INFERENCE
-// (`SOUNDNESS.md`, "the exponent moves from BOUND to VALIDATED"). Its own "still
+// (`archive:soundness`, "the exponent moves from BOUND to VALIDATED"). Its own "still
 // open" section names training as the follow-up, and names exactly what the
 // follow-up needs: `LayerLeafFracs` + a `RopeConfig` on `TrainStepPublic`.
 // This is that follow-up. It is a SEPARATE validator, not a re-use of the
@@ -2575,7 +2575,7 @@ pub const TRAIN_SILU_SPEC_TAG: &[u8] = b"zkml/train-silu-spec/v1";
 ///
 /// `TrainStepPublic::silu_spec` and `::silu_prime_spec` are
 /// `&dyn Fn(B) -> B`. A closure has no wire representation at all, so a
-/// `TrainStepStatement` cannot carry them and `VERIFIER_BOUNDARY.md` §9(c) lists
+/// `TrainStepStatement` cannot carry them and `archive:verifier-boundary` §9(c) lists
 /// them as one of the things blocking the training statement. This is the same
 /// answer the inference boundary already gave
 /// (`zkml_verifier::sound_inference::LayerStatement::silu_format` +
@@ -2639,7 +2639,7 @@ impl TrainSiluSpec {
     }
 
     /// The DERIVATIVE spec, RECOMPUTED from the definition — the half
-    /// `VERIFIER_BOUNDARY.md` finding #3 was about.
+    /// `archive:verifier-boundary` finding #3 was about.
     pub fn derivative(&self) -> Option<Box<dyn Fn(B) -> B + Send + Sync>> {
         let idx = self.idx;
         match self.format {
@@ -2689,7 +2689,7 @@ impl TrainSiluSpec {
 /// that **no statement can be made about it**, rather than that one is invented.
 /// The two PRODUCTION training entry points
 /// (`examples/resident_sound_train_bench.rs`, `tests/train_profile_residue.rs`)
-/// both run `mlp::silu_public_table::<Fp8>()` since `VERIFIER_BOUNDARY.md` §5.3,
+/// both run `mlp::silu_public_table::<Fp8>()` since `archive:verifier-boundary` §5.3,
 /// so both lift.
 pub fn train_silu_spec_of(caps: &[LayerCapture], silu_table: &[B]) -> Option<TrainSiluSpec> {
     let format = match mlp::silu_content_of(silu_table) {
@@ -2749,7 +2749,7 @@ pub const TRAIN_STEP_TAG: &[u8] = b"zkml/train-step-index/v1";
 /// a different protocol. FULL binding needs the weight commitment itself to
 /// carry format metadata (a committed exponent alongside the committed
 /// mantissas, or a range/format argument over the committed polynomial); that is
-/// recorded in `SOUNDNESS.md` as an open obligation, not closed here.
+/// recorded in `archive:soundness` as an open obligation, not closed here.
 ///
 /// # The step index and the batch commitment
 ///
@@ -2978,13 +2978,11 @@ pub fn validate_train_exponents_parts(
 // ---------------------------------------------------------------------------
 
 /// **WHAT A `TrainStepStatement` WOULD HAVE TO CARRY** — the checked list of
-/// `VERIFIER_BOUNDARY.md` §9(c), as of 2026-08-05.
+/// `archive:verifier-boundary` §9(c), as of 2026-08-05.
 ///
 /// §9(c) forbids building the training statement while unbound values remain,
 /// because a statement enshrines whatever it carries as "public" — which is how
-/// `LayerLeafFracs` happened. This block is the list, re-checked rather than
-/// inherited, so that the next agent starts from the state and not from the
-/// blocker note.
+/// `LayerLeafFracs` happened. The table records the binding status of each field.
 ///
 /// | field | status | what the statement carries |
 /// |---|---|---|

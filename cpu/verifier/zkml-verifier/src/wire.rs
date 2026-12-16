@@ -7,7 +7,7 @@
 //!
 //! Training formats supply their own framing and version checks. The retired
 //! inference envelope and its version history are preserved at
-//! `full_zkp_training@5a96b5bc:cpu/verifier/zkml-verifier/src/wire.rs`.
+//! `archive:wire.rs`.
 
 use core::fmt;
 

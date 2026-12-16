@@ -201,7 +201,7 @@ pub struct Scope {
     /// `riscv32im-risc0-zkvm-elf`, so `fs_scope`'s `!enabled()` early return —
     /// the one line every Fiat–Shamir challenge goes through — aborted the
     /// guest with "time not implemented on this platform" before the verifier
-    /// could count a single element. See `KAPPA_SPIKE.md`.
+    /// could count a single element. See `archive:kappa-spike`.
     start: Option<Instant>,
     /// Decided ONCE, at construction. `enabled()` is process-global and a test
     /// may flip it mid-scope; a guard whose `Drop` disagreed with its `new`

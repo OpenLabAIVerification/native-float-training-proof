@@ -27,7 +27,7 @@ docs/
 2. Read [`specs/step_composition_and_handoff.md`](specs/step_composition_and_handoff.md) for the step statement, transcript binding, and cross-step checkpoint handoff.
 3. Read [`specs/b2_backward_chaining.md`](specs/b2_backward_chaining.md) and [`specs/b3_e4m3_backward.md`](specs/b3_e4m3_backward.md) for the backward pass and integer gradient layout. The [gradient binding interface](specs/b3_gradient_binding.md) describes the registered proof requirements and current coverage. The [Nano M1 boundary list](specs/nano_m1_boundaries.md) gives the numerical comparison scope.
 4. Read [`specs/opt19_chunk_kill_test_design.md`](specs/opt19_chunk_kill_test_design.md) for the chunked GPU optimizer circuit foundation (`CastIn`, global clip, FP32 AdamW, `A11` recast).
-5. Read the [latest registered M1 and M2 evidence](../experimental_results/04_registered_nano_m1_m2/README.md) for the saved proof checks. The [original cross-model audit](../experimental_results/02_proved_training_h100_sxm/audits/whole_system_audit.md) applies to the earlier H100 measurement bundle.
+5. Read the [registered M2 results](../experimental_results/05_registered_nano_m2_stpc/README.md) for `TVF8STPC` and the [earlier M1 comparison](../experimental_results/04_registered_nano_m1_m2/README.md) for `TVF8STPB`. The [original cross-model audit](../experimental_results/02_proved_training_h100_sxm/audits/whole_system_audit.md) applies to the earlier H100 measurement bundle.
 6. Read [`../FUTURE_WORK.md`](../FUTURE_WORK.md) for the engineering roadmap covering soundness closure, host-idle optimization, full `S = 8,192` epochs on `8x` H100, and scaling to Llama Micro 150M / 1B / 8B.
 
 ## System diagrams

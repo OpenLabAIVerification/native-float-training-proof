@@ -2,15 +2,17 @@
 //!
 //! # The channel this closes
 //!
-//! `ModelSoundProof::attn_r` / `mlp_rf` / `final_rf` publish `(2L+1)·S` RMSNorm
-//! row scales in PLAINTEXT — **1.031 MiB/proof at the reference shape**
-//! (`resident/model/sound.rs:92-93`). Layer 0's are
+//! The original `ModelSoundProof` published `(2L+1)·S` RMSNorm row scales in
+//! plaintext. At the reference shape, 33 arrays of 4,096 eight-byte elements
+//! occupy **1.031 MiB per proof**.
+//!
+//! Layer 0's scales are
 //! `r_i = round(2^k / rms(E[ids[i]])) | 1`: a function of the token at position
 //! `i` ALONE, reproducible bit-exactly from the public embedding table. That is
-//! channel (a) of `full_zkp_training@12c5badc:docs/findings/private-prompt.md` — an exact, free,
-//! per-position BUCKET oracle worth `t + log2(R−1)` bits, MEASURED surviving all
-//! six committed arms AND `ZKML_HIDE=x0,weights`
-//! (`zkml_proto::activation_leak::tests::prompt_recovery_a_the_row_scales_survive_every_arm_and_hiding`).
+//! channel (a) of `archive:private-prompt` — an exact, free,
+//! per-position bucket oracle worth `t + log2(R−1)` bits. The historical test
+//! in `gpu/prover/src/activation_leak.rs:4292` exercises this channel with all
+//! six commitments enabled and `ZKML_HIDE=x0,weights`.
 //! Deeper layers' scales are the same function of the whole causal PREFIX, i.e.
 //! an exact prefix fingerprint. **No flag in this tree emptied any of them.**
 //! This is that flag.

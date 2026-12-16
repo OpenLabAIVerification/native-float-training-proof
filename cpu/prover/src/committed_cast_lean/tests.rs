@@ -374,7 +374,7 @@ fn the_exponent_keyed_normalisation_is_exact_for_every_row() {
 ///
 /// **THE WIDTH IS NOW A FUNCTION OF THE FRAC** (`fp8_w_bits`, 2026-09-22): 48
 /// through 38, `W_BITS_WIDE` = 50 at 39 and 40, which is what `private-weights`
-/// at real 1B widths needs (`full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md`),
+/// at real 1B widths needs (`archive:private-weights-l16-ceiling`),
 /// and `W_BITS_ROW` = 63 at 41–53, the per-row half-ulp regime
 /// (`fp8_row_halfulp`), which is where the loop below now ends.
 /// Every assertion below is stated at the site's OWN width, so both regimes are
@@ -900,7 +900,7 @@ fn the_exception_list_is_empty_on_a_non_saturating_buffer() {
 /// **THE `K_MAX_OPENINGS` EXEMPTION IS LOAD-BEARING, AND IT IS NAMED.**
 ///
 /// `LigeroProverState::charge_open` meters OPEN commitments since
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` §3. This family is the one
+/// `archive:activation-commitment-hiding` §3. This family is the one
 /// exemption in the tree ([`super::exempt_the_unpaddable_cast_family`]), and
 /// this gate holds the three clauses that make it honest:
 ///
@@ -1689,7 +1689,7 @@ fn both_cast_arms_round_trip_through_the_wire_and_the_tag_is_bound() {
 
 /// **THE FIX, PINNED WHERE IT IS MADE.** Design L reaches the reveal path's
 /// decision at fracs 39 and 40 — the two the real Llama-3.2-1B's LAYER 1 asks
-/// for under `private-weights` (`full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md`)
+/// for under `private-weights` (`archive:private-weights-l16-ceiling`)
 /// — and refuses 41, which no `w` width can serve.
 ///
 /// It runs the SAME differential the corpus runs at `F = 20`, at the site's own
@@ -1878,7 +1878,7 @@ fn design_l_reaches_the_reveal_decision_in_the_per_row_regime() {
 /// `verify_lean_cast` read the `w` bound with `if let Some(wb) = w_bound_open(..)`
 /// and no `else`, which is the shape red-team round 15 found on the `V` tie two
 /// blocks up: a missing column SKIPPED rather than REFUSED
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/redteam-eos-hcap-2026-09-23.md` B8). The verifier now refuses
+/// (`archive:redteam-eos-hcap-2026-09-23` B8). The verifier now refuses
 /// when `bound_w` is declared and the layout has no limbs.
 ///
 /// That refusal is unreachable by construction — the layout is DERIVED from the

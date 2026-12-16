@@ -325,7 +325,7 @@ mod tests {
     ///   z = 2^avn_frac · (exp · V)                S x d_head, per head
     /// ```
     ///
-    /// and the landing agent's prior was that `Wq`/`Wk`/`Wv` are unaffected and
+    /// The original hypothesis was that `Wq`/`Wk`/`Wv` are unaffected and
     /// **`Wo` becomes UNRECOVERABLE from this channel**. The first half is right.
     /// The second half is right about *this channel* and FALSE about `Wo`, and
     /// the difference is the whole finding:

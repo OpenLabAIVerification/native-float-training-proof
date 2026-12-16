@@ -30,6 +30,7 @@ use zkml_reduction::skel::mask_slot::{
     bwd_space, BwdSpaceKind, MaskAudit, MaskDomain, BWD_RS_BASE_GROUP,
 };
 use zkml_reduction::skel::v4v::bwd_layer::LayerBwdFrames;
+#[cfg(feature = "field_k3")]
 use zkml_reduction::tv::m1_bwd_section::{WireMaskedUnit, WireRaisedWds};
 
 /// An oracle-5 or oracle-6 slot coordinate `(offset, log_size)`.
@@ -2280,6 +2281,7 @@ pub fn rope_vjp_port(
 // 11. Stage B.2: Wire Converters, Raised Degree-3 W-DS, Eval Bridge, Causal Split
 // ---------------------------------------------------------------------------
 
+#[cfg(feature = "field_k3")]
 /// Convert a [`MaskedPort`] into wire v2 [`WireMaskedUnit`].
 pub fn wire_unit_from_masked_port(p: &MaskedPort) -> WireMaskedUnit {
     WireMaskedUnit {
@@ -2289,6 +2291,7 @@ pub fn wire_unit_from_masked_port(p: &MaskedPort) -> WireMaskedUnit {
     }
 }
 
+#[cfg(feature = "field_k3")]
 /// Convert a raised backward weight-DS [`MscRaisedProof`] into wire v2 [`WireRaisedWds`].
 pub fn wire_raised_wds(p: &MscRaisedProof<E>) -> WireRaisedWds {
     WireRaisedWds {
@@ -2488,6 +2491,7 @@ pub struct EvalBridgeProof {
     pub unit: MaskedPort,
 }
 
+#[cfg(feature = "field_k3")]
 impl EvalBridgeProof {
     /// Convert to wire v2 [`WireMaskedUnit`] for `M1BwdChainPayload::aux_units`.
     pub fn to_wire(&self) -> WireMaskedUnit {

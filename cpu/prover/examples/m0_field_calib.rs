@@ -1,7 +1,7 @@
 //! M0 review correction #4: the CPU calibration arm must use the PRODUCTION
 //! field type, not a hand-written C mirror of the reduction.
 //!
-//! The historical `full_zkp_training@5a96b5bc:cpu/scripts/m0_gpu/cpu_field_bench.c`
+//! The historical `archive:cpu_field_bench.c`
 //! times a plonky2-style reduction written to mirror `cuda/goldilocks.cuh`.
 //! The prover does not run that code — it runs
 //! `zkml_proto::goldilocks::Goldilocks` (an ark-ff Montgomery `Fp64`). Dividing a

@@ -351,7 +351,7 @@ impl<F: PrimeField> WideExpTables<F> {
     /// evaluated.
     /// **The CHEAP total screen: are the tables the SHAPE `cfg` describes?**
     ///
-    /// `VERIFIER_BOUNDARY.md` §5.6 row 8. Every field of this struct is `pub`,
+    /// `archive:verifier-boundary` §5.6 row 8. Every field of this struct is `pub`,
     /// so `cfg.num_digits = 8` against `int_tables.len() = 1` is an
     /// index-out-of-bounds in BOTH profiles inside [`Self::exp_fixed_from_delta`]
     /// and its three siblings — and the two `pub` doors that reach them

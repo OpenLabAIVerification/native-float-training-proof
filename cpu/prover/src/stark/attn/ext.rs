@@ -1,7 +1,7 @@
 //! STARK bet, WS4: the commit-nothing attention inner spine on EXTENSION
 //! challenges.
 //!
-//! This is the base+ext split promised in `SOUNDNESS.md`: the WITNESS stays in
+//! This is the base+ext split promised in `archive:soundness`: the WITNESS stays in
 //! base Goldilocks (where the FP8 integers live and where the anchors are
 //! committed), but every Fiat–Shamir challenge is drawn from GF(p²), so each
 //! reduction's Schwartz–Zippel error is ~deg/p² ≈ 2^-127 instead of the base

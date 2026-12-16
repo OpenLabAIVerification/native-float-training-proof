@@ -113,7 +113,7 @@ impl RmsNormParams {
     /// **The TOTAL screen on a prover-supplied `RmsNormParams`.** Cheap, no
     /// allocation, no shift, no `pow2` — so it can run as the FIRST statement of
     /// anything that takes this struct off the wire, which is the rule
-    /// `VERIFIER_BOUNDARY.md` §5.6 leaves behind and the same shape
+    /// `archive:verifier-boundary` §5.6 leaves behind and the same shape
     /// [`crate::wide_exp::WideExpConfig::is_admissible`] already has.
     ///
     /// Three fields of this struct are spent on arithmetic that ASSERTS, and
@@ -285,7 +285,7 @@ impl RmsNormParams {
     /// This paragraph used to end "It is bound by [`Self::absorb`] and by nothing
     /// else, and that is the honest statement of its status."
     /// `resident::model::train_sound::tests::the_rmsnorm_r_frac_argument_holds_and_here_is_why`
-    /// executed it (`VERIFIER_BOUNDARY.md` finding #7) and measured three things:
+    /// executed it (`archive:verifier-boundary` finding #7) and measured three things:
     ///
     ///  * **The conclusion holds.** Clause (4)'s accepted set of REAL `r` is
     ///    contained in the `r_frac`-free analytic band `r²s ∈ (1±2^-acc)` at every

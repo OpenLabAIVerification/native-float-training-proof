@@ -83,7 +83,7 @@ pub fn public_controls(completed_steps: usize, n: usize) -> Result<Vec<u32>, Str
     for x in &mut v[4 * n..4 * n + 3] {
         *x = completed_steps as u32;
     }
-    v[4 * n + 3] = 0;
+    v[4 * n + 3] = super::CONTROL_LR_BITS;
     Ok(v)
 }
 
@@ -173,7 +173,7 @@ mod tests {
             assert_eq!(r.output.learning_rate, 3171);
             assert_eq!(
                 r.graph.eval(&public_controls(step, 792).unwrap()).unwrap()[r.output.learning_rate],
-                0
+                f32::MIN_POSITIVE.to_bits()
             );
         }
     }

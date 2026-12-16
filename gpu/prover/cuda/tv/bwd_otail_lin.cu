@@ -26,7 +26,7 @@
 // Host checks: every buffer span (unsigned __int128 ends) apart from every
 // other, lengths <= 2^40 words, points canonical, piece words canonical.
 //
-// Build (tv-build1, CUDA 12.9):
+// Build (CUDA 12.9):
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -cubin -Xptxas -v -o bwd_otail_lin.cubin bwd_otail_lin.cu
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -DTV_BWD_OTAIL_LIN_MAIN -o bwd_otail_lin_kat bwd_otail_lin.cu
 // Taint: python3 scripts/tv/sass_taint.py --strict --cubin bwd_otail_lin.cubin

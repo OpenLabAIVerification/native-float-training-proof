@@ -111,7 +111,7 @@
 //! `examples/creq_ab`, both arms ONE FLAG APART on the same binary, alternating
 //! shapes in one window, min-of-5, `RAYON_NUM_THREADS=3`, `nice -n 10`, 22-core
 //! shared laptop
-//! (`full_zkp_training@1574b859:cpu/logs/discharge_floor/creq_ab_2026-09-03.log`).
+//! (`archive:creq_ab_2026-09-03.log`).
 //! `n_col_vars` is FIXED at 7 across the two shapes, so `d_max_bits`, `q_bits`
 //! and the merged table are identical and every table-sized cost cancels in the
 //! marginal.
@@ -692,7 +692,7 @@ pub struct CommittedRequantProof {
 /// **Hiding.** One matrix, one `K·T` pad, one mask row per head — the wide-exp
 /// fusion's arithmetic, at one opening per commitment. As built the family is
 /// `n_cols` OPEN commitments and `3·n_cols + 2` openings per head, each of
-/// which channel B reads (`full_zkp_training@8ce4b36f:cpu/docs/findings/activation-hiding-2026-10-02.md` §2:
+/// which channel B reads (`archive:activation-hiding-2026-10-02` §2:
 /// 18.75–25 % of every requant column per proof at the reference shape).
 ///
 /// **Soundness of the batch.** Every root is absorbed before the first

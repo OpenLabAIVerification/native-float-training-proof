@@ -274,7 +274,7 @@ pub const Q_MAX_BITS: u32 = (K_MAX - K_MIN) as u32;
 pub const W_BITS: u32 = 48;
 
 /// **THE WIDTH ABOVE FRAC 38** — the maximal sound one, and the whole of what
-/// `full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md` had to buy.
+/// `archive:private-weights-l16-ceiling` had to buy.
 ///
 /// # Why a second width, instead of moving [`W_BITS`]
 ///
@@ -343,7 +343,7 @@ pub const W_BITS_WIDE: u32 = 50;
 /// 62-bit mantissa to `f_op <= 54`; Design L now serves `f_op <= 53`. The
 /// residual gap is ONE value of `f_op`, reachable only from
 /// `max_mag > 15·2^58 = 2^61.907`, i.e. within 0.09 bits of the repo's own
-/// 62-bit wall. See `full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md` §3b.
+/// 62-bit wall. See `archive:private-weights-l16-ceiling` §3b.
 pub const W_BITS_ROW: u32 = 63;
 
 /// **DOES THE fp8 ARM CARRY THE ROW'S OWN HALF-ULP IN `L_Q` INSTEAD OF `q`?**
@@ -369,7 +369,7 @@ pub const W_BITS_ROW: u32 = 63;
 ///
 /// `> 40`, not `> 38`, is deliberate: fracs 39 and 40 are what the real
 /// Llama-3.2-1B's layer 1 measures under `private-weights` today, and
-/// `full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md` §5's `VERIFIED … BOUND` run
+/// `archive:private-weights-l16-ceiling` §5's `VERIFIED … BOUND` run
 /// is AT frac 40. Moving them would invalidate a measured record for no
 /// headroom. So the boundary sits one frac above the highest one anything has
 /// ever proved, and every `f <= 40` transcript is byte-identical to what it was.

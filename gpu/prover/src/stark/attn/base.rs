@@ -64,7 +64,7 @@
 //!    integer arithmetic), and the budgets are stated against a constant that is
 //!    strictly under 64 — compile-time asserted — rather than against a
 //!    Goldilocks-specific one, so `decompose_exact_dyadic` never degenerates
-//!    into the total predicate the `SOUNDNESS.md` field-swap class is about.
+//!    into the total predicate the `archive:soundness` field-swap class is about.
 //!    The forgery closes at BOTH sizes (both gates run); the residual FIDELITY
 //!    weakness of a u64 budget in a 64-bit field is measured, not asserted away,
 //!    in `canonical_exp_budget_aliases_over_a_64_bit_field` and section 3b.
