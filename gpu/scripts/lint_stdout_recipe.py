@@ -67,7 +67,7 @@ COUNT_ONLY_KEY = re.compile(r"^(pub_st|pub_sts|rg|zc|pack|pack_chunk|a17|olin_re
                             r"head_tail|interlayer|ce_denom_rows|attention_denom_layers|vjp_frac_layers|"
                             r"attention_numerator_heads|dlogits_a17_scale_slices|layer_row_scales|mlp_up_layers|"
                             r"attention_prob_transposes|loss_numerator_rows|b3_forward_operands|b3_dgrad_gemms|b3_dgrad_model_claims|"
-                            r"b2_silu_prime_layers|gnf_a17_openings|x0_frac_openings)$")
+                            r"b2_silu_prime_layers|gnf_a17_openings|x0_frac_openings|masked_loss_row|operand_grids)$")
 COUNT_VALUE = re.compile(r"^\d+(/\d+)?$")
 SECRET_KEY = re.compile(r"^(seed|salt|secret|sk|key|pad|pads|mask_seed|prover_seed|leaf_salt|zk_seed|"
                         r"w|weights?|grads?|g|m|v|master|masters|moment[s12]?|amax|logits?|probs?|ce_probs|ce_denom|"
@@ -467,6 +467,8 @@ def selftest():
         ("b2_silu_prime_receipt", CLEAN + "TV_F8_STEP VERIFIED archive=TVF8STP9 b2_silu_prime_layers=8/8\n",
          [], r"G_STDOUT_ALLOWLIST PASS"),
         ("gnf_a17_receipt", CLEAN + "TV_F8_STEP VERIFIED archive=TVF8STPA gnf_a17_openings=2/2\n",
+         [], r"G_STDOUT_ALLOWLIST PASS"),
+        ("masked_row_receipt", CLEAN + "TV_F8_STEP VERIFIED archive=TVF8STPC masked_loss_row=1/1 operand_grids=5/5\n",
          [], r"G_STDOUT_ALLOWLIST PASS"),
         ("x0_frac_receipt", CLEAN + "TV_F8_STEP VERIFIED archive=TVF8STPB x0_frac_openings=1/1\n",
          [], r"G_STDOUT_ALLOWLIST PASS"),

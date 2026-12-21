@@ -65,7 +65,7 @@ pub const MODE_SALTED: u8 = 1;
 pub const MODE_H1: u8 = 3;
 /// H1-K3E: 2 mask rows of `E` cells, pads `P = 512`.
 pub const MODE_H1K3E: u8 = 7;
-/// Rule 2 of 10.21: the lead switches this to 7; then mode 3 is refused.
+/// Under rule 2 of 10.21, switching this to mode 7 disables mode 3.
 pub const HIDING_MODE_IN_FORCE: u8 = MODE_H1;
 /// Oracle id of the ZK mask commitment (hiding modes only).
 pub const ORACLE_MASK: u32 = 4;

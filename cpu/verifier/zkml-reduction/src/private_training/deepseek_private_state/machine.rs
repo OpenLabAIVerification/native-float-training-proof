@@ -61,9 +61,21 @@ fn finite(c: &mut Circuit, bits: &[Wire; 32], value: u32) {
 fn learning_rate(c: &mut Circuit, value: u32) -> Wire {
     let (w, bits) = raw(c, value);
     fixed(c, bits[31], 0);
-    // With nonnegative IEEE encodings, unsigned order equals numeric order.
-    // Range-check 0x3f800000-value as u32, preventing modular field wrap.
-    let bound = 0x3f800000u32;
+    // Require a nonzero exponent. Both zero and subnormals can be zero at
+    // the optimizer's FTZ boundary. As in finite(), invalid inputs retain the
+    // same constraint topology, but cannot supply an inverse.
+    let exp = B::from((value >> 23) & 255);
+    let inv = c.alloc(exp.inverse().unwrap_or_else(B::zero));
+    c.assert_product(
+        (23..31)
+            .map(|i| (bits[i], B::from(1u32 << (i - 23))))
+            .collect(),
+        vec![(inv, B::one())],
+        vec![(0, B::one())],
+    );
+    // Unsigned order on positive FP32 encodings gives the upper bound.
+    // The u32 difference also excludes infinities and NaNs.
+    let bound = 1f32.to_bits();
     let (delta, _) = raw(c, bound.wrapping_sub(value));
     c.assert_zero(vec![(w, B::one()), (delta, B::one()), (0, -B::from(bound))]);
     w
@@ -147,7 +159,7 @@ impl ApprovedMachine for StateMachine {
             }
             Self::CounterIncrement => json!({"kind":"private-three-counter-increment"}),
             Self::LearningRateCopy => {
-                json!({"kind":"private-finite-rate-copy","domain":"positive-sign-f32-zero-through-one"})
+                json!({"kind":"private-finite-rate-copy","domain":"positive-normal-f32-through-one"})
             }
             Self::Storage(t) => {
                 json!({"kind":"typed-storage-only","not_computational_producer":true,"types":t.iter().map(|k|match k{StorageKind::Raw32=>"u32",StorageKind::Finite32=>"finite-f32",StorageKind::Bf16Expanded=>"bf16-expanded",StorageKind::Byte=>"u8",StorageKind::Boolean=>"bool",StorageKind::PositiveZero=>"positive-zero"}).collect::<Vec<_>>()})
@@ -190,6 +202,10 @@ impl ApprovedMachine for StateMachine {
         let mut input = vec![0; self.input_count()];
         if matches!(self, Self::Initialization) {
             input[2..64].copy_from_slice(&fixed_recipe_tail());
+            input[LR_OFFSET] = CONTROL_LR_BITS;
+            input[69] = CONTROL_LR_BITS;
+        } else if matches!(self, Self::LearningRateCopy) {
+            input[0] = CONTROL_LR_BITS;
         }
         Ok(input)
     }
@@ -336,20 +352,34 @@ mod tests {
     #[test]
     fn finite_lr_domain_and_copy() {
         let m = StateMachine::LearningRateCopy;
-        for v in [0, 1, 0.0006f32.to_bits(), 1f32.to_bits()] {
+        let init = StateMachine::Initialization;
+        let mut input = init.public_control_inputs().unwrap();
+        let minimum = f32::MIN_POSITIVE.to_bits();
+        for v in [minimum, minimum + 1, 0.0006f32.to_bits(), 1f32.to_bits()] {
             assert!(check(&m, &[v]));
+            input[LR_OFFSET] = v;
+            input[69] = v;
+            assert!(check(&init, &input));
         }
         for v in [
+            0,
+            1,
+            minimum - 1,
+            1f32.to_bits() + 1,
             0x80000000,
             0x7f800000,
             0x7fc00001,
             1.0001f32.to_bits(),
             (-1f32).to_bits(),
         ] {
-            assert!(!check(&m, &[v]));
+            assert!(!check(&m, &[v]), "copy admitted {v:#010x}");
+            input[LR_OFFSET] = v;
+            input[69] = v;
+            assert!(!check(&init, &input), "initialization admitted {v:#010x}");
         }
-        let mut cells = m.evaluate(&[0]).unwrap();
-        cells[1] = 1;
+        // Both values are admissible individually. The copy still requires equality.
+        let mut cells = m.evaluate(&[minimum]).unwrap();
+        cells[1] = minimum + 1;
         assert!(m.compile_packet(0, &cells).unwrap().0.check().is_err());
     }
     #[test]

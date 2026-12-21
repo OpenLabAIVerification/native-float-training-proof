@@ -2556,10 +2556,8 @@ mod gpu_only_test_census {
         }
     }
 
-    /// W8A+W8B-core G-15/G-1: source-scan guard verifying exact CUDA global kernel counts
-    /// across all W8A/W8B touched CUDA files (and across `git diff a1dd55853438262b719bf5ac7489c72bb2bd4be7..HEAD`
-    /// when a git checkout is available): EXACTLY +1 added global kernel (`e1ft::k_eq_jobs` in
-    /// `cuda/e1ft/e1_ft.cu`), paired with a planted positive control.
+    /// G-15/G-1. Pin the CUDA kernel inventory in the exported source tree, including
+    /// the added e1ft::k_eq_jobs kernel. This must also run without a Git checkout.
     #[test]
     fn w8ab_exact_one_added_global_kernel_in_cuda_tree() {
         const GLOBAL_KW: &str = concat!("__glo", "bal__");
@@ -2613,7 +2611,13 @@ mod gpu_only_test_census {
             ("cuda/c2p/c2p_engine.cuh", include_str!("../cuda/c2p/c2p_engine.cuh"), 4),
             ("cuda/c2p/c2p_driver.cuh", include_str!("../cuda/c2p/c2p_driver.cuh"), 1),
             ("cuda/c2p/c2p_api.cu", include_str!("../cuda/c2p/c2p_api.cu"), 1),
-            ("cuda/c2p/c2p_harness.cu", include_str!("../cuda/c2p/c2p_harness.cu"), 4),
+            ("cuda/c2p/c2p_ftsc.cuh", include_str!("../cuda/c2p/c2p_ftsc.cuh"), 1),
+            ("cuda/c2p/c2p_fused.cuh", include_str!("../cuda/c2p/c2p_fused.cuh"), 3),
+            ("cuda/c2p/c2p_leaf.cuh", include_str!("../cuda/c2p/c2p_leaf.cuh"), 2),
+            ("cuda/c2p/c2p_msc.cuh", include_str!("../cuda/c2p/c2p_msc.cuh"), 6),
+            ("cuda/c2p/c2p_ntt16.cuh", include_str!("../cuda/c2p/c2p_ntt16.cuh"), 1),
+            ("cuda/c2p/c2p_open.cuh", include_str!("../cuda/c2p/c2p_open.cuh"), 42),
+            ("cuda/c2p/c2p_seed.cuh", include_str!("../cuda/c2p/c2p_seed.cuh"), 0),
             ("cuda/1to1/s2pool.cu", include_str!("../cuda/1to1/s2pool.cu"), 1),
             ("cuda/ozaki_int8_gemm.cu", include_str!("../cuda/ozaki_int8_gemm.cu"), 2),
             ("cuda/ozaki_operand_planes.cu", include_str!("../cuda/ozaki_operand_planes.cu"), 6),
@@ -2630,48 +2634,23 @@ mod gpu_only_test_census {
             );
         }
 
-        // When running inside a git checkout containing the T23 base commit, also scan the
-        // full `cuda/` diff from `a1dd55853438262b719bf5ac7489c72bb2bd4be7..HEAD`.
-        const T23_BASE: &str = "a1dd55853438262b719bf5ac7489c72bb2bd4be7";
-        let manifest_dir = env!("CARGO_MANIFEST_DIR");
-        let has_base = std::process::Command::new("git")
-            .args(["-C", manifest_dir, "cat-file", "-e", &format!("{T23_BASE}^{{commit}}")])
-            .output()
-            .map(|o| o.status.success())
-            .unwrap_or(false);
-        if has_base {
-            let out = std::process::Command::new("git")
-                .args([
-                    "-C",
-                    manifest_dir,
-                    "diff",
-                    "--unified=0",
-                    &format!("{T23_BASE}..HEAD"),
-                    "--",
-                    "cuda/",
-                ])
-                .output()
-                .expect("git diff cuda/");
-            assert!(out.status.success(), "git diff cuda/ failed");
-            let diff = String::from_utf8_lossy(&out.stdout);
-            let added_globals: Vec<&str> = diff
-                .lines()
-                .filter(|l| l.starts_with('+') && !l.starts_with("+++"))
-                .filter(|l| {
-                    let body = l[1..].trim_start();
-                    !body.starts_with("//") && !body.starts_with('*') && body.contains(GLOBAL_KW)
-                })
-                .collect();
-            assert_eq!(
-                added_globals.len(),
-                1,
-                "G-15/G-1: expected exactly 1 added {GLOBAL_KW} line (e1ft::k_eq_jobs) in cuda/ since {T23_BASE}, got {added_globals:?}"
-            );
-            assert!(
-                added_globals[0].contains("void k_eq_jobs("),
-                "G-15/G-1: the sole added {GLOBAL_KW} line must be k_eq_jobs, got {:?}",
-                added_globals[0]
-            );
+        // Catch new kernels outside the touched files too. The old harness is absent
+        // from the training distribution, so use the shipped sources as the baseline.
+        fn count_tree(dir: &std::path::Path) -> usize {
+            let mut count = 0;
+            for entry in std::fs::read_dir(dir).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    count += count_tree(&path);
+                } else if matches!(path.extension().and_then(|s| s.to_str()), Some("cu" | "cuh")) {
+                    count += count_global_decls(&std::fs::read_to_string(path).unwrap());
+                }
+            }
+            count
         }
+        let cuda = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("cuda");
+        assert_eq!(count_tree(&cuda), 540, "review the CUDA kernel inventory");
+        let e1ft = include_str!("../cuda/e1ft/e1_ft.cu");
+        assert_eq!(e1ft.matches(&format!("{GLOBAL_KW} void k_eq_jobs(")).count(), 1);
     }
 }

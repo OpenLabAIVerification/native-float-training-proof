@@ -1,5 +1,5 @@
 //! STARK bet, chatbot increment 2b: a **curve-free** loader for the `ZKLL3C`
-//! Llama-3.2-1B checkpoint (`full_zkp_training@5a96b5bc:cpu/python/export_llama.py`).
+//! Llama-3.2-1B checkpoint (`archive:export_llama.py`).
 //!
 //! `llama_loader::load` decodes the same bytes but is bound to the Hyrax path
 //! (`G: CurveGroup`) — it commits every weight with an elliptic-curve PCS. The

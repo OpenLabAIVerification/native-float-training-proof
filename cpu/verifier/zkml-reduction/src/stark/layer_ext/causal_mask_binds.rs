@@ -69,7 +69,7 @@ fn the_dominance_predicate_refuses_a_head_dim_that_outruns_the_mask() {
 }
 
 /// **…AND THE CONFIG BUILDER REFUSES THERE** — the fix's own gate
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/field-bound-sweep-2026-09-23.md` §3.2).
+/// (`archive:field-bound-sweep-2026-09-23` §3.2).
 ///
 /// Both call sites of the predicate (`resident::attn::sound::causal_blocks`)
 /// DEGRADE when it is false: they stop skipping, which keeps the proof honest
@@ -118,7 +118,7 @@ fn the_raised_mask_stays_inside_the_delta_budget() {
 /// also means the table needs a row for EVERY delta an honest prover emits,
 /// including the masked ones.
 ///
-/// `full_zkp_training@8ce4b36f:cpu/docs/archive/WIDE_EXP_REDUCTION.md` §2b measured that maximum at `2^35`
+/// `archive:wide-exp-reduction` §2b measured that maximum at `2^35`
 /// — at [`CAUSAL_MASK_MAGNITUDE_LOG2`] `= 14`. The constant is 26 now and
 /// the masked delta moved with it, which is exactly the drift this pins.
 #[test]

@@ -1,18 +1,5 @@
-# CPU gate. Deliberately NOT the full suite — see the warning step below.
-#
-# WHY THIS EXISTS: on 2026-09-25 the shared branch was 65 commits, 32 merges and
-# 31 Rust files past its last green suite (`8a39280`) with NO automated gate at
-# all. Most of that risk is compile breakage, which is cheap to catch and was
-# not being caught.
-#
-# WHAT IT DOES NOT COVER, and you must not read a green tick as covering:
-#   * the full workspace suite (`cargo test --workspace`, BOTH profiles) — it is
-#     a CPU-box job, not a hosted-runner job, until someone measures it
-#   * the `#[ignore]`d tests (44 in the last green open run), several of which
-#     are the real-width gates
-#   * anything behind `cuda` or `cuda_kernels` — a hosted runner has no GPU and
-#     no CUDA toolkit, so those cfg-gated paths are NEVER COMPILED here
-#     (issue #16: 74 mutants in the commitment path have no evidence at all)
+# CPU workspace compilation and library tests. Integration and ignored tests
+# are separate. CUDA requires a manual dispatch with a GPU runner.
 name: ci
 
 permissions:
@@ -20,7 +7,7 @@ permissions:
 
 on:
   push:
-    branches: [integration-*, share-inference, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

@@ -848,7 +848,7 @@ fn an_all_zero_silu_derivative_table_is_refused_by_the_primitive() {
     assert!(
         !ok,
         "an all-zero `silu-derivative` table VERIFIED. That is a proven SGD step whose \
-         gate weight does not move — `VERIFIER_BOUNDARY.md` finding #5. The `spec` \
+         gate weight does not move — `archive:verifier-boundary` finding #5. The `spec` \
          parameter is what refuses it; if this assertion fires, the primitive stopped \
          checking it again."
     );

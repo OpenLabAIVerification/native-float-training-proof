@@ -1,5 +1,5 @@
 //! Lane B3-JOIN: N real Llama Nano 8M training steps (default 2), each
-//! written as 1 `TVF8STPB` archive (`step0001.tvf8`, ...) and its 329-byte
+//! written as 1 `TVF8STPC` archive (`step0001.tvf8`, ...) and its 329-byte
 //! `0xF9` statement (`step0001.f8stm`, ...) for `tv_m2_verify --f8-step`,
 //! `--f8-chain` and `--f8-epoch`. Author: Deepak Buddha.
 //!
@@ -37,6 +37,91 @@
 #[allow(dead_code)]
 #[path = "../../../verifier/zkml-reduction/src/bin/tv_opt19_verify.rs"]
 mod vsrc;
+
+// The standalone verifier's protocol is on stdout. Keep its structured
+// response separate from diagnostics, which can also mention "REFUSED".
+#[cfg(any(test, all(feature = "cuda_kernels", feature = "field_k3", feature = "skel", feature = "test-support")))]
+mod controls {
+    #[derive(Debug, PartialEq)]
+    pub(super) enum Verdict<'a> {
+        Verified,
+        OptimizerRefused(&'a str),
+        ProtocolError,
+    }
+
+    pub(super) fn classify(code: Option<i32>, stdout: &str, receipt_matches: bool) -> Verdict<'_> {
+        let mut replies = stdout.lines().filter(|l| l.starts_with("REFUSED") || l.starts_with("TV_F8_STEP VERIFIED"));
+        match (code, replies.next(), replies.next()) {
+            (Some(0), Some(line), None) if receipt_matches && line.starts_with("TV_F8_STEP VERIFIED ") => Verdict::Verified,
+            (Some(1), Some(line), None) if !receipt_matches && line.starts_with("REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=")
+                && line.ends_with(')') => Verdict::OptimizerRefused(line),
+            _ => Verdict::ProtocolError,
+        }
+    }
+
+    /// Pick two adjacent, nonzero E4M3 codes of the same sign in one tensor.
+    /// Reusing a smaller weight below the maximum preserves the A17 scale.
+    pub(super) fn recast_pair(codes: &[u8]) -> Option<(usize, usize)> {
+        let largest = codes.iter().map(|c| c & 0x7f).max()?;
+        if largest == 0x7f {
+            return None;
+        }
+        let mut positions = [None; 256];
+        for (i, &code) in codes.iter().enumerate() {
+            positions[usize::from(code)] = Some(i);
+        }
+        codes.iter().enumerate().find_map(|(i, &code)| {
+            let magnitude = code & 0x7f;
+            if magnitude > 1 && magnitude < largest {
+                positions[usize::from(code - 1)].map(|j| (i, j))
+            } else {
+                None
+            }
+        })
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::{classify, Verdict::*};
+
+        #[test]
+        fn recast_control_keeps_one_scale_and_one_changed_code() {
+            use zkml_reduction::tv::recast_a11_ref::recast_fp32_bits;
+            for sign in [-1.0_f32, 1.0] {
+                let mut words = [1.125_f32, 2.0, 1.0, 0.0].map(|v| (sign * v).to_bits());
+                let encode = |w| recast_fp32_bits(w, 0).unwrap().code;
+                let codes = words.map(encode);
+                let (i, j) = super::recast_pair(&codes).unwrap();
+                assert_eq!((i, j), (0, 2));
+                words[i] = words[j];
+                let other = words.map(encode);
+                assert_eq!(codes[i] - other[i], 1);
+                assert_eq!(codes.iter().zip(other).filter(|(a, b)| **a != *b).count(), 1);
+                assert_eq!(other[1], codes[1]);
+            }
+            for bad in [&[][..], &[0, 1, 2], &[4, 5], &[3, 0x84, 6], &[3, 4, 0xff]] {
+                assert_eq!(super::recast_pair(bad), None);
+            }
+        }
+
+        #[test]
+        fn only_a_single_named_optimizer_refusal_counts() {
+            let refusal = "REFUSED F8Step Optimizer (TV_OPT19 REFUSED site=o_end/c2p why=ScReduce)";
+            let ok = "TV_F8_STEP VERIFIED step=1";
+            assert_eq!(classify(Some(1), refusal, false), OptimizerRefused(refusal));
+            assert_eq!(classify(Some(0), ok, true), Verified);
+            for code in [None, Some(0), Some(2), Some(101)] {
+                assert_eq!(classify(code, refusal, false), ProtocolError);
+            }
+            for out in ["", "no REFUSED line and no echo of this step", "REFUSED F8Step ArchiveCodec (bad magic)",
+                        "REFUSED F8Step Optimizer (read failed)", &format!("{refusal}\n{ok}"), &format!("{refusal}\n{refusal}")] {
+                assert_eq!(classify(Some(1), out, false), ProtocolError, "{out}");
+            }
+            assert_eq!(classify(Some(0), ok, false), ProtocolError);
+            assert_eq!(classify(Some(1), refusal, true), ProtocolError);
+        }
+    }
+}
 
 #[cfg(all(feature = "cuda_kernels", feature = "field_k3", feature = "skel", feature = "test-support"))]
 mod prove {
@@ -268,7 +353,7 @@ mod prove {
         GradSwap = 1,
         /// AdamW with a clip factor off the A10 rule of the gradient norm.
         Clip = 2,
-        /// The forward on 1 forged E4M3 code; the optimizer on its own MR14.
+        /// Forward and backward use the same one-code variant. AdamW keeps the original masters.
         Recast = 3,
     }
 
@@ -2030,7 +2115,8 @@ mod prove {
         let mut ph = Phases::default();
         let t_all = Instant::now();
 
-        // the clip word stays on the device: no host read in the proof path
+        // This copy stays on device. The separate A10 consistency check
+        // reads the clip word back to compare with the CPU reference.
         let t = Instant::now();
         {
             let a10 = a10_clip(&w.g_flat, LLAMA_NANO_8M_PARAMS, &AdamRecipe::NANO, StepTamper::None)?;
@@ -3814,15 +3900,26 @@ mod prove {
         std::fs::rename(&tmp, path).map_err(|e| format!("rename {}: {e}", path.display()))
     }
 
-    /// The A11 codes with 1 finite E4M3 code of `wq_0` moved 1 grid step.
-    fn forged_codes(rn: &Run, codes: &[u8]) -> Res<HostScrub<u8>> {
-        let mut f = HostScrub::<u8>::zeroed(codes.len());
-        f.copy_from_slice(codes);
-        let (o, len) = rn.offs.at("wq_0");
-        let i = (o..o + len).find(|&i| f[i] & 0x7F < 0x7E).ok_or("recast: wq_0 holds no finite code below 448")?;
-        f[i] ^= 1;
-        eprintln!("TV_F8_FORGE recast: the 0xB9 forward runs on 1 forged wq_0 code, not A11 of the masters");
-        Ok(f)
+    /// The B.3 witness derives its weights from masters. Give both passes
+    /// the same control tensor and check the real GPU recast before proving.
+    /// The optimizer uses the original step's master weights.
+    fn recast_fixture(
+        rn: &Run, masters: &[u32], codes: &[u8], scales: &[i32],
+    ) -> Res<(HostScrub<u32>, HostScrub<u8>)> {
+        let (start, len) = rn.offs.at("wq_0");
+        let (i, j) = super::controls::recast_pair(&codes[start..start + len])
+            .ok_or("recast control requires adjacent nonzero codes below the tensor maximum")?;
+        let mut words = HostScrub::<u32>::zeroed(masters.len());
+        words.copy_from_slice(masters);
+        words[start + i] = masters[start + j];
+        let (other_scales, other, _) = a17_a11(rn, &words)?;
+        let at = start + i;
+        if other_scales != scales || other.len() != codes.len() || other[at] != codes[start + j]
+            || other[..at] != codes[..at] || other[at + 1..] != codes[at + 1..]
+        {
+            return Err("recast control must change exactly one code with unchanged scales".into());
+        }
+        Ok((words, other))
     }
 
     /// The MR14 cells where the forged model and the A11 model differ.
@@ -3885,12 +3982,13 @@ mod prove {
         }
 
         let s57 = a17_pub_st(rn, &s_t)?;
-        let fcodes = if forge() == Forge::Recast { Some(forged_codes(rn, &codes)?) } else { None };
-        if let Some(f) = &fcodes {
-            stage_recast_cells(rn, &codes, f, &s_t, &tokens)?;
-        }
-        let mut b9 = prove_b9(rn, t, fcodes.as_deref().unwrap_or(&codes[..]), &s_t, &s57, &tokens, st.w, seed_end)?;
-        drop(fcodes);
+        let mut b9 = if forge() == Forge::Recast {
+            let (words, other) = recast_fixture(rn, st.w, &codes, &s_t)?;
+            stage_recast_cells(rn, &codes, &other, &s_t, &tokens)?;
+            prove_b9(rn, t, &other, &s_t, &s57, &tokens, &words, seed_end)?
+        } else {
+            prove_b9(rn, t, &codes, &s_t, &s57, &tokens, st.w, seed_end)?
+        };
         if b9.facts.as_ref().is_some_and(|fx| fx.batch != bd) {
             return Err(format!("step {t}: the verified 0xB9 batch digest is not train[{base}:{}]", base + S));
         }
@@ -3963,7 +4061,7 @@ mod prove {
             gradient_bridge: gradient_bridge.ok_or("missing Nano gradient bridge")?,
         };
         let bytes = arch.encode().map_err(|r| r.line())?;
-        if !bytes.starts_with(sw::X0_FRAC_ARCHIVE_MAGIC) {
+        if !bytes.starts_with(sw::MASKED_ROW_ARCHIVE_MAGIC) {
             return Err(format!("step {t}: the Nano proof is missing its authenticated embedding fraction"));
         }
         let seal = arch.seal().map_err(|r| r.line())?;
@@ -4101,10 +4199,16 @@ mod prove {
         Ok(sw::hex(&d))
     }
 
+    struct VerifyFailure {
+        diagnostic: String,
+        optimizer_refusal: Option<String>,
+    }
+
     /// `--f8-step` of the written archive in a fresh zero-prover process,
     /// pinned to the step's `OR14_in`, batch and `H_D`; the child must echo
     /// the seal and the statement digest of this step.
-    fn verify_oop(bin: &Path, so: &StepOut, t: u32, out: &Path, h_d: &[u8; 32]) -> Res<(f64, String)> {
+    fn verify_oop(bin: &Path, so: &StepOut, t: u32, out: &Path, h_d: &[u8; 32]) -> Result<(f64, String), VerifyFailure> {
+        use super::controls::{classify, Verdict};
         let s = &so.stmt;
         let mut c = Command::new(bin);
         c.env_clear().arg("--f8-step").arg(&so.m.path);
@@ -4116,35 +4220,40 @@ mod prove {
             }
         }
         let t0 = Instant::now();
-        let o = c.output().map_err(|e| format!("step {t}: spawn {}: {e}", bin.display()))?;
+        let o = c.output().map_err(|e| VerifyFailure {
+            diagnostic: format!("step {t}: spawn {}: {e}", bin.display()),
+            optimizer_refusal: None,
+        })?;
         let wall = ms(t0);
-        let mut text = String::from_utf8_lossy(&o.stdout).to_string();
-        text.push_str(&String::from_utf8_lossy(&o.stderr));
+        let text = String::from_utf8_lossy(&o.stdout);
         let echo = text.lines().find_map(sw::F8StepEcho::parse);
-        let same = echo.is_some_and(|e| e.step == t && e.seal == so.m.seal && e.stmt_digest == s.digest() && e.checked_nano_x0_frac());
-        if !(o.status.success() && same) {
+        let same = echo.is_some_and(|e| e.step == t && e.seal == so.m.seal && e.stmt_digest == s.digest() && e.checked_nano_masked_row());
+        let verdict = classify(o.status.code(), &text, same);
+        if verdict != Verdict::Verified {
             let log = out.join(format!("verify_fail_step{t:04}.log"));
-            let _ = std::fs::write(&log, &text);
-            let why = text.lines().find(|l| l.starts_with("REFUSED")).unwrap_or("no REFUSED line and no echo of this step");
-            return Err(format!("step {t}: out-of-process verify failed ({}): {why}; log {}", o.status, log.display()));
+            let _ = std::fs::write(&log, format!("{text}\n{}", String::from_utf8_lossy(&o.stderr)));
+            let why = text.lines().find(|l| l.starts_with("REFUSED")).unwrap_or("missing or mismatched step receipt");
+            return Err(VerifyFailure {
+                diagnostic: format!("step {t}: out-of-process verify failed ({}): {why}; log {}", o.status, log.display()),
+                optimizer_refusal: if let Verdict::OptimizerRefused(line) = verdict { Some(line.to_owned()) } else { None },
+            });
         }
         let mine: Vec<&str> = text.lines().filter(|l| l.starts_with("TV_F8_STEP")).collect();
         Ok((wall, mine.join("\n")))
     }
 
     /// The standalone verifier's word on a forged step; an accept fails the run.
-    fn forge_verdict(f: Forge, r: Res<(f64, String)>, path: &Path) -> Res<()> {
+    fn forge_verdict(f: Forge, r: Result<(f64, String), VerifyFailure>, path: &Path) -> Res<()> {
         let (k, c) = forge_name(f);
         match r {
-            Err(e) => match e.find("REFUSED") {
-                Some(i) => {
-                    let site = e[i..].split("; log ").next().unwrap_or("");
+            Err(e) => match e.optimizer_refusal {
+                Some(site) => {
                     println!("TV_F8_FORGE_CTRL name={k} class={c} refused=true archive={} site=\"{site}\"", path.display());
                     Ok(())
                 }
                 None => {
                     println!("TV_F8_FORGE_CTRL name={k} class={c} refused=error archive={} site=NONE", path.display());
-                    Err(format!("forge {k}: the verifier gave no REFUSED line: {e}"))
+                    Err(format!("forge {k}: expected an optimizer refusal: {}", e.diagnostic))
                 }
             },
             Ok(_) => {
@@ -4342,7 +4451,7 @@ mod prove {
                 return forge_verdict(rn.cli.forge, r, &so.m.path);
             }
             let vres = match &rn.cli.verify_bin {
-                Some(bin) => Some(verify_oop(bin, &so, t, &out, &h_d)?),
+                Some(bin) => Some(verify_oop(bin, &so, t, &out, &h_d).map_err(|e| e.diagnostic)?),
                 None => None,
             };
             if capture::enabled() {
@@ -4549,11 +4658,17 @@ mod prove {
             }
         };
         let b = std::fs::read(inp).map_err(|e| format!("read {inp}: {e}"))?;
-        let (mut a, _) = F8StepArchive::decode(&b).map_err(|r| r.line())?;
-        let read_from = || -> Res<(F8StepArchive, F8StepStatement)> {
+        let (mut a, mut wgrads, mut bridge, _) = sw::decode_step_archive_with_gradient_bridge(&b).map_err(|r| r.line())?;
+        let mut read_from = |take_model: bool| -> Res<(F8StepArchive, F8StepStatement)> {
             let from = from.ok_or("this kind needs FROM")?;
             let fb = std::fs::read(from).map_err(|e| format!("read {from}: {e}"))?;
-            let (fa, _) = F8StepArchive::decode(&fb).map_err(|r| r.line())?;
+            if fb.get(..12) != b.get(..12) {
+                return Err("IN and FROM must use the same archive version".into());
+            }
+            let (fa, fw, fg, _) = sw::decode_step_archive_with_gradient_bridge(&fb).map_err(|r| r.line())?;
+            if take_model {
+                (wgrads, bridge) = (fw, fg);
+            }
             let fs = F8StepStatement::decode(&fa.stmt).map_err(|r| r.line())?;
             Ok((fa, fs))
         };
@@ -4591,10 +4706,21 @@ mod prove {
                 format!("opt19 header A17 scale {i} lowered 1 binade, {} to {w}", h0.scales[i])
             }
             "swapb8" => {
-                let (fa, fs) = read_from()?;
+                let (fa, fs) = read_from(true)?;
                 let mut s = F8StepStatement::decode(&a.stmt).map_err(|r| r.line())?;
-                if fa.main_0xb8 == a.main_0xb8 || fs.batch_digest == s.batch_digest {
-                    return Err("IN and FROM share 1 0xB9 proof or 1 batch".into());
+                if fa.main_0xb8 == a.main_0xb8 || fs.mr14_in_root == s.mr14_in_root {
+                    return Err("model swap needs two distinct model commitments and proofs".into());
+                }
+                if fs.step_index == s.step_index {
+                    // Isolate the model tie on the same batch. A cross-step
+                    // pair can be refused earlier at DeclaredFracs57.
+                    if fs.batch_digest != s.batch_digest
+                        || v::parse_header(&a.opt19)?.scales != v::parse_header(&fa.opt19)?.scales
+                    {
+                        return Err("same-step model swap requires identical batch and scales".into());
+                    }
+                } else if fs.batch_digest == s.batch_digest {
+                    return Err("cross-step model swap requires distinct batches".into());
                 }
                 (s.batch_digest, s.fwd_stmt_digest, s.bwd_stmt_digest) = (fs.batch_digest, fs.fwd_stmt_digest, fs.bwd_stmt_digest);
                 a.stmt = s.encode();
@@ -4602,7 +4728,7 @@ mod prove {
                 format!("0xB9 side (model, batch, H_D slot, fwd and bwd digests) of step {} under step {}'s optimizer", fs.step_index, s.step_index)
             }
             "stepswap" => {
-                let (fa, mut fs) = read_from()?;
+                let (fa, mut fs) = read_from(true)?;
                 let si = F8StepStatement::decode(&a.stmt).map_err(|r| r.line())?.step_index;
                 if fs.step_index == si {
                     return Err("IN and FROM hold 1 step index".into());
@@ -4620,7 +4746,7 @@ mod prove {
                 "statement OR14_in root byte 0".to_string()
             }
             "dupbatch" => {
-                let (_, fs) = read_from()?;
+                let (_, fs) = read_from(false)?;
                 let mut s = F8StepStatement::decode(&a.stmt).map_err(|r| r.line())?;
                 if s.batch_digest == fs.batch_digest {
                     return Err("IN and FROM already share 1 batch digest".into());
@@ -4630,7 +4756,7 @@ mod prove {
                 format!("statement batch digest set to step {}'s", fs.step_index)
             }
             "recast" => {
-                let (_, fs) = read_from()?;
+                let (_, fs) = read_from(false)?;
                 let mut s = F8StepStatement::decode(&a.stmt).map_err(|r| r.line())?;
                 if s.mr14_in_root == fs.mr14_in_root {
                     return Err("IN and FROM already share 1 MR14 root".into());
@@ -4661,7 +4787,11 @@ mod prove {
             }
             x => return Err(format!("unknown tamper kind {x}")),
         };
-        std::fs::write(out, a.encode()).map_err(|e| format!("write {out}: {e}"))?;
+        let encoded = sw::encode_control_archive(a, wgrads, bridge).map_err(|r| r.line())?;
+        if encoded.get(..12) != b.get(..12) {
+            return Err("control changed the archive version".into());
+        }
+        std::fs::write(out, encoded).map_err(|e| format!("write {out}: {e}"))?;
         Ok(format!("TV_F8_TAMPER kind={kind} {what} resealed out={out}"))
     }
 

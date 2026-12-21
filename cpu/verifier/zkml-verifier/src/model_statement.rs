@@ -71,14 +71,14 @@ use crate::{Fe, Root};
 /// wants `T = 80` must still supply its own `LigeroPcs`, because nothing here
 /// stops a prover from writing `40` when the auditor's policy is higher. The
 /// honest status stays "an auditor must supply its own" — see the module docs and
-/// `VERIFIER_BOUNDARY.md`. This turns an unbounded prover choice into a
+/// `archive:verifier-boundary`. This turns an unbounded prover choice into a
 /// floor-bounded one, which is the difference between `2^-1` and the table below.
 ///
 /// # HOW MANY BITS T = 40 ACTUALLY BUYS — and it is not 40
 ///
 /// This paragraph used to end "the difference between `2^-1` and `2^-40`". The
 /// `2^-40` is right about ONE of the two error terms and wrong about the binding
-/// one, and `SOUNDNESS.md` §(b) prices the OTHER term and reaches a different
+/// one, and `archive:soundness` §(b) prices the OTHER term and reaches a different
 /// number. Neither document took the max. They are both correct and the answer
 /// is the max, so it is stated here once:
 ///
@@ -101,7 +101,7 @@ use crate::{Fe, Root};
 /// | regime | per-query miss | T = 40 | T for `2^-100` |
 /// |---|---|---|---|
 /// | AHIV17 as proved (`e = d/3`) | 0.8333 | `2^-10.5` | 381 |
-/// | unique-decoding radius `d/2` — **`SOUNDNESS.md` §(b)'s `(1−δ/2)^T`** | 0.75 | **`2^-16.6`** | **241** |
+/// | unique-decoding radius `d/2` — **`archive:soundness` §(b)'s `(1−δ/2)^T`** | 0.75 | **`2^-16.6`** | **241** |
 /// | Johnson / BCIKS20 proximity gap (`1−√ρ`) | 0.7071 | `2^-20.0` | 201 |
 /// | up to capacity — **CONJECTURED**, and disproved for the WHIR variant | 0.5 | `2^-40.0` | 100 |
 ///

@@ -438,9 +438,7 @@ mod tests {
     /// committed_discharge_inside_claims`. A RED-TEAM FORGERY THAT CURRENTLY
     /// FAILS — the proof-size census charges the whole committed discharge to
     /// `claims` (97.6 % of a bf16-arm proof), and the fix lives in
-    /// `proof_wire.rs`, which is owned by another worktree. Parked rather than
-    /// deleted so that the defect is a failing test somebody has to un-ignore,
-    /// not a paragraph in a report. Its reason names the fix.
+    /// `proof_wire.rs`. The ignored test records the defect and the expected fix.
     fn the_ignored_set_is_pinned() {
         let root = manifest_dir();
         let mut with_reason = 0usize;
@@ -489,7 +487,7 @@ mod tests {
             // commits the multiplicity column with `hide_m = false`
             // (`src/logup_ftree.rs:1666`) under EVERY profile, and that column IS
             // the residual matrix as a multiset
-            // (`full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md`). Non-local (the flag is
+            // (`archive:exp-histogram-channel`). Non-local (the flag is
             // shared with the cast/requant/membership arms); its reason names the
             // fix and the four attacks beside it are gated GREEN.
             // 22 -> 21 (2026-09-17, `activation-hiding-0917`): and it is FIXED.

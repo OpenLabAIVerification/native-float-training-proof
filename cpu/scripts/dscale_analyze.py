@@ -6,11 +6,11 @@ summary line plus the FULL prove-stage table) and reports, per bucket, the
 absolute time, the per-element time under two normalisations, and the fitted
 log-log slope.
 
-For the historical sweep at `full_zkp_training@8ce4b36f:cpu/bench_logs/dscale2`,
+For the historical sweep at `archive:dscale2`,
 pass the directory containing the archived logs as the first argument.
 
 The 1/d law in §1 of
-`full_zkp_training@8ce4b36f:cpu/docs/archive/CODESIGN_ARCHITECTURE.md`
+`archive:codesign-architecture`
 says prover cost is linear in tensor elements while native compute grows
 with d. Its testable form at fixed
 seq/batch/L: time-per-activation-element must be FLAT in d, i.e. log-log slope 0

@@ -65,7 +65,11 @@ available upstream libraries. Preflight below determines whether this local
 environment actually satisfies the recorded identity.
 
 Build the three prover-side helpers and the standalone verifier with default
-CPU features and the checked-in lockfile.
+CPU features and the checked-in lockfile. Build all four from the same
+revision. The current private-state policy changes the circuit and its digest,
+so a proof generated under the earlier policy is incompatible with this verifier.
+The private learning rate must be a normal FP32 value from `2^-126` to `1`,
+inclusive. The reference value of `0.0006` remains valid.
 
 ```sh
 cargo +1.97.0 build --locked --release -p zkml-proto \

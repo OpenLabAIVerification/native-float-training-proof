@@ -181,7 +181,7 @@ fn section1(reps: usize, master_frac: u32, exp2: i32) {
 
     // THE THREAD COUNT IS THE INNERMOST LOOP, deliberately. Timing every arm at
     // t=1 and then every arm at t=6 puts minutes between the two halves of each
-    // ratio, and on a laptop another agent is also building on, the contention
+    // ratio, and under concurrent builds the contention
     // moves by more than the effect over that interval — an earlier version of
     // this probe reported a 16.6x speedup on six threads that way. Here an arm's
     // t=1 and t=6 samples are microseconds apart, so a contention excursion hits

@@ -1,6 +1,6 @@
 # Model Specification, Data Generation, and Training Baseline
 
-This folder holds the model specification, numeric recipe constraints, deterministic dataset and weight generators, and the clean-room PyTorch training baseline that runs the exact recipe without any proof generation.
+This folder holds the model specification, numeric recipe constraints, data preparation and seeded weight generation, and the clean-room PyTorch training baseline that runs the exact recipe without any proof generation.
 
 ## Navigating this directory
 
@@ -24,11 +24,28 @@ We train **Llama Nano 8M** using Llama 3.2 conventions (`L = 8` layers, `d = 256
 
 The full target training recipe uses OCP E4M3FN (`max = 448`, round-to-nearest-even, saturate) with DeepSeek-V3 tile geometry (`1x128` activation tiles, `128x128` weight blocks, `128x1` backward activation tiles) and power-of-2 scales clamped to a 12-binade spread (`e_tile = max(e_tile, max_k - 6)`). That 12-binade clamp keeps exact Ozaki-I integer accumulation strictly below `2^62` for `K <= 8,192` (`K < 2^17` guard) with zero floating-point fallback. Master weights and AdamW moments stay in FP32 (`lr = 6e-4`, `betas = (0.9, 0.95)`, `eps = 1e-8`, `wd = 0.1` excluding embeddings and RMSNorm gains, global L2 clip `1.0`).
 
-The current proved `0xF9` circuit matches every AdamW hyperparameter and dynamic step counter `STEP_T`, and declares four development cuts checked mechanically by `scripts/lint_stdout_recipe.py`: sequence batch size `S = 256` tokens per step instead of `8,192` (scaling to `8,192` via 32-micro-batch accumulation is tested in `../experimental_results/03_full_batch_8192_scaling_study/`), all `17` RMSNorm gains frozen at `1.0` (proved in-circuit by `GainFrozen`), tensor-wide weight scales in `[-9, 126]` (proved in-proof by `A17`), and FP8-grid RoPE tables. See [`../README.md#terms`](../README.md#terms) for definitions of all protocol terms.
+The [registered Nano M2 run](../experimental_results/05_registered_nano_m2_stpc/README.md)
+uses the `0xF9` development recipe. The [AdamW update](../prover/src/tv/adamw_gpu.rs)
+applies weight decay to every trainable matrix, including the tied embedding.
+The [output checks](../scripts/lint_stdout_recipe.py) compare the recorded
+hyperparameters and step counters and flag three development settings.
+Each update uses one 256-token sequence, all 17 RMSNorm gains stay frozen at
+1.0, and each weight tensor has one scale in `[-9, 126]`. The development
+recipe also uses FP8-grid RoPE. The [8,192-token scaling study](../experimental_results/03_full_batch_8192_scaling_study/README.md)
+tests accumulation across 32 micro-batches separately.
+
+The [model configuration](model_config.json) records the 3 December
+development build. Its list of open conditions is historical. Consult the
+current verifier receipt for the conditions that apply to a specific proof.
 
 ## Generating data and initial weights
 
-No multi-megabyte binary datasets or checkpoints live in git. Both scripts below are deterministic and check their outputs before exiting:
+Both scripts check their outputs. With the pinned setup, the packed
+TinyStories tokens and seeded weight file are reproducible. SentencePiece
+embeds a temporary path in `tokenizer.model`. That changes its digest and
+the `nano8m.manifest` digest across runs. See the
+[reproduction notes](../README.md#requirements-and-setup) for the earlier
+checkpoint difference.
 
 ```bash
 # Real 4M-token TinyStories dataset + 4,096-vocab SentencePiece tokenizer + SHA-256 registry

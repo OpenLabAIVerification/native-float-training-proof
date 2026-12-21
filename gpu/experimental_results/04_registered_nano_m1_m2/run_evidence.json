@@ -2,7 +2,8 @@
   "run_date": "2026-12-11",
   "training_device": "NVIDIA H100",
   "recorded_source": {
-    "git_base": "1709dbda4777363fd9e6ea2f6b475ef473cd42fa",
+    "git_base": null,
+    "git_base_note": "Private pre-migration revision withheld. Recorded archive and file hashes are unchanged.",
     "frozen_gpu_source_tar_sha256": "58081b8cc73e04d1131c37325b69d45488116eb909054734fdf8dc8666c8b50e",
     "reference_overlay": {
       "path": "experimental_setup/nano_m1_reference/reference.py",

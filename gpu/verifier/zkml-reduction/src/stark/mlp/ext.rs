@@ -4,7 +4,7 @@
 //! [`crate::stark::attn::ext`]: `verify_mlp_spine_mixed_ext`'s only out-edge was
 //! `TableSpec` + `verify_lookup_chained_spec_ext`, the SPEC-checking lookup
 //! verifier that made the prover-supplied SiLU table a derivation instead of a
-//! promise (VERIFIER_BOUNDARY.md §5.4 finding #5).
+//! promise (archive:verifier-boundary §5.4 finding #5).
 //!
 //! Impl-block tax, measured before starting: ZERO. Six types declared, no
 //! inherent `impl` anywhere.

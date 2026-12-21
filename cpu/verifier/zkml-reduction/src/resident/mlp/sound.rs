@@ -97,7 +97,7 @@ pub struct GateLogupProof {
 ///
 /// # The three calls, and why none of them is new
 ///
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/mlp-residual.md` §4 says this site needs "a MAX argument over
+/// `archive:mlp-residual` §4 says this site needs "a MAX argument over
 /// committed columns — the thing Design L does not have". Run, it does not:
 ///
 /// 1. **`rounding_ok` reads only `mag·2^-frac_bits`**, in both its branches, so
@@ -582,7 +582,7 @@ pub fn silu_prime_public_table<T: crate::dyadic::Dyadic>() -> Vec<B> {
 /// [`silu_spec_public`] for the DERIVATIVE — the public pointwise map a
 /// backward's proof-supplied `deriv_table` must implement.
 ///
-/// **This exists because of `VERIFIER_BOUNDARY.md` finding #3.** The training
+/// **This exists because of `archive:verifier-boundary` finding #3.** The training
 /// bench's "public spec" was `|v| v + v + 5` — the IDENTICAL closure it also
 /// handed `model_backward`, so `check_table_spec` was comparing the prover's
 /// table against the prover's own code and `silu_table_for`'s doc says exactly
@@ -604,7 +604,7 @@ pub fn silu_prime_spec_public<T: crate::dyadic::Dyadic>(idx: SiluIndexSpec) -> i
 // table: the DEDUPLICATED gate values of the block, worst case all `s·d_ff` of
 // them, carried in the statement as `mlp_table_inputs`/`_outputs` and indexed by
 // a revealed `perm`. So `table.inputs[perm[i]]` IS `gate[i]`, exactly, at every
-// position — `full_zkp_training@8ce4b36f:cpu/docs/findings/mlp-residual.md` §6 prices it at 640 MiB/layer at
+// position — `archive:mlp-residual` §6 prices it at 640 MiB/layer at
 // the reference shape against `mlp.h`'s 288, and the same document's §1 shows
 // that exact `gate` is the observation side of `Wgate`'s linear solve.
 //
@@ -1121,12 +1121,12 @@ pub const H_SITE: &str = "mlp h (silu⊙up)  [operand edge]";
 /// downgraded proof (`resident::mlp::sound::prove_mlp_half_sound`), the PROVER's
 /// post-forward check (`resident::model::sound`, which raises it before the
 /// reverse chain rather than at the failing layer of it), and the pre-flight
-/// (`full_zkp_training@12c5badc:examples/hfrac_preflight.rs`, which raises it before anything is
+/// (`archive:hfrac_preflight.rs`, which raises it before anything is
 /// committed). A second copy of this predicate is exactly the drift
 /// [`committed_h_arm`]'s own doc exists to prevent.
 ///
 /// `layer` is the model layer index when the caller knows it — the site did not,
-/// which is why `full_zkp_training@12c5badc:docs/findings/chat-demo.md` §3.2 could say "at some layer
+/// which is why `archive:chat-demo` §3.2 could say "at some layer
 /// between 1 and 16" and no more.
 pub fn committed_h_refusal(layer: Option<usize>, n_vars: usize, h_op_frac: u32) -> Option<String> {
     if !committed_mlp_h_on() || committed_h_arm(n_vars, h_op_frac) {
@@ -1656,7 +1656,7 @@ pub fn verify_mlp_half_sound_general(
 /// the one cast site that is an identity, read by both parties.
 ///
 /// `xc = bf16(x2)` where `x2` is itself `attn.x2`'s bf16 cast OUTPUT, so
-/// `xc == x2` element for element (`full_zkp_training@8ce4b36f:cpu/docs/findings/functional-extraction.md`
+/// `xc == x2` element for element (`archive:functional-extraction`
 /// §1a: `targets_of(mlp.cast) == targets_of(attn.x2_cast)` is asserted, not
 /// argued). The reveal arm publishes the whole `x2` tensor a second time to
 /// prove it. Under `ZKML_COMMITTED_BF16=1` that would be a second `2^23`

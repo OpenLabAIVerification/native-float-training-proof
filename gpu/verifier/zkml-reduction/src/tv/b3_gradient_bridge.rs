@@ -53,6 +53,7 @@ const EXTENDED_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF3";
 const OPERANDS_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF4";
 const B2_SILU_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF5";
 const GNF_A17_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF6";
+const MASKED_ROW_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF8";
 const X0_FRAC_HEAD_MAGIC: &[u8; 8] = b"TVH1GNF7";
 const JOINED_BACKWARD_BYTES: usize = (3 + INTERLAYER_VALUES) * FIELD_BYTES;
 const ATTENTION_NUMERATOR_BYTES: usize = NUMERATOR_HEADS * FIELD_BYTES;
@@ -149,6 +150,10 @@ impl GradientBridgePayload {
         self.head_norms.as_ref()?.joined.as_ref()?.gnf_a17.as_deref()
     }
 
+    pub fn masked_row(&self) -> bool {
+        self.forward_operands().is_some_and(|op| op.legacy_frac.is_none())
+    }
+
     pub fn x0_frac(&self) -> Option<&[u8]> {
         self.head_norms.as_ref()?.joined.as_ref()?.x0_frac.as_deref()
     }
@@ -167,10 +172,14 @@ impl GradientBridgePayload {
                 return Err(zkml_verifier::wire::WireError::BadLength);
             }
             let kind = if let Some(joined) = &head.joined {
+                if self.masked_row() && joined.x0_frac.is_none() {
+                    return Err(WireError::BadFraming);
+                }
                 let operand_flags = (joined.dgrad.is_some(), joined.forward_operands.is_some(), joined.normed_operands.is_some());
                 match (joined.attention_numerators.is_some(), joined.a17_scales.is_some(), joined.row_scales.is_some(), joined.loss_numerators.is_some(), joined.up_values.is_some()) {
                     (true, true, true, true, true) if operand_flags == (true, true, true) => {
                         match (joined.b2_silu_prime.is_some(), joined.gnf_a17.is_some(), joined.x0_frac.is_some()) {
+                            (true, true, true) if self.masked_row() => MASKED_ROW_HEAD_MAGIC,
                             (true, true, true) => X0_FRAC_HEAD_MAGIC,
                             (true, true, false) => GNF_A17_HEAD_MAGIC,
                             (true, false, false) => B2_SILU_HEAD_MAGIC,
@@ -269,7 +278,8 @@ impl GradientBridgePayload {
             None
         } else {
             let extension = &bytes[BRIDGE_BASE_BYTES..];
-            let has_x0_frac = extension.starts_with(X0_FRAC_HEAD_MAGIC);
+            let masked_row = extension.starts_with(MASKED_ROW_HEAD_MAGIC);
+            let has_x0_frac = masked_row || extension.starts_with(X0_FRAC_HEAD_MAGIC);
             let has_gnf_a17 = has_x0_frac || extension.starts_with(GNF_A17_HEAD_MAGIC);
             let has_b2_silu = has_gnf_a17 || extension.starts_with(B2_SILU_HEAD_MAGIC);
             let has_operands = has_b2_silu || extension.starts_with(OPERANDS_HEAD_MAGIC);
@@ -300,10 +310,15 @@ impl GradientBridgePayload {
             };
             let (extension, dgrad, forward_operands, normed_operands) = if has_operands {
                 let (body, dgrad) = split_trailer(extension, MAX_DGRAD_BYTES)?;
-                let tail_bytes = super::b3_forward_operands::WIRE_BYTES + NORMED_BYTES;
+                let forward_bytes = if masked_row {
+                    super::b3_forward_operands::BOUND_WIRE_BYTES
+                } else {
+                    super::b3_forward_operands::WIRE_BYTES
+                };
+                let tail_bytes = forward_bytes + NORMED_BYTES;
                 let pos = body.len().checked_sub(tail_bytes).ok_or(WireError::BadLength)?;
                 let (body, tail) = body.split_at(pos);
-                let (forward, normed) = tail.split_at(super::b3_forward_operands::WIRE_BYTES);
+                let (forward, normed) = tail.split_at(forward_bytes);
                 let mut normed_values = [[E::zero(); 2]; super::f8_contract::N_LAYERS];
                 for (out, word) in normed_values.iter_mut().flatten().zip(normed.chunks_exact(FIELD_BYTES)) {
                     *out = E::read_le(word).ok_or(WireError::NonCanonical)?;
@@ -331,6 +346,7 @@ impl GradientBridgePayload {
                 .or_else(|| extension.strip_prefix(B2_SILU_HEAD_MAGIC))
                 .or_else(|| extension.strip_prefix(GNF_A17_HEAD_MAGIC))
                 .or_else(|| extension.strip_prefix(X0_FRAC_HEAD_MAGIC))
+                .or_else(|| extension.strip_prefix(MASKED_ROW_HEAD_MAGIC))
                 .or_else(|| extension.strip_prefix(JOINED_HEAD_MAGIC));
             let (message, joined) = if let Some(message) = joined {
                 let attention_bytes = if extended { ATTENTION_NUMERATOR_BYTES } else { 0 };

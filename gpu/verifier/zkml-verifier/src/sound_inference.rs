@@ -45,7 +45,7 @@
 //!
 //! Being a field of a struct called "statement" does not make a value public.
 //! The following entries are prover-chosen data the verifier consumes, and each
-//! is a live entry in `VERIFIER_BOUNDARY.md`'s ranked (X) list:
+//! is a live entry in `archive:verifier-boundary`'s ranked (X) list:
 //!
 //! * ~~`LayerStatement::attn_r` / `LayerStatement::mlp_rf` /
 //!   `SoundInferenceStatement::final_rf`~~ — **RELOCATED 2026-08-20**
@@ -160,7 +160,7 @@
 //! **SUPERSEDED 2026-08-16 — [`crate::train_step::TrainStepStatement`] exists.**
 //!
 //! This paragraph used to say there was no such type, deliberately, because
-//! `VERIFIER_BOUNDARY.md` §9(c) forbids building one while unbound values remain
+//! `archive:verifier-boundary` §9(c) forbids building one while unbound values remain
 //! — a statement enshrines whatever it carries as "public", which is how
 //! `LayerLeafFracs` happened. That prohibition was about the FIELD LIST, and the
 //! field list was re-checked value by value before the type was written; the
@@ -243,14 +243,14 @@ pub fn design_has_bwd(design: Option<crate::statement_v13::LayerDesign>) -> bool
 /// wants `T = 80` must still supply its own `LigeroPcs`, because nothing here
 /// stops a prover from writing `40` when the auditor's policy is higher. The
 /// honest status stays "an auditor must supply its own" — see the module docs and
-/// `VERIFIER_BOUNDARY.md`. This turns an unbounded prover choice into a
+/// `archive:verifier-boundary`. This turns an unbounded prover choice into a
 /// floor-bounded one, which is the difference between `2^-1` and the table below.
 ///
 /// # HOW MANY BITS T = 40 ACTUALLY BUYS — and it is not 40
 ///
 /// This paragraph used to end "the difference between `2^-1` and `2^-40`". The
 /// `2^-40` is right about ONE of the two error terms and wrong about the binding
-/// one, and `SOUNDNESS.md` §(b) prices the OTHER term and reaches a different
+/// one, and `archive:soundness` §(b) prices the OTHER term and reaches a different
 /// number. Neither document took the max. They are both correct and the answer
 /// is the max, so it is stated here once:
 ///
@@ -273,7 +273,7 @@ pub fn design_has_bwd(design: Option<crate::statement_v13::LayerDesign>) -> bool
 /// | regime | per-query miss | T = 40 | T for `2^-100` |
 /// |---|---|---|---|
 /// | AHIV17 as proved (`e = d/3`) | 0.8333 | `2^-10.5` | 381 |
-/// | unique-decoding radius `d/2` — **`SOUNDNESS.md` §(b)'s `(1−δ/2)^T`** | 0.75 | **`2^-16.6`** | **241** |
+/// | unique-decoding radius `d/2` — **`archive:soundness` §(b)'s `(1−δ/2)^T`** | 0.75 | **`2^-16.6`** | **241** |
 /// | Johnson / BCIKS20 proximity gap (`1−√ρ`) | 0.7071 | `2^-20.0` | 201 |
 /// | up to capacity — **CONJECTURED**, and disproved for the WHIR variant | 0.5 | `2^-40.0` | 100 |
 ///
@@ -1356,7 +1356,7 @@ impl SoundInferenceStatement {
         // short prompt without the tie, or a full window with one, is refused
         // there, in both directions. Nothing is relaxed that the proof does not
         // pay for. What the relaxation DOES publish is `prompt_len` itself —
-        // the exact prompt length (accepted, Pierre 2026-09-23; `SOUNDNESS.md`).
+        // the exact prompt length (2026-09-23, `archive:soundness`).
         self.layers.iter().all(|l| {
             // The nonlinearity selector: an unknown discriminant is REFUSED. A
             // decoder that defaulted to fp8 would silently verify a bf16 run

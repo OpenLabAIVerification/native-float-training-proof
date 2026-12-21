@@ -51,7 +51,7 @@ The SiLU gate uses the value-ordered E4M3 table indices recorded by the capture.
 - The producer derives `x0_frac` from the BF16 embeddings selected by the
   verified batch and puts it in the inner expectation. The verifier checks
   this declaration and authenticates the values in the token-major `x0`
-  slot of `BR14` against the tied embedding table in `MR14`. In `TVF8STPB`
+  slot of `BR14` against the tied embedding table in `MR14`. Since `TVF8STPB`
   the verifier also requires that the declaration was derived from those
   values. This fraction seeds the layer-0 RMSNorm and attention fraction
   ledger. The check uses the optimizer-authenticated tied embedding fraction
@@ -126,6 +126,8 @@ of the comparison.
 
 The comparator checks shape, scale, and exact word bytes. It fails if a required
 boundary is missing and checks the archive digest to tie the capture to its
-proof. The 256-token M1 comparison found zero differences across 859 recorded
-boundaries and 139,942,987 words. The standalone CPU verifier checks the proof
-and the registered run separately. [M1 comparison and M2 verification](../../experimental_results/04_registered_nano_m1_m2/README.md)
+proof. The [256-token M1 comparison](../../experimental_results/04_registered_nano_m1_m2/README.md)
+found zero differences across 859 recorded boundaries and 139,942,987
+words for a `TVF8STPB` step. The [15 December M2 run](../../experimental_results/05_registered_nano_m2_stpc/README.md)
+verified two `TVF8STPC` proofs and the checkpoint handoff. It did not
+repeat this numerical comparison.

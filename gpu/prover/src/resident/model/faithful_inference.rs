@@ -813,7 +813,7 @@ fn finest_dyadic_frac(vals: &[B]) -> u32 {
 /// REQUANT DOMAIN LEVER (`REQUANT_REVEAL.md` §8): requant `av` at `S × d_head`
 /// instead of `U = av·Wo` at `S × d_model`.
 ///
-/// **DEFAULT ON since 2026-09-17 (F1 adopted, Pierre's product decision).** It
+/// **DEFAULT ON since 2026-09-17 (F1).** It
 /// is `d_model/d_head` = 32× fewer requant elements at real Llama-3.2-1B width,
 /// and it is a MODEL-ARITHMETIC change — rounding does not commute across the
 /// `Wo` projection — accepted under the repo's KL fidelity gate at
@@ -3810,7 +3810,7 @@ pub fn derive_inference_row_scales(
 /// * **`accuracy_bits` is pinned at the FLOOR**, `MIN_RSQRT_ACCURACY_BITS`, per
 ///   §2.4's second bullet — not at the tightest derivable value.
 ///   `rsqrt.rs:79-87` names the tighter statement and calls it "the remaining
-///   tightening, NOT implemented here"; it is `VERIFIER_BOUNDARY.md` finding #7
+///   tightening, NOT implemented here"; it is `archive:verifier-boundary` finding #7
 ///   and has its own gates.
 ///
 /// # NOT THE DEFAULT YET, and that is deliberate

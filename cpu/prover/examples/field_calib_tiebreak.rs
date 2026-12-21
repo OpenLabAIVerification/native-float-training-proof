@@ -58,7 +58,7 @@ fn cpu_now() -> f64 {
 
 // ---------------------------------------------------------------------------
 // arm 2: the plonky2-style reduction, a faithful Rust port of
-// full_zkp_training@5a96b5bc:cpu/scripts/m0_gpu/cpu_field_bench.c
+// archive:cpu_field_bench.c
 // (which itself mirrors cuda/goldilocks.cuh).
 // ---------------------------------------------------------------------------
 

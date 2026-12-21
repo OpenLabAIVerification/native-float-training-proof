@@ -11,7 +11,7 @@
 //!   cargo run --release --example stark_train_model_bench -- small   # synthetic smoke (L=2, tiny dims)
 //!
 //! The real-width run uses a pre-existing historical checkpoint. Its exporter is
-//! preserved at `full_zkp_training@5a96b5bc:cpu/python/export_llama.py`.
+//! preserved at `archive:export_llama.py`.
 //! The pinned CPU training quickstart prepares separate private inputs.
 //!
 //! # THIS BENCH IS PROVE-ONLY. It does not verify anything. (2026-08-04)
@@ -25,7 +25,7 @@
 //! FILE's `ark_std::test_rng()` and handed unchanged to both prove and verify,
 //! and its per-layer "verify params" were `&awit.rope_c`, `&awit.tables`,
 //! `&awit.mask`, `&mwit.table` — the prover's own witness. It validated no
-//! exponent and could not reject a malformed `lr`. See `VERIFIER_BOUNDARY.md`
+//! exponent and could not reject a malformed `lr`. See `archive:verifier-boundary`
 //! §3 and the tombstone in `src/stark/model/backward_ext.rs`.
 //!
 //! So the timing it printed measured a claim-reducer, not a verification, and
@@ -390,7 +390,7 @@ fn main() {
     if args.iter().any(|a| a == "noverify") {
         eprintln!(
             "note: `noverify` is a no-op — this bench is prove-only since the host whole-step \
-             verifier was deleted (VERIFIER_BOUNDARY.md 3)."
+             verifier was deleted (archive:verifier-boundary 3)."
         );
     }
     profile::set_enabled(true);
@@ -1163,7 +1163,7 @@ fn main() {
     println!(
         "  VERIFY                    (none) -- this bench is PROVE-ONLY. The host whole-step\n\
          \x20                           \"verifier\" was deleted (it never read its PCS; see\n\
-         \x20                           VERIFIER_BOUNDARY.md 3). Sound whole-step verify lives in\n\
+         \x20                           archive:verifier-boundary 3). Sound whole-step verify lives in\n\
          \x20                           examples/resident_sound_train_bench.rs."
     );
 

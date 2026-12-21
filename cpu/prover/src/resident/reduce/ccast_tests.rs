@@ -421,7 +421,7 @@ fn site_2_the_operand_edge_scale_composes_outside_design_l() {
 /// **THE FIXTURE THE CEILING REFUSED.** A `mlp.h`-shaped buffer whose widest
 /// element is `2^16` — `2^7` further over fp8's max than the layer-1 outlier
 /// that measured `h_op_frac` 40 on the real checkpoint
-/// (`full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md` §1). It proves and verifies
+/// (`archive:private-weights-l16-ceiling` §1). It proves and verifies
 /// on the committed arm; before `committed_cast_lean::fp8_row_halfulp` it was
 /// not a provable site at all, because `COMMITTED_CAST_FRAC_MAX` was 40 and this
 /// buffer's operand frac is 43.
@@ -433,7 +433,7 @@ fn site_2_the_operand_edge_scale_composes_outside_design_l() {
 /// * `h_op_frac` is `scale::operand_frac` of the buffer's OWN widest mantissa,
 ///   also read off the edge — the same number `validate_exponents` recomputes;
 /// * the decision is `committed_h_refusal`, the one predicate the prover, its
-///   post-forward backstop and `full_zkp_training@12c5badc:examples/hfrac_preflight.rs` all share.
+///   post-forward backstop and `archive:hfrac_preflight.rs` all share.
 ///
 /// What IS chosen is the outlier's size, and it is chosen to land strictly above
 /// 40 — the assertion says so rather than the comment.

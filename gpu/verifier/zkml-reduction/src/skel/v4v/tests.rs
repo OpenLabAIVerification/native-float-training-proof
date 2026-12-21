@@ -803,7 +803,7 @@ fn e1_builders_agree_on_honest_groups() {
 
 pub(super) fn kat(name: &str) -> (String, Vec<u8>) {
     let dir = std::env::var("RPCS_KAT_DIR")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../experiments/wp/S2/RPCS/kat").into());
+        .expect("set RPCS_KAT_DIR to the external test vector directory");
     let txt = std::fs::read_to_string(format!("{dir}/{name}.txt")).unwrap_or_else(|e| panic!("{dir}/{name}.txt: {e}"));
     let bin = std::fs::read(format!("{dir}/{name}.bin")).unwrap_or_else(|e| panic!("{dir}/{name}.bin: {e}"));
     (txt, bin)
@@ -972,14 +972,14 @@ impl FsChain for Scripted {
 /// the REFUSE cases by name. The chain is this crate's (spec 2.2 init with
 /// the KAT label); if its squeezes differ from the KAT's, the test fails.
 #[test]
-#[ignore = "needs D1's KAT (D1_B1_KAT or R/experiments/wp/S2/D1/kat_b1_v1.txt)"]
+#[ignore = "needs D1's KAT (D1_B1_KAT)"]
 fn b1_kat_bytes_through_the_d2_verifier() {
     use crate::fasr_next::b1::{screen_hfrac_range, verify_b1_ds, B1DsProof, B1Stmt};
     use crate::fasr_next::field::{ChallengeField, B};
     use crate::fasr_next::site;
     type C = crate::goldilocks::Ext;
     let path = std::env::var("D1_B1_KAT")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../experiments/wp/S2/D1/kat_b1_v1.txt").into());
+        .expect("set D1_B1_KAT to the external test vector file");
     let txt = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let k = C::DEGREE;
     let ce = |s: &str| -> C {
@@ -1258,7 +1258,7 @@ fn slot_map_matches_the_spec_figures() {
 #[ignore = "needs the RPCS layout KATs (RPCS_KAT_DIR)"]
 fn slot_map_matches_the_rpcs_layout_kats() {
     let dir = std::env::var("RPCS_KAT_DIR")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../experiments/wp/S2/RPCS/kat").into());
+        .expect("set RPCS_KAT_DIR to the external test vector directory");
     for (file, s, l) in [("c2p_kat_end_layout_v1.txt", 4096, 16), ("c2p_kat_end_layout_pe128x1_v1.txt", 128, 1), ("c2p_kat_end_layout_pe128x16_v1.txt", 128, 16)] {
         let txt = std::fs::read_to_string(format!("{dir}/{file}")).unwrap();
         let kat: Vec<Slot> = txt
@@ -1284,14 +1284,14 @@ fn slot_map_matches_the_rpcs_layout_kats() {
 /// forgeries; the final atom names equal [`mlph::HEAD_ATOMS`], the limbs,
 /// [`mlph::BLOCK_ATOMS`].
 #[test]
-#[ignore = "needs D1's KAT (D1_MLPH_KAT or R/experiments/wp/S2/D1/kat_mlph_v4_v1.txt)"]
+#[ignore = "needs D1's KAT (D1_MLPH_KAT)"]
 fn mlph_v4_ds_kat_bytes() {
     use crate::fasr_next::field::{ChallengeField, B};
     use crate::fasr_next::site;
     use mlph::{limbs_per_leg, verify_mlph_v4_ds, MlphV4Proof, MlphV4Stmt, BLOCK_ATOMS, HEAD_ATOMS};
     type C = crate::goldilocks::Ext;
     let path = std::env::var("D1_MLPH_KAT")
-        .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../experiments/wp/S2/D1/kat_mlph_v4_v1.txt").into());
+        .expect("set D1_MLPH_KAT to the external test vector file");
     let txt = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let ce = |s: &str| -> C {
         let c: Vec<B> = s.split(':').map(|h| B::from(u64::from_str_radix(h.trim_start_matches("0x"), 16).unwrap())).collect();

@@ -301,6 +301,7 @@ pub fn backward_reference_from_dirs(
             silu: view("mlp.silu")?,
             silu_p: view("mlp.silu_derivative")?,
             h_op: view("mlp.down_operand")?,
+            h_s: forward.frac(&format!("{prefix}.mlp.down_operand"))?,
             h_shift: forward.shift(&format!("{prefix}.mlp.down_shift"))?,
             rope_c: &rope_c,
             rope_s: &rope_s,

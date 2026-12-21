@@ -4,10 +4,10 @@
 //!
 //! `ModelSoundProof::attn_r` / `mlp_rf` / `final_rf` publish `(2L+1)·S` RMSNorm
 //! row scales in PLAINTEXT — **1.031 MiB/proof at the reference shape**
-//! (`resident/model/sound.rs:92-93`). Layer 0's are
+//! (`zkml-reduction/src/resident/model/sound.rs:336`). Layer 0's are
 //! `r_i = round(2^k / rms(E[ids[i]])) | 1`: a function of the token at position
 //! `i` ALONE, reproducible bit-exactly from the public embedding table. That is
-//! channel (a) of `docs/findings/private-prompt.md` — an exact, free,
+//! channel (a) of `src/activation_leak.rs` — an exact, free,
 //! per-position BUCKET oracle worth `t + log2(R−1)` bits, MEASURED surviving all
 //! six committed arms AND `ZKML_HIDE=x0,weights`
 //! (`zkml_proto::activation_leak::tests::prompt_recovery_a_the_row_scales_survive_every_arm_and_hiding`).

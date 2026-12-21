@@ -122,7 +122,7 @@ pub mod scale;
 // Data-shard binding (CODESIGN_ARCHITECTURE.md §11-B(iii)); see DATA_SHARD_BINDING.md.
 pub mod shard_bind;
 // The RUN-LEVEL verifier: published anchors, step indices, the cross-step chain
-// and the dataset binding. See TRAINING_STATEMENT.md.
+// and the dataset binding. See archive:training-statement.
 pub mod train_run;
 // The byte form of a run: what `zkml_train_run_prove` publishes and
 // `zkml_verify_train_run` reads in a separate process. See CHAINED_RUN_ARTEFACT.md.
@@ -149,7 +149,7 @@ mod verifier_twin_pins;
 #[cfg(test)]
 mod redteam_bf16;
 /// RED TEAM on the committed wide-exp's LOOKUP MULTIPLICITIES — the exp
-/// histogram. See `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md`.
+/// histogram. See `archive:exp-histogram-channel`.
 #[cfg(test)]
 mod redteam_exphist;
 /// RED TEAM on the SHARED-α wide-exp arm — α's binding set, the union bound and

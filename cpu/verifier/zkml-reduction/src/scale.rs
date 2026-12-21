@@ -246,7 +246,7 @@ pub fn quantized_frac<T: Dyadic>(v: &[T]) -> Frac {
 ///
 /// So the opt-in is per-format, and today it is FP8 alone — which is the format
 /// all of `hst.fp8_frac` is in, and the reason that leaf went from 29.64 s to
-/// 0.02 s on the box (`full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md`
+/// 0.02 s on the box (`archive:fp8-frac-the-next-lever-2026-09-23`
 /// §9.8). FP8 is sound for every `u8` in
 /// `exp`, not only the nominal `0..=15`: `Fp8::dyadic` yields `k = -BIAS - 2 =
 /// -9` when `exp == 0` and `k = exp - BIAS - 3` otherwise, so `(-k)_+` is at
@@ -1460,8 +1460,8 @@ pub const HEADROOM_WARN_BITS: u32 = 4;
 /// [`HEADROOM_WARN_BITS`] of the budget printed, and every later site —
 /// including one with a strictly TIGHTER margin — was silenced for the run's
 /// lifetime. That matters because
-/// `full_zkp_training@0c011b4f:scripts/real_checkpoint_preflight.sh:85-86` and
-/// `full_zkp_training@5a96b5bc:cpu/scripts/box_session_v2.sh:392-394` both read the presence/absence of a
+/// `archive:real_checkpoint_preflight.sh:85-86` and
+/// `archive:box_session_v2.sh:392-394` both read the presence/absence of a
 /// `[DYADIC]` line as *the* budget signal ("a `[DYADIC]` line means
 /// `scale::check_headroom` thinks the margin is nearly gone and names the next
 /// lever") — and absence of a SECOND line meant nothing at all.
@@ -2367,7 +2367,7 @@ mod tests {
     /// [`format_max`], so a scan may stop the moment it sees a `9` (measured on
     /// the real 1B checkpoint: every one of the 1280 attention weight tensors
     /// reduces to 9, first attained at element 327 of 131 072 on average — see
-    /// `full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md`).
+    /// `archive:fp8-frac-the-next-lever-2026-09-23`).
     ///
     /// MUTATION CHECK: drop the `m != 0` guard in `quantized_frac` and `+0`/`−0`
     /// score 9 instead of 0; use `mantissa` in the normal branch and the closed

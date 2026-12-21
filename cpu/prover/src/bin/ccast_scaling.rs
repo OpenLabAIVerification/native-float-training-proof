@@ -349,7 +349,7 @@ fn rho_bench(lo: usize, hi: usize, reps: usize) {
     let threads = rayon::current_num_threads();
     // `ZKML_RHO_FRAC`, default 10 = the DIRECT regime (`f + 6 <= range_bits = 16`),
     // which is what every ρ in `JOINT_COST_TABLE.md` §9 and every κ in
-    // `full_zkp_training@8ce4b36f:cpu/docs/archive/KAPPA_SPIKE.md` §10 was taken at.
+    // `archive:kappa-spike` §10 was taken at.
     //
     // It is a knob because 10 IS NOT A PRODUCTION FRAC
     // (`COMMITTED_CAST_BUILD.md` §8): the real checkpoint's phase-1 cast sites

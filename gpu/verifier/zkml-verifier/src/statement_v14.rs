@@ -2,8 +2,7 @@
 //! `MR14` and `BR14`, and the refusals that come with the version.
 //!
 //! Versions 2 and 3 are not touched: nothing here runs below version 4. The
-//! layouts follow 11.1 and are proposals until the KAT files confirm them
-//! (`experiments/wp/S2/ST/kat/`). Every integer is little-endian.
+//! layouts follow 11.1 and are proposals until the KAT files confirm them. Every integer is little-endian.
 //!
 //! `SB14` = `SB13` with row 1 = `FASRSB14`, row 2 = `0x04`, a row 12, the
 //! layer design byte (`0x18`), after row 11, and a row 13, `n_g` (u16, layers
@@ -241,7 +240,7 @@ pub enum Refusal14 {
     WeightHash,
 }
 
-/// Retired for new proofs (Deepak, 9 Nov); v1.4.4 draft S-V, 11.1.
+/// Retired for new proofs (9 Nov); v1.4.4 draft S-V, 11.1.
 pub const NAME_V2_RETIRED: &str = "statement version 2 retired for new proofs";
 pub const NAME_SILU_ARM: &str = "SiLU arm mismatch";
 pub const NAME_PORT_LIGERO: &str = "port Ligero at statement version 4";

@@ -72,7 +72,7 @@ use crate::goldilocks::eq_weights;
 /// Magnitude budget of [`faithful_silu_spec`]'s dyadic decode. `< 64` is
 /// asserted so it cannot silently become the total predicate
 /// `wide::decompose_exact_dyadic` degenerates into over a 64-bit field (the
-/// `SOUNDNESS.md` field-swap class; see `stark::attn::base::ATTN_EXP_MAG_BITS`).
+/// `archive:soundness` field-swap class; see `stark::attn::base::ATTN_EXP_MAG_BITS`).
 ///
 // **MOVED to `zkml_reduction::stark::mlp::base`** — THE SiLU DERIVATION, and the
 // FOURTH instance of TCB_SPLIT_MAP.md §8.3: three of `stark::mlp::backward_ext`'s

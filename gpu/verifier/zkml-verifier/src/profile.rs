@@ -21,17 +21,10 @@
 //! disagrees with the reader's flag); nothing catches the operator who meant
 //! "private" and typed fourteen of fifteen.
 //!
-//! Pierre's ask, and the shape of the answer:
-//!
-//! > have multiple "modules" of the stack: one for open-weight proof and one
-//! > for private-weight proof, such that open weight does not pay a useless
-//! > privacy cost.
-//!
-//! So: **a profile supplies DEFAULTS for the whole bundle, and an explicitly
-//! set individual flag still wins.** Measurement needs the individual flags —
-//! every `DISCHARGE_FLOOR.md` A/B is one family moved against a fixed rest —
-//! but a run whose effective bundle is not exactly a named profile is not a
-//! profile run, and says so on its own stdout
+//! Open-weight proofs avoid the cost of hiding weights. Each privacy profile
+//! supplies defaults for its entire bundle. Explicit flags override those
+//! defaults so a measurement can vary one flag at a time. If the effective
+//! settings do not match a named profile, the run reports this on stdout
 //! (`zkml_reduction::privacy_profile::print_profile_line`).
 //!
 //! # Why the table lives HERE, in the boundary crate
@@ -245,17 +238,17 @@ impl Profile {
     /// already on.
     ///
     /// **`ZKML_WEXP_FUSED` is in every PRIVATE bundle since 2026-09-23**
-    /// (Pierre's decision; `docs/findings/redteam-fused-shared-alpha-2026-09-23.md`).
+    /// Historical measurements (unsourced: the original reports are outside this release).
     /// At L=16 seq 32 `private-weights` on the real 1B it made the `.zkp` 3.26x
     /// SMALLER and the out-of-process verify 5.46x FASTER (`VERIFIED … BOUND`),
     /// for 1.3 GiB MORE prover peak; eleven attacks found no hole and the
     /// family's proof-level union bound IMPROVES by 4.3 bits. It needs
     /// `ZKML_COMMITTED_WIDE_EXP=1`, which every private bundle sets. Its
     /// companion `ZKML_HIDE=activations` JOINED every private bundle on
-    /// 2026-10-02 (issue #99) as the statement bit `HidingPolicy::ACTIVATIONS`:
+    /// 2026-10-02 as the statement bit `HidingPolicy::ACTIVATIONS`:
     /// `[M]` +22.6…+59.2 ms of commit+open per causal block at the reference
     /// widths, projected +0.4…1.0 % of PROVE and +1.9 % of the `.zkp` at
-    /// `1×4096×16` (`docs/findings/activation-hiding-2026-10-02.md` §3).
+    /// `1×4096×16`.
     ///
     /// **`ZKML_COMMITTED_LOGIT_ROW` is in BOTH private bundles because the
     /// channel it closes is the biggest one left on a closed-weights run**
@@ -461,11 +454,10 @@ mod tests {
         );
     }
 
-    /// **EVERY PRIVATE BUNDLE FUSES THE WIDE-EXP OPENINGS, AND `open` DOES NOT**
-    /// (Pierre, 2026-09-23). `open` must stay flag-off so its `.zkp` stays
-    /// byte-identical; a private bundle without it ships 3.26x the bytes for
-    /// nothing. The fused arm panics without the committed wide-exp, so the
-    /// bundle must set that too.
+    /// Since 2026-09-23 every private bundle fuses the wide-exp openings.
+    /// The fused path requires committed wide-exp and reduced the measured
+    /// proof size by a factor of 3.26. The open profile keeps fusion disabled
+    /// to preserve its exact `.zkp` bytes.
     #[test]
     fn every_private_bundle_fuses_the_wide_exp_openings() {
         assert_eq!(Profile::Open.default_for("ZKML_WEXP_FUSED"), "");

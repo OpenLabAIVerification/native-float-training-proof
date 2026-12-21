@@ -2,7 +2,7 @@
 //! BIT-IDENTICAL to the spelling it replaced, on every input.**
 //!
 //! `scale::quantized_frac` gained two things
-//! (`full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md` §5.2):
+//! (`archive:fp8-frac-the-next-lever-2026-09-23` §5.2):
 //!
 //! * **B**, an early exit the moment the scan attains the format's ceiling, and
 //! * **C**, a chunked parallel arm in place of `par_iter`'s split-to-the-leaf.

@@ -13,7 +13,7 @@
 //! `quantize` clamps to the representable range. Round-to-nearest matches
 //! `torch.bfloat16` rounding, so the Rust proven stream reproduces the
 //! historical `--mode mixed` simulation at
-//! `full_zkp_training@5a96b5bc:cpu/python/fp8_sim.py`.
+//! `archive:fp8_sim.py`.
 
 use crate::dyadic::Dyadic;
 use ark_ff::PrimeField;

@@ -93,7 +93,7 @@
 //! absorbed by `Transcript::absorb_u64s` → `absorb_records`, i.e. one SERIAL
 //! streaming SHA-256 over the concatenated byte image (`transcript.rs`). It is
 //! not a chunk tree. The 144 GB/s GPU SHA-256 primitive
-//! (`full_zkp_training@8ce4b36f:cpu/docs/archive/M0_GPU.md:104`, `cuda/keccak_merkle.cu`'s `sha256_chunk_kernel`)
+//! (`archive:m0-gpu:104`, `cuda/keccak_merkle.cu`'s `sha256_chunk_kernel`)
 //! computes a flat list of INDEPENDENT per-chunk digests, framed host-side under
 //! `zkml.cast-reveal-sha256-tree.v2` — a different digest of the same bytes.
 //! Pointing it at this absorb would move `rho` and every downstream challenge in
@@ -406,7 +406,7 @@ pub fn prove_wide_exp_block_ext(
     // every shape that matters and the CPU fold is what runs below it.
     //
     // THE ARM IS IN THE KEY, because it cannot be in a `Probe`. The audit
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/gpu-residency-audit-2026-09-22.md` §2) named this the only
+    // (`archive:gpu-residency-audit-2026-09-22` §2) named this the only
     // leaf that is DECLARED device-eligible and whose outcome a box run cannot
     // observe — 17.30 s over 2048 calls at L=16 attributed to no arm. The reason
     // for having no probe is still the right one (see above), so the split goes

@@ -4,7 +4,7 @@
 //! The argument, the wire format, the verifier and the chain walk are all in
 //! `zkml_reduction::commitment_link` — read that module first; this file is the
 //! six lines an owner runs to produce one. The split is the
-//! `VERIFIER_BOUNDARY` / `TCB_SPLIT_MAP` rule: anything the AUDITOR executes
+//! `archive:verifier-boundary` / `TCB_SPLIT_MAP` rule: anything the AUDITOR executes
 //! lives in the auditor's crate, and what stays here is the part that needs a
 //! prover state, which is the one object the auditor's crate cannot name.
 //!

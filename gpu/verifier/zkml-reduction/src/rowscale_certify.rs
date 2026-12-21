@@ -53,7 +53,7 @@ pub struct RowScaleCertProof {
 /// `Σ_r eq(τ_a,r)·sum_sq_r = <the sum-check's own answer>` — one linear equation
 /// in `rows` unknowns, trivially satisfiable, and it would carry a forged row
 /// scale with it. Same shape as the `stark::requant_ext` / `stark::wide_exp_ext`
-/// reveal-after-the-point defects (`SOUNDNESS.md` 2026-07-25), and the reason the
+/// reveal-after-the-point defects (`archive:soundness` 2026-07-25), and the reason the
 /// repo treats transcript order as a DISCIPLINE rather than a check: it cannot be
 /// gated from inside a fixture, only obeyed and reviewed. Registered here so a
 /// sweep does not re-report it as an unexplained survivor.
@@ -237,7 +237,7 @@ pub fn rowscale_cert_version() -> u32 {
 /// every grid from `target_bits = 10` up clears with margin — rather than at the
 /// tightest derivable value. `rsqrt.rs:79-87` names the tighter statement
 /// (`accuracy_bits >= r_frac − ⌈log2(√s)⌉`) and calls it "the remaining
-/// tightening, NOT implemented here"; it is `VERIFIER_BOUNDARY.md` finding #7
+/// tightening, NOT implemented here"; it is `archive:verifier-boundary` finding #7
 /// and has its own gates. Do not attempt it inside break #3.
 pub const CERT_ACCURACY_BITS: u32 = crate::rsqrt::MIN_RSQRT_ACCURACY_BITS;
 

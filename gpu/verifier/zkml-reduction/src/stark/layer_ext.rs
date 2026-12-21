@@ -6,7 +6,7 @@
 //! out-edge. It belongs on this side of the line by its nature rather than by
 //! its call graph: `canonical_attn_exp` is a public, deterministic function of
 //! the (masked) scaled scores ALONE, so the softmax table is DERIVED rather than
-//! read off the proof. That is the same defect class as VERIFIER_BOUNDARY.md
+//! read off the proof. That is the same defect class as archive:verifier-boundary
 //! §5.4's findings #5/#6/#9 (a constant-42 "SiLU" verified) and TCB_SPLIT_MAP.md
 //! §6.1's `silu_table` — and here it is already closed, which is exactly why the
 //! derivation has to be in the auditor's TCB and not in the prover's crate.

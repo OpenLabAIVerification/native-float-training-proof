@@ -1,4 +1,4 @@
-> Historical design record (30 Nov 2026; Stage C step composition and checkpoint handoff design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). References to `sprint_tree/` map to `prover/`, and `PLAN` / `D*` tags are internal sprint references.
+> Historical design record (30 Nov 2026; Stage C step composition and checkpoint handoff design record). The built code in `../../prover/` uses design `0xF9`/`0xB9` (single `MR14`, declared weight fractions, `BR14 (25, 3)`). Source paths refer to the historical checkout. `PLAN` and `D*` identify design decisions from that period.
 
 ---
 id: tv-stage-c-adamw-composition-spec
@@ -8,15 +8,15 @@ date: 2026-11-30
 version: "1.0"
 status: "draft for red-team review; implementation starts when Stage B.2 freezes"
 predecessors:
-  - "sprint_tree/TV_M1_SPRINT_SPEC.md"
-  - "sprint_tree/TV_STAGE_B2_CHAINING_SPEC.md"
-  - "sprint_tree/TV_STAGE_B2_VERIFIER_NEON_REDTEAM.md"
-  - "sprint_tree/TV_STAGE_B2_PROVER_OPUS_REDTEAM.md"
+  - "M1 specification (archived)"
+  - "b2_backward_chaining.md"
+  - "Stage B.2 verifier review (archived)"
+  - "Stage B.2 prover review (archived)"
 ---
 
 # Stage C: A10 + A9 in the composed M1 step, and the OR14 handoff
 
-Labels: [M] is a path:line in this tree or a ledger row of record. [D] is arithmetic on the numbers given. [E] is the method. [I] is a design estimate, a planning count, or a fact from a source outside this tree. No time estimate appears here: the AGENTS rule needs the item list, the census and a composed run first. G7 in section 7 produces the time numbers.
+Labels: [M] is a path:line in this tree or a ledger row of record. [D] is arithmetic on the numbers given. [E] is the method. [I] is a design estimate, a planning count, or a fact from a source outside this tree. Timing estimates require the item list, the census and a composed run. G7 in section 7 specifies the timing measurements.
 
 ## 0. Bottom line
 
@@ -266,7 +266,7 @@ Stage C reads only the Oracle-6 `g_*` slots and Oracle 5, so it runs in parallel
 | Head `ce_probs` and `normed_final` not tied to the forward | [M `m1_bwd_section.rs:451-460`] | Tie `normed_final` to the forward head's unembed claim; prove `ce_probs` from the forward exp table and `ce_denom` | the claim count only |
 | `fwd_gain_final` forces `normed_final == normed_final x final_norm` | [M `TV_STAGE_B2_VERIFIER_NEON_REDTEAM.md:241`] | The exact gain VJP. It breaks after 1 AdamW step (gains no longer 1). | **M2 step 2** |
 | Head RMSNorm VJP wrong (sign, `1/d`, power of `rf`, `2^k`) | [M `TV_STAGE_B2_PROVER_OPUS_REDTEAM.md:104-117`] | `c3 = Prod(rowscale_vec_2L, drms_dot_2L)`, multipliers `2^-k` and `-2^-k inv_d` (`bwd_engine.rs:704-719`, `bwd_graph.rs:291-296`), plus a CPU fixture test | every `g_*` value |
-| `prove_uspec_masked` on CPU, 15.7 s (target under 2 s) | [M `bwd_engine.rs:2092`]; 15.7 s [I, parent brief, no log in tree] | GPU twin `uspec_gpu.rs` plus `uspec_masked.cu`. The CPU version stays as the reference. Transcript byte-equal on the same seed. Add the missing `claim` self-check (N-5) [M `..._OPUS_REDTEAM.md:239`] | speed only |
+| `prove_uspec_masked` on CPU, 15.7 s (target under 2 s) | [M `bwd_engine.rs:2092`]; 15.7 s [I, design estimate, no log in tree] | GPU twin `uspec_gpu.rs` plus `uspec_masked.cu`. The CPU version stays as the reference. Transcript byte-equal on the same seed. Add the missing `claim` self-check (N-5) [M `..._OPUS_REDTEAM.md:239`] | speed only |
 
 ## 6. Lanes and file ownership
 
@@ -319,7 +319,7 @@ The `OptMutant` enum (test-support) lives in `opt_section.rs` (C-1). C-3 uses it
 
 ### 7.2 Gates
 
-All gates run on an sm_90 box. A box needs Deepak's word. No cargo or nvcc runs on the Mac. Each gate needs a nonzero checked count and a positive control that fails.
+All gates run on an sm_90 box. Each gate needs a nonzero checked count and a positive control that fails.
 
 1. **G1 Phase 0:** `cargo test -p zkml-reduction --features field_k3,stmt_dev,test-support`. It covers the R64 constraints on 8,448 CPU vectors with 0 violations, and each of the 7 RNE mutants violating at least 1 constraint. It also covers geometry asserts (132, 113,246,208, the shapes), the transpose and cast-in KATs, the hyper KAT at t = 1, 2 and 7, and `opt_space` disjointness with the space-2 control.
 2. **G2 GPU twin:** the R64 chunks 0, 131 and the tail are byte-equal to `opt_ref.rs`. `--strict` SASS taint is 0/0/0/0/0/0/0 on the changed and new kernels, including the multiplicity histogram (K-C4). compute-sanitizer reports 0 errors. The CUDA API trace shows 0 D2H copies of `Class::Secret` buffers, `c` included.
@@ -361,13 +361,13 @@ M2 adds a 10th: the 2-opening state commitment (TV-C11, R-b7, inheriting G-j, G-
 - **K-C4:** the RG multiplicity histogram on secret limbs passes `--strict` SASS taint by the fasr forward's multiplicity method. Kill: a sort-based oblivious histogram.
 - **R-b7:** OR14 pads at 2^19 per row cover 2 openings by count. The theorem stays open (TV-C11). The fallback is a joint opening (option a).
 
-## Decisions needed from you
+## Design options and recommendations
 
 | Id | Context | Options | Recommendation and why |
 |---|---|---|---|
 | C-D1 | Where A11 runs | (a) consumer side: each step proves `MR14_t = A11(OR14_t)`; (b) producer side: step t exports `MR14_{t+1}` | (a). Only 1 root is opened by 2 proofs, step 1 has no gap, and no oracle is added. `adamw_mr_next` becomes `or14_out`. |
 | C-D2 | The A10 declared sum order | (a) a binary tree per tensor plus a 74-leaf tree; (b) keep the chain of 1,024 per block | (a). The wiring is 2-term LinClaims with value 0, with no new shift argument. No proof has used (b) yet. |
-| C-D3 | The cap per chunk oracle | (a) 2^27: 132 openings; (b) 2^28: 66 openings, about 16,672 MiB per chunk [D on I] | (a) for M1, because it matches the brief. Revisit after G7, because (b) halves the openings at the same commit volume. |
+| C-D3 | The cap per chunk oracle | (a) 2^27: 132 openings; (b) 2^28: 66 openings, about 16,672 MiB per chunk [D on I] | (a) for the initial M1 design. Revisit after G7 because (b) halves the openings at the same commit volume. |
 | C-D4 | The bias-correction words | (a) an exact FP32 RNE chain; (b) keep `f64::powi` | (a). It is reproducible on every host. The 2 rules agree at t = 1; from t = 2 they can differ by 1 ulp. |
 | C-D5 | A fresh optimizer at the start | (a) prove `m_1 = v_1 = 0` with zero claims; (b) leave it open | (a). The fact is public and leaks nothing. |
 | C-D6 | A lean record after M2 | (a) R32 (no auxiliary waste, per-type packing); (b) keep R64 | (a) after G7, because it is the main lever on commit volume (25.6x the forward). |

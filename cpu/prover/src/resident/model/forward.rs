@@ -206,7 +206,7 @@ pub(super) fn fp8_finest_frac(v: &[Fp8]) -> u32 {
     // not a kernel. **The 25.8% is PRE-FIX**, and the denominator did NOT fall:
     // hoisting was REFUTED and 45 056 is still the count. What fell is the cost
     // per call — 0.02 s / 0.0% of the wall on the box, 2026-09-24
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md` §9.1, §9.8).
+    // (`archive:fp8-frac-the-next-lever-2026-09-23` §9.1, §9.8).
     let _dp = crate::gpu_dispatch::Probe::new("hst.fp8_frac");
     crate::profile::timed("hst.fp8_frac", || crate::scale::quantized_frac(v).get())
 }
@@ -325,13 +325,13 @@ fn derive_perm(gate: &[B], table_len: usize, gate_frac: u32, gate_shift: i64) ->
 /// REQUANT DOMAIN LEVER (`REQUANT_REVEAL.md` §8): requant `av` at `S × d_head`
 /// instead of `U = av·Wo` at `S × d_model`.
 ///
-/// **DEFAULT ON since 2026-09-17 (F1 adopted, Pierre's product decision).** It
+/// **DEFAULT ON since 2026-09-17 (F1).** It
 /// is `d_model/d_head` = 32× fewer requant elements at real Llama-3.2-1B width,
 /// and it is a MODEL-ARITHMETIC change — rounding does not commute across the
 /// `Wo` projection — accepted under the repo's KL fidelity gate at
 /// **KL(U‖head) = 1.395e-2 nats** at the output position, L=16 seq 512, real
-/// width, argmax equal (`full_zkp_training@8ce4b36f:cpu/docs/findings/sequence-flat-attention.md` §7,
-/// `full_zkp_training@12c5badc:logs/headdomain_ab_2026-09-16.log`). The in-suite expression of that gate is
+/// width, argmax equal (`archive:sequence-flat-attention` §7,
+/// `archive:headdomain_ab_2026-09-16.log`). The in-suite expression of that gate is
 /// `resident::model::sound::tests::the_requant_domain_swap_is_under_the_kl_gate`.
 ///
 /// `ZKML_REQUANT_HEAD_DOMAIN=0` keeps the legacy `U`-domain arm. It is a
@@ -529,7 +529,7 @@ pub(super) fn attn_block_forward_resident(
     // 48 calls × 131 072 = 6.29 M element reads per layer, **100.7 M per
     // forward** at L=16 — single-threaded, inside the keyed `hst.fp8_frac` leaf,
     // and a function of the CHECKPOINT ALONE
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/gpu-forward-residency-plan-2026-09-23.md` §3.4).
+    // (`archive:gpu-forward-residency-plan-2026-09-23` §3.4).
     //
     // This is CODE MOTION, not a cache: there is no key to get wrong, nothing to
     // invalidate, and no way for one slice's reading to be served for another's

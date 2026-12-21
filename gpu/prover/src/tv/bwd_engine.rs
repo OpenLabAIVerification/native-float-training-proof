@@ -3969,7 +3969,11 @@ pub fn prove_chain_section(
         let ce_context = CeDenomContext { step: context, br14, head_roots: head.roots };
         let ce_denom = ce_context.masked_value(&ch0.denom, bridge.ce_denom_home()?).map_err(|r| err(r.why))?;
         let ce_claims = ce_context.claims(&head.layout, ce_denom).map_err(|r| err(r.why))?;
-        head_bridge.push(ce_claims.head);
+        let ce_head: [_; crate::tv::head_bwd_gpu::CE_HEAD_CLAIMS] = [
+            ce_claims.head,
+            ce_context.masked_row(&head.layout).map_err(|r| err(r.why))?,
+        ];
+        head_bridge.extend(ce_head);
         let mut loss_end = Vec::new();
         if let Some(ce_run) = ce_run {
             let ce_context = CeJoinContext { step: context, br14, head_roots: head.roots, ce_roots: ce_run.roots() };
@@ -4177,7 +4181,7 @@ pub fn prove_chain_section(
                     loss_numerators: None,
                     up_values: Some(up_values),
                     dgrad: Some(dgrad),
-                    forward_operands: Some(fwd_operands::ForwardOperandPayload { frac, values: forward_values, gate_codes: gate_values }),
+                    forward_operands: Some(fwd_operands::ForwardOperandPayload { legacy_frac: None, values: forward_values, gate_codes: gate_values }),
                     normed_operands: Some(normed_values),
                     b2_silu_prime: Some(b2_silu_prime),
                     gnf_a17: Some(gnf_a17.encode()?),

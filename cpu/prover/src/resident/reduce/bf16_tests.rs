@@ -2,7 +2,7 @@
 //!
 //! The twin of `resident::reduce::ccast_tests` for `committed_cast_lean::Alphabet::Bf16`,
 //! the arm `ZKML_COMMITTED_BF16=1` selects at the four residual-stream sites
-//! `full_zkp_training@8ce4b36f:cpu/docs/findings/functional-extraction.md` §1 enumerates (`attn.x2`, `mlp.xc`,
+//! `archive:functional-extraction` §1 enumerates (`attn.x2`, `mlp.xc`,
 //! `layer.x3`, `mlp.out`). Every gate here goes through the PRODUCTION entries
 //! `resident::reduce::cast_reduce_scaled` / `verify_cast_reduce_scaled` with
 //! `CastSite::CommittedEligible`, exactly as the four sites now do, so the

@@ -17,14 +17,14 @@
 //!   `r 2^14` in `[1, 2^24)`.
 //! - `n1`, `normed` from `n1_op`, `normed_edge.op`: E4M3 on `2^-9`, and
 //!   `op_frac = 9 + sigma`.
-//! - `q_rot`, `k_rot`, `v`, `av` from `q`, `k`, `v`, `av_norm`: the least
-//!   frac, the max over layers.
+//! - Nano `q_rot`, `k_rot` and `v` use the E4M3 fraction 9. Nano `av`
+//!   uses the maximum forward `avn` over the eight layers.
 //! - `v_exp` from `exp`, `denom_field`: on `out_frac_bits`, causal, the
 //!   row sums equal to `D`.
 //! - `up`: on `fr.up - sigma`, with `fr.up = fr.normed + leaf(w_up)`.
 //! - `silu`, `silu_p` from `silu` and the public SiLU' table: E4M3.
-//! - `h_op`: `g.h = -(f + operand_shift)`, 1 `g.h` for every layer, so a
-//!   layer on a finer grid than the max must still fit `2^24` (else refused).
+//! - Nano `h_op` uses the maximum `h_s + operand_shift` across layers,
+//!   floored at zero. The extracted integer must still fit `2^24`.
 //! - `rope_cos`, `rope_sin` from `rope_c`, `rope_s`: `Adjacent`, the same
 //!   in every layer.
 //! - `normed_final` from `fv.normed` on `F = x_final_frac + final_rf_frac`.
@@ -114,6 +114,8 @@ pub struct HostLayer<'a> {
     /// The `Wd` operand `[s, f]`, denoting `h 2^h_shift`.
     pub h_op: &'a [B],
     pub h_shift: i32,
+    /// Forward block-descaled down operand grid, including the block spread.
+    pub h_s: u32,
     /// `[s, dh]`: `x_rot[j] = x[j] c[j] + x[j ^ 1] s[j]`.
     pub rope_c: &'a [B],
     pub rope_s: &'a [B],
@@ -342,22 +344,33 @@ pub fn fwd_witness_from_host(h: &HostFwd<'_>, m: &HostMasters<'_>, leaf_fracs: &
     fn all<'a>(ls: &[HostLayer<'a>], pick: for<'b> fn(&'b HostLayer<'a>) -> &'b [&'a [B]]) -> Vec<&'a [B]> {
         ls.iter().flat_map(|hl| pick(hl).iter().copied()).collect()
     }
-    let fq = least_frac(&all(&h.layers, |hl| &hl.q[..]), 24, "q")?;
-    let fk = least_frac(&all(&h.layers, |hl| &hl.k[..]), 24, "k")?;
-    let fv = least_frac(&all(&h.layers, |hl| &hl.v[..]), 24, "v")?;
-    let fav = if h.layers.iter().all(|hl| hl.av_frac.is_some()) {
-        h.layers.iter().filter_map(|hl| hl.av_frac).max().unwrap_or(0)
+    let (fq, fk, fv, fav, g_h, h_spread) = if dims == Dims::NANO {
+        use zkml_reduction::tv::b3_forward_operands::{OperandLedger, nano_operand_fracs};
+        let rows: Vec<_> = h.layers.iter().map(|hl| OperandLedger {
+            h_shift: hl.h_shift, h_s: hl.h_s, avn: hl.av_frac,
+        }).collect();
+        let [down, av, q, k, v] = nano_operand_fracs(&rows).map_err(bad)?;
+        let spread = rows.iter().map(|l| i32::from(down) - l.h_shift - l.h_s as i32).max().unwrap_or(0);
+        (u32::from(q), u32::from(k), u32::from(v), u32::from(av), i32::from(down), spread)
     } else {
-        least_frac(&all(&h.layers, |hl| &hl.av[..]), 31, "av")?
+        // Small reference fixtures need not carry the Nano forward ledger.
+        let fq = least_frac(&all(&h.layers, |hl| &hl.q[..]), 24, "q")?;
+        let fk = least_frac(&all(&h.layers, |hl| &hl.k[..]), 24, "k")?;
+        let fv = least_frac(&all(&h.layers, |hl| &hl.v[..]), 24, "v")?;
+        let fav = if h.layers.iter().all(|hl| hl.av_frac.is_some()) {
+            h.layers.iter().filter_map(|hl| hl.av_frac).max().unwrap_or(0)
+        } else {
+            least_frac(&all(&h.layers, |hl| &hl.av[..]), 31, "av")?
+        };
+        let mut g_h = i32::MIN;
+        let mut h_lo = i32::MAX;
+        for (l, hl) in h.layers.iter().enumerate() {
+            let fl = least_frac(&[hl.h_op], 24, &format!("layer {l} h_op"))?;
+            g_h = g_h.max(fl as i32 + hl.h_shift);
+            h_lo = h_lo.min(fl as i32 + hl.h_shift);
+        }
+        (fq, fk, fv, fav, g_h, g_h - h_lo)
     };
-    let mut g_h = i32::MIN;
-    let mut h_lo = i32::MAX;
-    for (l, hl) in h.layers.iter().enumerate() {
-        let fl = least_frac(&[hl.h_op], 24, &format!("layer {l} h_op"))?;
-        g_h = g_h.max(fl as i32 + hl.h_shift);
-        h_lo = h_lo.min(fl as i32 + hl.h_shift);
-    }
-    let h_spread = g_h - h_lo;
     let (rope_cos, rope_sin, g_rope) = rope_tables(&h.layers)?;
     let mut lays = Vec::with_capacity(layers);
     let mut op_fracs = Vec::with_capacity(layers);
@@ -704,6 +717,7 @@ pub fn fwd_witness_from_0xb8_by(
                 silu: &g.silu,
                 silu_p: &g.silu_p,
                 h_op: &g.h_op,
+                h_s: cap.mlp.h_s,
                 h_shift,
                 rope_c: &ac.rope_c,
                 rope_s: &ac.rope_s,
@@ -775,6 +789,13 @@ mod tests {
     fn witness(dims: Dims) -> FwdWitness {
         let mut w = synth_fwd_witness_for(dims, SEED, Step::One, RecipeVer::V2_6).unwrap();
         w.loss_mask = vec![1; dims.s];
+        if dims == Dims::NANO {
+            // The Nano extractor reads the actual E4M3 grid, unlike the
+            // generic synthetic witness, which defaults to Q14 for all sites.
+            w.grids.q = -9;
+            w.grids.k = -9;
+            w.grids.v = -9;
+        }
         for l in 0..dims.layers {
             w.op_fracs[l].up = w.op_fracs[l].normed + w.leaf_fracs[7 * l + 5];
         }
@@ -804,7 +825,7 @@ mod tests {
         };
         for (l, lf) in w.layers.iter().enumerate() {
             let fr = w.op_fracs[l];
-            let h_shift = l as i32 - 1;
+            let h_shift = l as i32 - 2;
             let ef = 16 + (l as u32 % 3);
             e.x_pre.push([enc(&lf.x_pre_attn, 14), enc(&lf.x_pre_mlp, 14)]);
             e.r.push([enc(&lf.u_attn, 14), enc(&lf.u_mlp, 14)]);
@@ -844,7 +865,7 @@ mod tests {
                 exp_frac: e.exp_frac[l],
                 denom: refs(&e.den[l][..]),
                 av: refs(&e.av[l][..]),
-                av_frac: None,
+                av_frac: (w.dims == Dims::NANO).then_some((-w.grids.av) as u32),
                 x_pre_mlp: Some(&e.x_pre[l][1][..]),
                 mlp_r: &e.r[l][1],
                 normed_op: &e.ops[l][1],
@@ -854,6 +875,7 @@ mod tests {
                 silu: &e.mlp[l][1],
                 silu_p: &e.mlp[l][2],
                 h_op: &e.mlp[l][3],
+                h_s: u32::try_from(-w.grids.h - e.shifts[l][2]).unwrap(),
                 h_shift: e.shifts[l][2],
                 rope_c: &e.rope[0],
                 rope_s: &e.rope[1],

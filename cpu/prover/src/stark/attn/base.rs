@@ -51,7 +51,7 @@
 //!    only ever be instantiated at one field. It cannot: `verify_attention_inner`
 //!    is reached from `stark::block::verify_attention_block`, and BOTH are
 //!    instantiated at `Goldilocks` (Ligero) AND `ark_bn254::Fr` (Hyrax) in their
-//!    own tests, plus `Goldilocks` in `full_zkp_training@12c5badc:examples/stark_ext_spine_bench.rs`. A
+//!    own tests, plus `Goldilocks` in `archive:stark_ext_spine_bench.rs`. A
 //!    caller-side bind would leave whichever field the caller did not cover.
 //!  * *Deprecate as dead* — rejected. The path is only reached from tests and
 //!    that bench today (severity is LATENT, not live), but it is the WS1
@@ -64,7 +64,7 @@
 //!    integer arithmetic), and the budgets are stated against a constant that is
 //!    strictly under 64 — compile-time asserted — rather than against a
 //!    Goldilocks-specific one, so `decompose_exact_dyadic` never degenerates
-//!    into the total predicate the `SOUNDNESS.md` field-swap class is about.
+//!    into the total predicate the `archive:soundness` field-swap class is about.
 //!    The forgery closes at BOTH sizes (both gates run); the residual FIDELITY
 //!    weakness of a u64 budget in a 64-bit field is measured, not asserted away,
 //!    in `canonical_exp_budget_aliases_over_a_64_bit_field` and section 3b.

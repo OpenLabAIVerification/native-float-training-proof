@@ -1683,9 +1683,8 @@ mod tests {
         /// Total CPU seconds this PROCESS has burned (utime+stime over all
         /// threads, `/proc/self/stat` fields 14/15 in clock ticks).
         ///
-        /// Wall clock is useless here: this repo is worked by several agents at
-        /// once and the box sits at load ~30, so a wall-clock single-core rate
-        /// measures the scheduler, not the hash. CPU time does not care how
+        /// Under concurrent load (~30 in the original measurements), scheduling
+        /// delays distort wall-clock single-core rates. CPU time does not care how
         /// often the thread was descheduled, so `bytes / cpu_secs` is the real
         /// per-core rate, and `cpu_secs / n_threads` is the wall time the
         /// parallel form WOULD take on an idle box. Residual bias (all in the

@@ -820,7 +820,7 @@ fn the_fused_arm_round_trips_hides_and_refuses_the_other_arm() {
 /// the as-built arm `(private, acts) = (true, false)` against the fused hiding
 /// arm `(true, true)`, ALTERNATED in one process, min of 5, release. Bytes are
 /// the codec's (`part_bytes`). The `1×4096×16` projection is ×512 heads
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/activation-hiding-2026-10-02.md` §7).
+/// (`archive:activation-hiding-2026-10-02` §7).
 /// `#[ignore]`: timing, run ALONE with `--ignored --nocapture --test-threads=1`.
 #[test]
 #[ignore = "timing at the reference head, ~60 s: run ALONE with --ignored --nocapture --test-threads=1"]

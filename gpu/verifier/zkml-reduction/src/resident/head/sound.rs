@@ -625,7 +625,7 @@ pub struct SoundHeadProof {
     /// [`Self::u_final`] / [`Self::x_final_final`] on the norm sum-check.
     pub logits_final: E,
     /// **THE ROW-SCALE CERTIFICATE** (`BREAK3_RIDERS.md` rider 1), site 3 of 3 —
-    /// the head, which `SOUNDNESS.md:829-834` records as "the site everyone
+    /// the head, which `archive:soundness:829-834` records as "the site everyone
     /// forgets". `Some` exactly when `rowscale_cert_version() >= 1`.
     pub rowscale_cert: Option<crate::rowscale_certify::RowScaleCertProof>,
     /// **THE HEAD'S BATCH, and it did not exist before rider 1.**
@@ -898,7 +898,7 @@ pub fn verify_resident_head_sound_with_mode(
         crate::skel::full::port_refused(None, "head body, return at line 790");
         return None;
     }
-    // **THE HEAD'S ROW SCALE IS SCREENED** (`VERIFIER_BOUNDARY.md` finding #4,
+    // **THE HEAD'S ROW SCALE IS SCREENED** (`archive:verifier-boundary` finding #4,
     // the cheap half, closed 2026-08-04). `attn_r` has been through
     // `row_scales_are_positive_dyadics` since the `f3b33f0` free-diagonal fix, in
     // `public_params_match_specs`; `final_rf` had NO screen anywhere, only the
@@ -915,7 +915,7 @@ pub fn verify_resident_head_sound_with_mode(
     //
     // This does NOT certify `r = 1/sqrt(mean x^2)` — the inference forward still
     // carries no `sum_sq` reduction for `check_rsqrt_approx` (that reduction is
-    // scoped and priced in `SOUNDNESS.md`, 2026-08-04 §2-3: +73x per site,
+    // scoped and priced in `archive:soundness`, 2026-08-04 §2-3: +73x per site,
     // ~+9% prove at L=16). It refuses the DEGENERATE cases, which is exactly the
     // guarantee the other two sites already had, and closes the asymmetry.
     //

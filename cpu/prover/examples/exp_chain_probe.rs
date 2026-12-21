@@ -1,6 +1,6 @@
 //! **Does a HYBRID digit-chain reproduce `exp_fixed_from_delta` bit-exactly?**
 //!
-//! Scoping probe for `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-chain-lookup.md`. The committed wide-exp
+//! Scoping probe for `archive:exp-chain-lookup`. The committed wide-exp
 //! arm tabulates the whole rescale chain over its live range — ONE lookup into a
 //! `2^25 + 2^19` merged table per causal block (`committed_wide_exp.rs:16-26`).
 //! The alternative scoped there is to UN-merge it: tabulate only a PREFIX of the
@@ -14,7 +14,7 @@
 //!
 //! It deliberately does NOT time a prover: the column/slot counts that decide
 //! the design are already MEASURED at this shape
-//! (`full_zkp_training@8ce4b36f:cpu/docs/archive/WIDE_EXP_COSTING.md:370-377`), and the document's verdict turns on
+//! (`archive:wide-exp-costing:370-377`), and the document's verdict turns on
 //! those, not on a new timing.
 //!
 //! ```text

@@ -761,8 +761,8 @@ fn cap_margin_line_prints_from_both_provers_and_only_when_traced() {
     cap_sink::force(None);
 }
 
-/// GATE: the live-exp flush report — the review's ask, because a real
-/// checkpoint's attention sinks may flush harder at the 20-bit exp scale than
+/// Check the live-exp flush report. A real checkpoint's attention sinks
+/// may flush more often at the 20-bit exp scale than
 /// any fixture does. Both denominators are pinned, since conflating causally
 /// masked cells (structurally zero) with flushed ones would overstate the loss.
 #[test]
@@ -833,7 +833,7 @@ fn over_cap_fixture() -> (Vec<i128>, Vec<u128>, Vec<B>, u32, u32, EvalClaim<E>) 
 /// GATE: the uniqueness-cap panic must NAME ITS OWN CURE.
 ///
 /// The real Llama-3.2-1B checkpoint died on the bare inequality
-/// (`full_zkp_training@12c5badc:bench_logs/m0v3_box/10_gate_real_small.log`) and the message could say
+/// (`archive:10_gate_real_small.log`) and the message could say
 /// neither by how much nor which scale to move. This pins every load-bearing
 /// part of the replacement: the worst cell's numbers, the bit deficit, the
 /// scale decomposition, all three levers, and the counter-intuitive

@@ -275,9 +275,9 @@ only because it had a hard `== 2`. That is the design that worked.
    short by one file.
 
 **Historical acceptance tests:** The source-move probe at
-`full_zkp_training@5a96b5bc:cpu/scripts/tcb_move_a_file.sh` checked coverage
+`archive:tcb_move_a_file.sh` checked coverage
 across crates, nested directories and unclaimed source. The boundary probe at
-`full_zkp_training@5a96b5bc:cpu/scripts/tcb_bypass_probe.sh` recorded the
+`archive:tcb_bypass_probe.sh` recorded the
 before-and-after gate results.
 
 **Corollary — a gate that certifies X must be runnable by whoever trusts X.**

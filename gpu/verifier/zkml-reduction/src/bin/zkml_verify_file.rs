@@ -8,7 +8,7 @@
 //!
 //! # What this establishes, exactly
 //!
-//! `VERIFIER_BOUNDARY.md` §0.2 recorded the structural fact that framed the whole
+//! `archive:verifier-boundary` §0.2 recorded the structural fact that framed the whole
 //! inventory:
 //!
 //! > On the headline inference path there is no standalone verifier call site at

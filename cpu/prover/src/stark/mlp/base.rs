@@ -12,7 +12,7 @@
 //! The whole point of the STARK bet: sumcheck + the chained-op reduction are
 //! field/PCS-agnostic, so the SAME argument verifies under both backends. The
 //! tests assert that over BOTH Ligero/Goldilocks and Hyrax/BN254, and that both
-//! reject a tampered claim. `full_zkp_training@12c5badc:examples/stark_mlp_bench.rs` uses these to measure
+//! reject a tampered claim. `archive:stark_mlp_bench.rs` uses these to measure
 //! the per-projection crypto cost (commit + open) under each backend.
 //!
 //! # The SwiGLU SiLU table is prover-supplied, and is now BOUND (2026-07-27)
@@ -72,7 +72,7 @@ use crate::goldilocks::eq_weights;
 /// Magnitude budget of [`faithful_silu_spec`]'s dyadic decode. `< 64` is
 /// asserted so it cannot silently become the total predicate
 /// `wide::decompose_exact_dyadic` degenerates into over a 64-bit field (the
-/// `SOUNDNESS.md` field-swap class; see `stark::attn::base::ATTN_EXP_MAG_BITS`).
+/// `archive:soundness` field-swap class; see `stark::attn::base::ATTN_EXP_MAG_BITS`).
 ///
 // **MOVED to `zkml_reduction::stark::mlp::base`** — THE SiLU DERIVATION, and the
 // FOURTH instance of TCB_SPLIT_MAP.md §8.3: three of `stark::mlp::backward_ext`'s

@@ -7,7 +7,7 @@
 //!
 //! Its counterpart is `zkml_verify_file`, which reads that file and checks it in
 //! a SEPARATE PROCESS with no prover object anywhere. Together they are the
-//! executable form of the claim `VERIFIER_BOUNDARY.md` §6.2 could not make: the
+//! executable form of the claim `archive:verifier-boundary` §6.2 could not make: the
 //! boundary is byte-level, not merely type-level.
 //!
 //! There is a THIRD binary now, and it is the auditor's:

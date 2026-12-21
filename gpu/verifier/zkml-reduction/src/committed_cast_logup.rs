@@ -482,7 +482,8 @@ fn ext_key(x: E) -> [u64; 3] {
 /// `0 · anything`** — and the dense form paid a table-long `Vec<E>` (16 B per
 /// `E`, so 545 MB at `2^25 + 2^19`; DERIVED, not measured) and a batch
 /// inversion just as wide for them. MEASURED at that shape: 1.27 s/block → 4
-/// ms/block, prover AND verifier (`examples/cwexp_ab.rs`, `ZKML_PROFILE=1`).
+/// ms/block, prover AND verifier (`cwexp_ab`, `ZKML_PROFILE=1`).
+/// unsourced: the original benchmark is outside this release.
 ///
 /// One behaviour narrows, in the completeness direction only: `None` used to
 /// mean "α hit ANY table value", now it means "α hit a value some witness

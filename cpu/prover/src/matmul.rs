@@ -600,7 +600,7 @@ fn i128_to_field<F: PrimeField>(v: i128) -> F {
 /// FIELD engine, one Montgomery mul per MAC — even though every forward operand
 /// is on the small-integer grid and this engine is bit-identical there. MEASURED
 /// 4.755x over that leaf at L=4 seq 512 real 1B widths
-/// (`full_zkp_training@12c5badc:bench_logs/int8gemm_ab_L4/`), and 2.40-2.57x on the isolated projection
+/// (`archive:int8gemm_ab_L4`), and 2.40-2.57x on the isolated projection
 /// shapes with the `to_small_ints` scan charged (`examples/acc_width_probe.rs`,
 /// 6 threads, rows=128). Per shape the win runs 3.3-7.8x; it is SMALLEST on the
 /// 2^28-output unembed, and that was once read as 1.33x at L=1 seq 128, which is

@@ -1,7 +1,7 @@
 //! **The `sum_sq` reduction — the certificate the INFERENCE RMSNorm row scale
 //! has never had.**
 //!
-//! `VERIFIER_BOUNDARY.md` finding #4 and `SOUNDNESS.md` (2026-08-04) §1–§4. The
+//! `archive:verifier-boundary` finding #4 and `archive:soundness` (2026-08-04) §1–§4. The
 //! three inference row-scale vectors (`attn_r`, `mlp_rf`, `final_rf`) are
 //! FS-bound, arity-checked and — since 2026-08-04 — screened for positivity and
 //! dyadicity. Nothing anywhere establishes
@@ -34,7 +34,7 @@
 //!    Schwartz–Zippel at a fresh point pins the WHOLE revealed vector, not one
 //!    combination of it.
 //!
-//! # The one deviation from `SOUNDNESS.md` §2, and why it is a strengthening
+//! # The one deviation from `archive:soundness` §2, and why it is a strengthening
 //!
 //! §2's op list has the prover REVEAL `r_magnitude` alongside `sum_sq`, because
 //! that is what the training proof does (`DrmsNormMatrixProofExt::r_magnitude`).
@@ -78,7 +78,7 @@
 //! because RMSNorm normalizes the residual stream and not `d_ff`), 22-core
 //! laptop, mean of 20 after warmup:
 //!
-//! | | measured | `SOUNDNESS.md` §3's estimate |
+//! | | measured | `archive:soundness` §3's estimate |
 //! |---|---|---|
 //! | `rowscale_reduce` today | 0.343 ms | 0.24 ms |
 //! | certificate, steps 1–4 | **6.60 ms** | — |
@@ -396,7 +396,7 @@ mod tests {
             "the emitted x claim must be x's true MLE at the point, or the caller \
              cannot discharge it against the chain"
         );
-        // The reveal is what SOUNDNESS.md §3 costs it at: 8 B per row, and
+        // The reveal is what archive:soundness §3 costs it at: 8 B per row, and
         // nothing else leaves the device.
         assert_eq!(proof.sum_sq.len(), 1usize << s.n_row_vars);
     }
@@ -409,14 +409,14 @@ mod tests {
     /// asserted here so the gate is about the certificate and not about the
     /// screen. The certificate refuses it.
     ///
-    /// This is `VERIFIER_BOUNDARY.md` finding #4's remaining half, exhibited.
+    /// This is `archive:verifier-boundary` finding #4's remaining half, exhibited.
     ///
     /// # …and the residual, MEASURED rather than asserted away
     ///
     /// The first draft of this gate expected `r_mag ± 2` to be refused. It is
     /// NOT, and that is correct: the certificate pins `r` to an accuracy BAND of
     /// `accuracy_bits` relative bits, not to a unique value, exactly as the module
-    /// docs and `SOUNDNESS.md` §2 say. At this fixture `r_mag >= 2^19`, so `±2` is
+    /// docs and `archive:soundness` §2 say. At this fixture `r_mag >= 2^19`, so `±2` is
     /// a relative move of about `2^-18` — three binades inside a `2^-12` band.
     /// Pretending otherwise would have been a gate that passed for the wrong
     /// reason. So the band's EDGE is what is asserted: accepted well inside it,
@@ -765,7 +765,7 @@ mod tests {
         assert!(s.verify(&short_rf, &honest).is_none(), "a short row scale must be refused");
     }
 
-    /// **THE PRICE, reproduced.** `SOUNDNESS.md` (2026-08-04) §3 measured the
+    /// **THE PRICE, reproduced.** `archive:soundness` (2026-08-04) §3 measured the
     /// certificate at 17.71 ms per site against `rowscale_reduce`'s 0.24 ms at the
     /// headline shape (`(n_row_vars, n_col_vars) = (5, 11)`, i.e. seq 32 x
     /// d_model 2048). That number was an ESTIMATE built from the op list; this
@@ -778,7 +778,7 @@ mod tests {
     #[ignore = "measurement; release only"]
     fn the_certificate_costs_what_soundness_md_priced_it_at() {
         // Shape and rep count are env-driven so ONE release build serves the
-        // whole sequence sweep: `SOUNDNESS.md` §3 priced the certificate at
+        // whole sequence sweep: `archive:soundness` §3 priced the certificate at
         // seq 32 only, and the product's reference shape is seq 4096
         // (`n_row_vars = 12`). The defaults ARE the headline shape, so an
         // unparameterized run reproduces §3 verbatim.
@@ -837,7 +837,7 @@ mod tests {
         }
         let base_ms = t1.elapsed().as_secs_f64() * 1000.0 / iters as f64;
 
-        // STEP 5 of `SOUNDNESS.md` §2, which the certificate itself does NOT pay:
+        // STEP 5 of `archive:soundness` §2, which the certificate itself does NOT pay:
         // the emitted `x` claim has to be batched with the one `rowscale_reduce`
         // already emits. The site's marginal cost is the difference between a
         // one-claim and a two-claim `batch_claims` on the same buffer, and

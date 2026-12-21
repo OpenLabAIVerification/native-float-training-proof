@@ -634,10 +634,10 @@ fn an_x0_that_is_not_the_embedding_of_the_declared_prompt_cannot_be_proven() {
 // #    FS_GOLDEN_TWINS      version 0, the coverage twins            #
 // #    FS_GOLDEN_SATURATING the one gated row this branch owns       #
 // #                                                                  #
-// #  WHO LAST MOVED THEM                                             #
+// #  WHY THE PINS MOVED                                              #
 // #    ALL FOUR (and FS_GOLDEN_TRAIN, but NOT FS_GOLDEN_FAITHFUL_EXT)#
 // #    by THE HEAD-DOMAIN REQUANT BECOMING THE DEFAULT (F1,          #
-// #    2026-09-17, Pierre's product decision). NO WIRE VERSION BUMP: #
+// #    2026-09-17). NO WIRE VERSION BUMP:                            #
 // #    no byte of the layout moved and the accept set did not move   #
 // #    either - both requant domains were always accepted and the    #
 // #    verifier DERIVES which one ran from the validated ledger row  #
@@ -779,7 +779,7 @@ fn an_x0_that_is_not_the_embedding_of_the_declared_prompt_cannot_be_proven() {
 /// `L=1 f04df2ab…`, `L=2 9226bd46…`. Harvested from the tests' own ACTUAL
 /// lines, never spliced.
 /// **RE-PINNED 2026-09-17 — THE DEFAULT REQUANT DOMAIN MOVED FROM `U` TO
-/// HEAD** (F1, Pierre's product decision). One cause, and it is a
+/// HEAD** (F1). One cause, and it is a
 /// MODEL-ARITHMETIC one: `resident::model::faithful_inference::requant_head_domain`
 /// now defaults ON, so the softmax requant divides `av` at `S × d_head`
 /// BEFORE the `Wo` projection instead of `U` at `S × d_model` after it. The
@@ -2077,8 +2077,8 @@ fn the_batch_axis_shares_commitments_and_proves_distinct_sequences() {
 /// same declared break as [`FS_GOLDEN`]; its doc has the cause. Previous
 /// values: `fx-silu-bf16 18628661…`, `realistic-L1 09ac72b7…`,
 /// `realistic-L2-distinct-gqa4 1570ae34…`.
-/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1, Pierre's
-/// product decision) — the same single cause as [`FS_GOLDEN`], whose doc
+/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1).
+/// This follows the same change as [`FS_GOLDEN`], whose doc
 /// carries the full entry, the KL number and the non-bump reasoning. Previous
 /// values: `fx-silu-bf16 9422e11b…`, `realistic-L1 1d3a0760…`, `realistic-L2-distinct-gqa4 d8b19f6f…`. Recovered exactly under `ZKML_REQUANT_HEAD_DOMAIN=0`.
 #[cfg(not(feature = "field_k3"))]
@@ -2122,8 +2122,8 @@ const FS_GOLDEN_TWINS: [(&str, &str); 3] = [
 /// same declared break as [`FS_GOLDEN`]; its doc has the cause. `T` is
 /// absorbed and drives the squeeze on every path, so a gated row moves with
 /// the default ones for once. Previous value: `3d14784d…`.
-/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1, Pierre's
-/// product decision) — the same single cause as [`FS_GOLDEN`], whose doc
+/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1).
+/// This follows the same change as [`FS_GOLDEN`], whose doc
 /// carries the full entry, the KL number and the non-bump reasoning. Previous
 /// values: `ccast-v1-saturating 2dd4598c…`. Recovered exactly under `ZKML_REQUANT_HEAD_DOMAIN=0`.
 #[cfg(not(feature = "field_k3"))]
@@ -2461,8 +2461,8 @@ fn fs_transcript_fingerprint_golden_saturating_cast() {
 /// same declared break as [`FS_GOLDEN`]; its doc has the cause. Previous
 /// values: `("ccast", 1) 3f676e41…`, `("ccast", 2) 1e749e6a…`,
 /// `("rowscale-cert", 1) c2411156…`.
-/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1, Pierre's
-/// product decision) — the same single cause as [`FS_GOLDEN`], whose doc
+/// **RE-PINNED 2026-09-17 by the HEAD-DOMAIN REQUANT DEFAULT** (F1).
+/// This follows the same change as [`FS_GOLDEN`], whose doc
 /// carries the full entry, the KL number and the non-bump reasoning. Previous
 /// values: `ccast L=1 b04019d6…`, `ccast L=2 00ba9092…`, `rowscale-cert L=1 56170e07…`. Recovered exactly under `ZKML_REQUANT_HEAD_DOMAIN=0`.
 #[cfg(not(feature = "field_k3"))]
@@ -6252,7 +6252,7 @@ fn per_tensor_weight_scales_are_a_change_of_representation_not_of_model() {
 /// gate activation feeds the LOOKUP, which is bound by the public table and
 /// its spec, not by an exponent). A wrong `s_gate` therefore describes a
 /// different COMMITTED TENSOR, which is the commitment's obligation and is
-/// listed as trusted in `SOUNDNESS.md` — exactly as for every other weight
+/// listed as trusted in `archive:soundness` — exactly as for every other weight
 /// leaf. Stated here rather than left as an unexplained omission.
 #[test]
 fn a_tampered_weight_scale_rejects() {
@@ -7224,7 +7224,7 @@ fn an_honest_run_certifies_its_row_scales_at_all_three_sites() {
 
     assert!(
         run.out.proof.head.rowscale_cert.is_some(),
-        "the HEAD must carry a certificate — the site SOUNDNESS.md:829-834 \
+        "the HEAD must carry a certificate — the site archive:soundness:829-834 \
          records as the one everyone forgets"
     );
     assert!(
@@ -7271,7 +7271,7 @@ fn an_honest_run_certifies_its_row_scales_at_a_non_default_x0_frac() {
 /// **§2.9 GATE 2 — A PER-SITE FORGERY, at EACH of the three sites.**
 ///
 /// Not one gate at the head, and not one at the attention:
-/// `SOUNDNESS.md:829-834` records that `final_rf` had no screen at all for
+/// `archive:soundness:829-834` records that `final_rf` had no screen at all for
 /// months precisely because a single gate was pointed at one site.
 ///
 /// The forgery is the one the certificate exists to stop and that NOTHING

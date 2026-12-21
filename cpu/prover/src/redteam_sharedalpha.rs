@@ -223,7 +223,7 @@ fn the_union_bound_is_slots_times_heads_times_the_block_sum_not_blocks() {
 /// `DISCHARGE_FLOOR.md` until 2026-10-01; the shipped
 /// `shared_alpha_soundness_bits` at 16 blocks of `[20,21,23,25]` and `2^26`
 /// gives **100.117**, and no input reproduces 100.4
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/leaf-count-scope-2026-10-01.md` §3.2). Asserted below.
+/// (`archive:leaf-count-scope-2026-10-01` §3.2). Asserted below.
 ///
 /// The implemented route uses two instances, both required to accept, the second α squeezed
 /// after the whole of the first instance's transcript, and the bound squares. It
@@ -736,7 +736,7 @@ fn the_shared_lookup_cannot_run_without_every_block_staged() {
 ///
 /// **`C_E` sits EXACTLY on the ceiling and must not move.** It is unmetered only
 /// because the element-arity columns are committed non-hiding — the open
-/// activation-commitment hole `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md`
+/// activation-commitment hole `archive:activation-commitment-hiding`
 /// prices. The day that family hides, a third α or one more opening panics, and
 /// this gate is where that is written down. The `s_max` family has 3 of 6 and
 /// therefore one more instance of headroom.

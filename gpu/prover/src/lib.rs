@@ -128,7 +128,7 @@ pub mod skel;
 pub mod seed_exit;
 pub mod v4_route;
 // The RUN-LEVEL verifier: published anchors, step indices, the cross-step chain
-// and the dataset binding. See TRAINING_STATEMENT.md.
+// and the dataset binding. See archive:training-statement.
 pub mod train_run;
 // The byte form of a run: what `zkml_train_run_prove` publishes and
 // `zkml_verify_train_run` reads in a separate process. See CHAINED_RUN_ARTEFACT.md.
@@ -198,7 +198,7 @@ mod redteam_sharedalpha;
 /// See `docs/findings/whole-response-redteam.md`.
 #[cfg(test)]
 mod redteam_wholeresp;
-/// THE AUDITOR-SIDE BOUNDARY — the prover-side half. See `VERIFIER_BOUNDARY.md`
+/// THE AUDITOR-SIDE BOUNDARY — the prover-side half. See `archive:verifier-boundary`
 /// and the `zkml-verifier` crate, which this module converts to and from.
 pub mod proof_wire;
 pub mod train_boundary;

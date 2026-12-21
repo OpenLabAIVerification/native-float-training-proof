@@ -1,6 +1,6 @@
 //! STARK bet, WS4: base-witness / extension-challenge product sum-check.
 //!
-//! The soundness fix from `SOUNDNESS.md`: keep the WITNESS in base Goldilocks
+//! The soundness fix from `archive:soundness`: keep the WITNESS in base Goldilocks
 //! (cheap, and where the FP8 integers live) but draw every Fiat–Shamir CHALLENGE
 //! from the degree-2 extension GF(p²), so the Schwartz–Zippel error per check is
 //! ~deg/p² ≈ 2^-127 instead of the base field's ~2^-63.

@@ -1,0 +1,118 @@
+{
+  "run_date": "2026-12-15",
+  "model": "Llama Nano 8M",
+  "training_device": "NVIDIA H100 80GB HBM3",
+  "dataset": "TinyStories",
+  "tokens_per_step": 256,
+  "design": "0xf9",
+  "statement_byte": "0xf4",
+  "archive": "TVF8STPC",
+  "optimizer_archive": "TVOPT19v5",
+  "standalone_verifier": {
+    "mode": "--f8-epoch",
+    "stmt_dev": true,
+    "test_support": false,
+    "result": "verified"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "dataset_slot": 0,
+      "proof_bytes": 57822872,
+      "step_verify_ms": 3102.9
+    },
+    {
+      "step": 2,
+      "dataset_slot": 32,
+      "proof_bytes": 57813160,
+      "step_verify_ms": 2828.2
+    }
+  ],
+  "checks_per_step": {
+    "pins": "3/3",
+    "cross_checks": "16/16",
+    "masked_loss_row": "1/1",
+    "operand_grids": "5/5",
+    "loss_numerator_rows": "255/255",
+    "ce_denom_rows": "255/255",
+    "b3_wgrad_claims": "342/342",
+    "b3_dgrad_gemms": "88/88",
+    "b3_dgrad_model_claims": "56/56",
+    "b3_forward_operands": "112/112",
+    "floor_br14_blocks": "9/9",
+    "optimizer_floor_br14_blocks": "9/9",
+    "scatter_bridge": "1/1",
+    "h6_handoff": "2/2",
+    "head_norms": "2/2",
+    "dlogits_a17_domain": "1/1",
+    "head_tail": "2/2",
+    "interlayer": "7/7",
+    "attention_denom_layers": "8/8",
+    "vjp_frac_layers": "8/8",
+    "attention_numerator_heads": "32/32",
+    "dlogits_a17_scale_slices": "4/4",
+    "layer_row_scales": "16/16",
+    "mlp_up_layers": "8/8",
+    "attention_prob_transposes": "8/8",
+    "b2_silu_prime_layers": "8/8",
+    "gnf_a17_openings": "2/2",
+    "x0_frac_openings": "1/1",
+    "optimizer_chunks": "19/19"
+  },
+  "registered_epoch": {
+    "statements": "2/2",
+    "proofs_opened": "2/2",
+    "obligations": "6/6",
+    "or14_links": "1/1",
+    "slots_distinct": "2/2",
+    "epoch_verify_ms": 6115.9
+  },
+  "wrapper": {
+    "prove_wall_seconds": 123.642,
+    "verify_wall_seconds": 6.125,
+    "sample_interval_ms": 200,
+    "peak_sampled_vram_mib": 68953
+  },
+  "independent_full_step_numerical_comparison": false,
+  "build": {
+    "profile": "release",
+    "gpu_package_files": 1136,
+    "gpu_package_sha256": "8da758081537eedde1bb1c527cfbb9a969c1749b228ca0e4660952faa68474f8",
+    "binary_sha256": {
+      "tv_f8_m2_prove": "78e7c1756ee8e2c23293f9f48c2c7187613921461460a63fbd0916773a1ffe57",
+      "tv_m2_verify": "decb4705da1b8bc56ec85b318d62cfeb48202bcee4104c68d72ffdc0b9c25671",
+      "tv_opt19_verify": "ba2436d5e174fcdf234075eb0a1ff819d08c9d0a5796eab0338de08479bdd62e"
+    }
+  },
+  "h100_rejection_controls": {
+    "honest_steps": "2/2",
+    "expected_refusals": "13/13",
+    "classes": "9/9",
+    "refusal_sites": {
+      "F-grad-swap": "Optimizer",
+      "F-clip": "Optimizer",
+      "F-recast": "Optimizer",
+      "F-model-swap": "Mr14Tie0xB8",
+      "F-hyper": "Optimizer",
+      "F-scale": "Optimizer",
+      "F-mask": "ModelExpectation",
+      "F-clip-stmt": "StepStatement",
+      "F-recast-stmt": "Mr14In",
+      "F-dataset": "BatchDistinct",
+      "F-dataset-root": "DatasetRoot",
+      "F-handoff": "Or14Link",
+      "F-handoff-start": "Or14Link"
+    }
+  },
+  "cpu_boundary_regressions": {
+    "date": "2026-12-16",
+    "mode": "registered epoch with test-only verifier expectations",
+    "unchanged_archives": true,
+    "accepted_original_chain": true,
+    "rejected_at_expected_opening": {
+      "row_255_numerator": "2/2",
+      "row_255_denominator": "2/2",
+      "layer_0_gate_gradient_slot": "2/2"
+    }
+  }
+}

@@ -45,7 +45,7 @@ pub struct LeanWitness {
 }
 
 /// One rayon task's share of the elements. Every live site is `2^18 … 2^25`
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/ftree-wit-side-and-ccast-lean-2026-10-01.md` §4.1), so this
+/// (`archive:ftree-wit-side-and-ccast-lean-2026-10-01` §4.1), so this
 /// always splits; at the test shapes (`2^5`) it degenerates to a single chunk
 /// and the body is the serial loop it has always been. It is the length
 /// threshold: `par_chunks` on a short array is a pessimisation, and one chunk
@@ -201,7 +201,7 @@ pub fn build_witness<T: crate::dyadic::Dyadic>(
 
 /// **THE ONE FAMILY THAT IS EXEMPT FROM `K_MAX_OPENINGS`, BY NAME.**
 ///
-/// Since `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` §3,
+/// Since `archive:activation-commitment-hiding` §3,
 /// `LigeroProverState::charge_open` meters OPEN commitments too. The committed
 /// cast cannot live under that meter and it is the only family that cannot:
 ///
@@ -267,12 +267,12 @@ pub fn prove_lean_cast<T: crate::dyadic::Dyadic>(
 /// DISJOINT, so their sum is a lower bound on the leaf. None of them is a
 /// [`crate::profile::ALL_LEAF_PREFIXES`] prefix, so none is added to the leaf
 /// sum — they describe the `arg.` leaf without inflating it (§0 of
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/prove-leaf-profile-l16-2026-09-24.md`).
+/// `archive:prove-leaf-profile-l16-2026-09-24`).
 ///
 /// The difference used to be read as "the absorbs". It was not: at
 /// `L=16 × seq 4096` it was ≈220 s of un-parallelised `Vec<E>` building, which
 /// `ccl.zc_build` now measures instead of leaving to subtraction
-/// (`full_zkp_training@8ce4b36f:cpu/docs/findings/ftree-wit-side-and-ccast-lean-2026-10-01.md` §4.3). And the
+/// (`archive:ftree-wit-side-and-ccast-lean-2026-10-01` §4.3). And the
 /// old claim that "every one of them is serial: this function holds the
 /// `&mut Transcript`" is true only of the four OPENING loops: `ccl.witness`,
 /// `ccl.table_build` and `ccl.zc_build` touch no transcript, and the first and
@@ -395,7 +395,7 @@ pub fn prove_from_witness(
         // parameter with one possible answer.
         //
         // It is a REAL HOLE, priced in
-        // `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md`, and it is gated: `logup_ftree::tests::
+        // `archive:activation-commitment-hiding`, and it is gated: `logup_ftree::tests::
         // the_cast_family_cannot_hide_its_multiplicities_at_t_40` goes red the
         // day this family's `T` moves, which is the day this line has to start
         // reading a policy.
@@ -500,7 +500,7 @@ pub fn prove_from_witness(
 
 /// Z1's three stacked columns — **the block that carried the ≈220 s nobody
 /// measured.** It was the whole of `bkt.ccast_lean`'s unkeyed residue at
-/// `L=16 × seq 4096` (`full_zkp_training@8ce4b36f:cpu/docs/findings/ftree-wit-side-and-ccast-lean-2026-10-01.md`
+/// `L=16 × seq 4096` (`archive:ftree-wit-side-and-ccast-lean-2026-10-01`
 /// §4.3, which could only derive it by subtraction); its caller now wraps it in
 /// `ccl.zc_build`. `ccl.` is not an `ALL_LEAF_PREFIXES` prefix, so the key
 /// measures the block without inflating any leaf sum.

@@ -828,7 +828,7 @@ fn lookup_reduce_chains_and_verifies() {
         verify_lookup_reduce(&fclaim, nr + nc, &forged, &spec, &mut fvt, &fproof).is_none(),
         "a constant-42 'table' that the perm indexes consistently must be REFUSED — \
          this is the A5 forgery, and without the `spec` parameter this wrapper \
-         accepted it (`VERIFIER_BOUNDARY.md` finding #6)"
+         accepted it (`archive:verifier-boundary` finding #6)"
     );
 }
 

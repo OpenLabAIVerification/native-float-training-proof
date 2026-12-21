@@ -303,7 +303,7 @@ pub fn prove_wexp_shared_lookup(
     // LAYER, and it is charged to `arg.wide_exp`, whose 16 per-layer calls are
     // ~18 s each — ~700x a per-block call and ~58 % of the whole PROVE phase,
     // with no leaf key of its own
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/prove-leaf-profile-l16-2026-09-24.md` §3, §5).
+    // (`archive:prove-leaf-profile-l16-2026-09-24` §3, §5).
     //
     // THE KEY ANSWERED (issue #68): at seq 2048 this was 24.1 s against a 5.6 s
     // table tree — the flat `n_blocks × |table|` term, not the tree. Each block
@@ -400,7 +400,7 @@ pub fn prove_wexp_shared_lookup(
         // fraction-tree leaves. The "11.3 M witness leaves, 190×, 99.5 % on this
         // line" that used to stand here was inverted: 11 272 192 is the cover's
         // POSITIONS per head-layer, not the proof's leaves
-        // (`full_zkp_training@8ce4b36f:cpu/docs/findings/leaf-count-scope-2026-10-01.md` §1). Both nest
+        // (`archive:leaf-count-scope-2026-10-01` §1). Both nest
         // inside `arg.wide_exp` and inside `arg.ftree.gkr`, and `ALL_LEAF_PREFIXES`
         // makes nested leaves DOUBLE-COUNT (`profile.rs:225-227`) — do not add
         // this key to either parent.
@@ -707,7 +707,7 @@ pub fn prove_wexp_block_finish(
     // `zlo`, once at `exp_claim.point`. It does not fire only because the
     // ELEMENT-arity columns are committed NON-HIDING (`pad_cols == 0`, the
     // charge is skipped), which is the open-activation-commitment hole
-    // `full_zkp_training@8ce4b36f:cpu/docs/findings/activation-commitment-hiding.md` prices. The day that
+    // `archive:activation-commitment-hiding` prices. The day that
     // family hides, a third α or one more opening panics here. Upgrade path:
     // batch the two lookup-point openings, or raise `K` with its `T`.
     {

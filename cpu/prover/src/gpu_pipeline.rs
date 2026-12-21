@@ -18,7 +18,7 @@
 //!
 //! Residency backing store, and the cfg plan for the GPU wiring (FOLLOW-UP): today
 //! [`DeviceResident`] owns a host `Vec<T>` (the CPU mirror). Under `cuda_kernels`
-//! the concurrent GPU-kernel agents will swap that `Vec` for a device pointer +
+//! the backend can swap that `Vec` for a device pointer +
 //! len (exactly the shape of `gpu_ntt::GpuMatrix` — `ptr: usize, len: usize`,
 //! already `Send`/`Sync`), and route the pipeline ops through the resident FFI
 //! (`zkml_gl2_register` / `zkml_gl2_restrict_dev` / `zkml_gl2_sc_*`). The public
@@ -1320,7 +1320,7 @@ impl GpuPipeline {
     /// of `Wgate`, `Wup` and `Wdown` on every forward. At real 1B widths that is
     /// `3 · d_model · d_ff = 50.3 M` elements per layer, **805 M per L=16
     /// forward**, flat in sequence length — the single largest host scan in the
-    /// forward (`full_zkp_training@8ce4b36f:cpu/docs/findings/gpu-forward-residency-plan-2026-09-23.md` §3.4).
+    /// forward (`archive:gpu-forward-residency-plan-2026-09-23` §3.4).
     /// It is a function of the CHECKPOINT ALONE, and the checkpoint does not
     /// move between the tokens of one generation.
     ///
@@ -2032,7 +2032,7 @@ impl GpuPipeline {
     /// SHARE: at L=4 seq 512 real 1B widths the two arms of this seam read
     /// 76.03 s (integer) vs 361.51 s (field) over 589 GEMM calls = **4.755×**,
     /// with byte-identical transcript and `.zkp`
-    /// (`A1.log` vs `B1.log` in `full_zkp_training@12c5badc:bench_logs/int8gemm_ab_L4/`;
+    /// (`A1.log` vs `B1.log` in `archive:int8gemm_ab_L4`;
     /// `PROVE` differs by 0.1 % between the two, which is the load control). The
     /// leaf's share of prove+witness is 48.9 % AT THAT SHAPE and 86.0 % at
     /// L=1 seq 128 — do not carry either across shapes.
@@ -2166,7 +2166,7 @@ impl GpuPipeline {
         // i128 accumulate over `to_small_ints`, ONE field conversion per OUTPUT
         // element instead of one Montgomery mul per MAC — is BIT-IDENTICAL to
         // `matmul_field` and MEASURED 4.755x faster over this leaf at L=4 seq 512
-        // real 1B widths (`full_zkp_training@12c5badc:bench_logs/int8gemm_ab_L4/`), 2.40-2.57x on the
+        // real 1B widths (`archive:int8gemm_ab_L4`), 2.40-2.57x on the
         // isolated projection shapes with the `to_small_ints` grid scan charged
         // (`examples/acc_width_probe.rs`, 6 threads, rows=128). Off-grid, or when
         // the accumulator bound fails, it returns `None` and this is the old line.

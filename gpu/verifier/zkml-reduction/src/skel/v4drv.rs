@@ -35,6 +35,8 @@ pub(crate) struct LayerOperandFracs {
     pub normed_edge: Option<(u32, u32)>,
     pub up_weight: u32,
     pub h_shift: i32,
+    pub h_s: u32,
+    pub avn: Option<u32>,
     pub dgrad_weights: Option<[u32; 7]>,
 }
 
@@ -372,6 +374,13 @@ pub(crate) fn layer_dgrad_weights(layer: usize) -> Option<[u32; 7]> {
 #[cfg(feature = "field_k3")]
 pub(crate) fn require_extended_operands() -> bool {
     with(|v| Ok(v.requires_b3_forward_operands())).unwrap_or(false)
+}
+
+#[cfg(feature = "field_k3")]
+pub(crate) fn layer_operand_ledger(layer: usize) -> Option<crate::tv::b3_forward_operands::OperandLedger> {
+    LAYER_OPERAND_FRACS.with(|fracs| fracs.borrow().get(layer).map(|f| {
+        crate::tv::b3_forward_operands::OperandLedger { h_shift: f.h_shift, h_s: f.h_s, avn: f.avn }
+    }))
 }
 
 #[cfg(feature = "field_k3")]

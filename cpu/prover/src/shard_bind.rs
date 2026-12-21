@@ -86,7 +86,7 @@ pub const TRAIN_TOKENS_TAG: &[u8] = b"zkml/train-tokens/v1";
 ///   ids to evaluate the one-hot MLE the CE gradient and the embedding gather
 ///   are held to (`embed_scatter::public_onehot_eval`). Hiding it there needs
 ///   the one-hot to become a committed polynomial with an argument that it is a
-///   one-hot — a new sum-check, not a hash. See `TRAINING_STATEMENT.md` §scope.
+///   one-hot — a new sum-check, not a hash. See `archive:training-statement` §scope.
 /// * `n_tokens` is deliberately in the clear. The batch SHAPE is already implied
 ///   by `InferenceDims::n_s_vars`, so hiding it here would buy nothing and would
 ///   cost the length-framing that keeps two different batches from colliding.
@@ -799,7 +799,7 @@ mod tests {
     ///
     /// The module headline is that a worker cannot CHOOSE its positions, and
     /// `a_substituted_shard_is_refused` executes it: at a FIXED `(t, w)` the three
-    /// natural substitutions are all refused. `TRAINING_STATEMENT.md` §5.2 draws
+    /// natural substitutions are all refused. `archive:training-statement` §5.2 draws
     /// the conclusion at the run level — *"With a published dataset, a fork cannot
     /// differ in the batch: the batch at step `t` is what the schedule assigns.
     /// The remaining freedom is … `lr`."*

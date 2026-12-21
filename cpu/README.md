@@ -57,11 +57,16 @@ cpu/
 
 ## CPU prototype status
 
-The standalone verifier accepted all 126 required proof components in the
-recorded two-step run. The declared relation covers batch derivation, the
+The [8 December 2026 run](experimental_results/README.md#recorded-two-step-run)
+passed all 126 required proof components, including batch derivation, the
 forward pass and loss, backpropagation, clipping, AdamW, and the state handoff.
-The verifier checked the stream through its end and accepted the final
-committed training state. [Verification and retained files](docs/training/full_quickstart.md#verification-and-retained-files)
+The standalone verifier checked the stream through its end and accepted the
+final committed training state.
+
+Since that run, the private-state circuit has tightened the learning-rate
+check to require a positive normal FP32 value no greater than 1. Targeted
+tests cover this change. A full two-step proof under the updated policy is
+still pending. [Verification and retained files](docs/training/full_quickstart.md#verification-and-retained-files)
 
 The prototype trusts the local recorder to supply the approved history. The
 training relation starts from the given committed FP32 weights. Deriving them

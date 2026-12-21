@@ -4,7 +4,7 @@
 //! # Why this type did not exist until now
 //!
 //! `sound_inference`'s module doc said, in as many words, that there is no
-//! `TrainStepStatement` *deliberately*: `VERIFIER_BOUNDARY.md` §9(c) forbids
+//! `TrainStepStatement` *deliberately*: `archive:verifier-boundary` §9(c) forbids
 //! building one while unbound values remain, because a statement enshrines
 //! whatever it carries as "public" — which is how `LayerLeafFracs` happened.
 //!

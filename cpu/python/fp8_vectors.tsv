@@ -1,6 +1,6 @@
 # CROSS-LANGUAGE FP8 GOLDEN VECTORS.
 # The historical generator and Python check are in
-# full_zkp_training@5a96b5bc:cpu/python/fp8_ref.py (--emit and --check).
+# archive:fp8_ref.py (--emit and --check).
 # Rust still checks these vectors in fp8::tests::cross_language_golden_vectors_match_python.
 #
 # columns:  <f64 input as 16 hex digits of its IEEE-754 bits>  <expected

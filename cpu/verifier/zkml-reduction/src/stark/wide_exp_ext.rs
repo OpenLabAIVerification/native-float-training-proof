@@ -267,7 +267,7 @@ pub fn absorb_rhos(transcript: &mut Transcript, rho: &[i64]) {
 /// The digits are DERIVED from the delta inside `exp_fixed_from_delta`, so no
 /// prover-supplied digit reaches the exp tables.
 ///
-/// # `None` on a malformed table — `VERIFIER_BOUNDARY.md` §5.6 row 8
+/// # `None` on a malformed table — `archive:verifier-boundary` §5.6 row 8
 ///
 /// `exp_fixed_from_delta` indexes `int_tables[j]` for `j < cfg.num_digits`, and
 /// every field of [`WideExpTables`] is `pub`, so a `cfg` that disagrees with the

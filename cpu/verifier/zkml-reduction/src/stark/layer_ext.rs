@@ -6,7 +6,7 @@
 //! out-edge. It belongs on this side of the line by its nature rather than by
 //! its call graph: `canonical_attn_exp` is a public, deterministic function of
 //! the (masked) scaled scores ALONE, so the softmax table is DERIVED rather than
-//! read off the proof. That is the same defect class as VERIFIER_BOUNDARY.md
+//! read off the proof. That is the same defect class as archive:verifier-boundary
 //! §5.4's findings #5/#6/#9 (a constant-42 "SiLU" verified) and TCB_SPLIT_MAP.md
 //! §6.1's `silu_table` — and here it is already closed, which is exactly why the
 //! derivation has to be in the auditor's TCB and not in the prover's crate.
@@ -121,7 +121,7 @@ pub fn attn_exp_cfg(n_dim_vars: usize) -> crate::wide_exp::WideExpConfig {
     // when it is false — they stop skipping, which keeps the PROOF honest about
     // the forward that ran but leaves that forward non-causal, and a
     // wrong-output-verifies is exactly what the 2026-08-25 bug was
-    // (`full_zkp_training@8ce4b36f:cpu/docs/findings/field-bound-sweep-2026-09-23.md` §3.2). Refused where the
+    // (`archive:field-bound-sweep-2026-09-23` §3.2). Refused where the
     // config is BUILT, so no arm can quietly run the degraded regime.
     assert!(
         causal_mask_dominates(n_dim_vars),

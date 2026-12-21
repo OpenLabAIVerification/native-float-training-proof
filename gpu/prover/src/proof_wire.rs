@@ -714,7 +714,7 @@ mod tests {
         // The statement half of that used to carry an exception: `silu_table` was
         // 256 entries of which 6 were load-bearing, so 250 bytes per layer could
         // be flipped and the proof still verified. Deriving the table from
-        // `LayerStatement::silu_format` (2026-08-04, `VERIFIER_BOUNDARY.md`
+        // `LayerStatement::silu_format` (2026-08-04, `archive:verifier-boundary`
         // finding (A)) removed the array, and with it the exception: "flip any
         // byte of the file and it rejects" is now TRUE without a footnote.
         let stmt_end = 20 + f.stmt.to_bytes().len();
@@ -867,7 +867,7 @@ mod tests {
     /// read by no verifier — so on the wire they are bytes an adversary may set
     /// freely without changing the verdict.
     ///
-    /// Recorded as a gate rather than a sentence because `VERIFIER_BOUNDARY.md`
+    /// Recorded as a gate rather than a sentence because `archive:verifier-boundary`
     /// listed them as a smell inferred from a `grep`. This is the demonstration:
     /// set one to a lie and watch the proof still verify.
     #[test]
@@ -944,7 +944,7 @@ mod tests {
     /// MEASUREMENT: the per-part byte census, and the per-element cast cost
     /// settled by the serializer rather than by an accumulator.
     ///
-    /// `VERIFIER_BOUNDARY.md` §8: the inference headline (686.25 MiB) charged
+    /// `archive:verifier-boundary` §8: the inference headline (686.25 MiB) charged
     /// 12 B per cast element via `resident::reduce`'s `n * (1 + 8 + size_of::<T>())`
     /// — the D→H transfer width, not the record — while training charged 18 B via
     /// `CAST_PROOF_BYTES_PER_ELEM`. Both ledgers now count the record. Since the
@@ -1167,7 +1167,7 @@ mod tests {
     /// the first time — on a byte that could be flipped and still verify.
     ///
     /// It was pre-existing and already documented. 120 of the proof's bytes were
-    /// the NESTED `reveal_bytes` metering counters (`VERIFIER_BOUNDARY.md`
+    /// the NESTED `reveal_bytes` metering counters (`archive:verifier-boundary`
     /// finding #12), which no verifier reads;
     /// `ModelSoundProof::reveal_bytes()` sums only the two TOP-level counters per
     /// layer, so even a probe comparing that accumulator could not see the nested
@@ -1856,7 +1856,7 @@ mod tests {
     /// — because every one of them makes `structural` SMALLER, and a one-sided
     /// `>` cannot see a shrink. Returning the constant `1` passed. The doc
     /// claimed "any future drift is loud"; drift downward was silent, which is
-    /// the whole failure mode of a one-sided bound (`SOUNDNESS.md`, and the same
+    /// the whole failure mode of a one-sided bound (`archive:soundness`, and the same
     /// shape as the rsqrt band).
     ///
     /// # The gap is EXACT, so the pin is an equality

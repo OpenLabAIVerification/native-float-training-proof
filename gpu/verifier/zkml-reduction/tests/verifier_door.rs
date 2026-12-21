@@ -120,15 +120,22 @@ fn record_verify_entry_refuses_0xf5_by_its_own_name_and_exit_2() {
 #[cfg(all(feature = "field_k3", not(any(feature = "test-support", feature = "fs_trace"))))]
 #[test]
 fn standalone_verifiers_apply_startup_environment_policy() {
-    for binary in [VERIFIER, env!("CARGO_BIN_EXE_tv_m2_verify"), env!("CARGO_BIN_EXE_tv_opt19_verify")] {
-        let output = Command::new(binary)
-            .env_clear()
-            .env("ZKML_TEST_STARTUP_POLICY_CHECK", "1")
-            .output()
-            .expect("start standalone verifier");
-        assert_eq!(output.status.code(), Some(2));
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        assert!(stderr.contains("test environment overrides"), "{stderr}");
-        assert!(output.stdout.is_empty());
+    for binary in [
+        VERIFIER,
+        env!("CARGO_BIN_EXE_tv_m1_verify"),
+        env!("CARGO_BIN_EXE_tv_m2_verify"),
+        env!("CARGO_BIN_EXE_tv_opt19_verify"),
+    ] {
+        for key in ["ZKML_TEST_STARTUP_POLICY_CHECK", "ZKML_SKEL", "ZKML_SKEL_KILL"] {
+            let output = Command::new(binary)
+                .env_clear()
+                .env(key, "1")
+                .output()
+                .expect("start standalone verifier");
+            assert_eq!(output.status.code(), Some(2), "{binary} {key}");
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(stderr.contains("test environment overrides"), "{binary} {key}: {stderr}");
+            assert!(output.stdout.is_empty());
+        }
     }
 }

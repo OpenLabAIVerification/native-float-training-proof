@@ -5,7 +5,7 @@
 //! verifies the proof using these types, with no dependency on the prover.
 //!
 //! The former checkpoint inference statement is preserved at
-//! `full_zkp_training@5a96b5bc:cpu/verifier/zkml-verifier/src/sound_inference.rs`.
+//! `archive:sound_inference.rs`.
 
 #![forbid(unsafe_code)]
 

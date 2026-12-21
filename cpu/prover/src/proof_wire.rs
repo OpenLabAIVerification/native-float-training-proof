@@ -1,7 +1,7 @@
 //! Wire helpers shared by training proof producers and their verifier.
 //!
 //! Inference integration tests lived here in the historical
-//! `full_zkp_training@5a96b5bc:cpu/prover/src/proof_wire.rs`.
+//! `archive:prover-proof_wire.rs`.
 
 pub use zkml_reduction::proof_codec::*;
 
@@ -205,7 +205,7 @@ mod tests {
     ///
     /// `put_mags`' fixed arm was rewritten from one read-modify-write per BIT to
     /// one store per BYTE out of a sliding window, because
-    /// `full_zkp_training@12c5badc:docs/analysis/l16-profile.md` measured the leaf around it,
+    /// `archive:l16-profile` measured the leaf around it,
     /// `prove.layer_spill`, at 56.6 % of prove-only at L=16 seq 4096. That is a
     /// SPEED change and must not be a FORMAT change: a moved byte moves the
     /// `.zkp` and every Fiat–Shamir fingerprint pinned against it.

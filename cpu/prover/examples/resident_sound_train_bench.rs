@@ -59,7 +59,7 @@
 //! # `ZKML_LLAMA_ZKLL` — and the wall #5a seam that gates it
 //!
 //! The real-width run takes an existing historical checkpoint. Its original
-//! exporter is preserved at `full_zkp_training@5a96b5bc:cpu/python/export_llama.py`.
+//! exporter is preserved at `archive:export_llama.py`.
 //! The pinned CPU training quickstart prepares separate private inputs.
 //!
 //! The real checkpoint loads, but the training composition pins
@@ -672,7 +672,7 @@ pub fn run(cfg: &Cfg) -> Report {
     //
     // This used to be `|v| v + v + B::from(5u64)`, and the identical closure was
     // handed to `pubp.silu_prime_spec`, so `check_table_spec` compared the
-    // prover's table against the prover's own code: `VERIFIER_BOUNDARY.md`
+    // prover's table against the prover's own code: `archive:verifier-boundary`
     // finding #3, and `resident::mlp::sound::silu_table_for`'s own doc says what
     // that is worth. `silu_prime_spec_public::<Fp8>` is a DEFINITION —
     // `Fp8(silu'(fp8_of_rank(i)))` over the same 256 bins and the same

@@ -38,12 +38,7 @@ runtime and walks through registering, proving, and verifying a training run.
 - The [verification test guidelines](maintenance/GATE_DISCIPLINE.md) describe
   the source census and mutation tooling.
 
-## Historical measurements
+## Checkpoint inputs
 
-The older `.zkll` real-checkpoint and inference results are documented in the
-[archived CI notes](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/blob/5a96b5bcb4db249d9801ebb3f970d5bbc7aa1ec8/cpu/docs/CI.md).
-Those timings describe a different set of targets. The remaining real-width
-training benches use a supplied checkpoint via `ZKML_LLAMA_ZKLL`;
-the [historical checkpoint exporter](https://github.com/General-Purpose-AI-Policy-Lab/full_zkp_training/blob/5a96b5bcb4db249d9801ebb3f970d5bbc7aa1ec8/cpu/python/export_llama.py)
-is kept with the earlier workspace snapshot. The current CPU quickstarts prepare
-their inputs without this exporter.
+The optional real-width benches use an external checkpoint via
+`ZKML_LLAMA_ZKLL`. Both CPU quickstarts prepare their own inputs.

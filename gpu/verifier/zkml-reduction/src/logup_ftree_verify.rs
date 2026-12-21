@@ -3,7 +3,7 @@
 //! The prover, the specialised field arm, the GPU dispatch and the whole design
 //! are `zkml_proto::logup_ftree`, which re-exports everything here so call sites
 //! spell one path. What lives in this crate is only what the AUDITOR runs, plus
-//! the proof types it has to name — the `VERIFIER_BOUNDARY.md` split, applied to
+//! the proof types it has to name — the `archive:verifier-boundary` split, applied to
 //! the fraction tree for the same reason `committed_requant` is already split.
 //!
 //! # THE SEAM: `FTreeVirtualProof`, and why it is not `FTreeLookupProof`

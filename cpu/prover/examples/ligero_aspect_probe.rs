@@ -12,7 +12,7 @@
 //!
 //!   ZKML_LIGERO_T=241 cargo run --release --example ligero_aspect_probe -- <n_vars>
 //!
-//! # The `layer` mode — the batching probe (`full_zkp_training@8ce4b36f:cpu/docs/findings/polylog-pcs.md` §9)
+//! # The `layer` mode — the batching probe (`archive:polylog-pcs` §9)
 //!
 //!   cargo run --release --example ligero_aspect_probe -- layer
 //!

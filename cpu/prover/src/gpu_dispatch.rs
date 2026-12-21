@@ -374,7 +374,7 @@ pub const SITES: &[Site] = &[
     // leaf that went to zero is exactly the one a regression would hide in.
     //
     // `Kernel::None` is the measured verdict, not a placeholder — see
-    // `full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md` §9.8.
+    // `archive:fp8-frac-the-next-lever-2026-09-23` §9.8.
     s("hst.fp8_frac", "hst.fp8_frac", Kernel::None(
         "NOT a bus-bound op and not worth a kernel: its operands are already on the HOST \
          (checkpoint `&[Fp8]` code slices, and the `Vec<Fp8>` a `cast_resident` returns — \

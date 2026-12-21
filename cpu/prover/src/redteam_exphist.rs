@@ -5,7 +5,7 @@
 //! `rho = s_max − score` from crossing the wire: the reveal arm
 //! (`stark::wide_exp_ext::WideExpMatrixProofExt`) ships one `i64` per covered
 //! position, `172·S²` bytes per layer, and
-//! `full_zkp_training@8ce4b36f:cpu/docs/findings/privacy-residue-extraction.md` solves the score matrix — and
+//! `archive:privacy-residue-extraction` solves the score matrix — and
 //! hence the operands — straight out of it. The committed arm commits those
 //! columns instead.
 //!
@@ -42,7 +42,7 @@
 //! linkability ([`one_token_moves_the_histogram_a_prefix_fingerprint`]) and the
 //! weights ([`the_weight_system_is_over_determined_by_count_and_unordered_by_construction`]).
 //!
-//! Verdicts per profile: `full_zkp_training@8ce4b36f:cpu/docs/findings/exp-histogram-channel.md`.
+//! Verdicts per profile: `archive:exp-histogram-channel`.
 //! Nothing here is production code and nothing here moves a transcript byte.
 
 use crate::committed_wide_exp::{
@@ -454,7 +454,7 @@ fn the_first_block_is_reconstructed_from_the_histogram_and_denom() {
 
 /// **ATTACK (iii) — LINKABILITY.** Two prompts differing in ONE token, one
 /// honest proof each. The multiplicity vectors of the same block are compared.
-/// A per-prompt fingerprint is exactly the attack `full_zkp_training@12c5badc:docs/findings/private-prompt.md`
+/// A per-prompt fingerprint is exactly the attack `archive:private-prompt`
 /// §A row 8 records against the statement's gate table: recompute under a
 /// guessed prompt, compare bit-for-bit, zero false positives.
 #[test]

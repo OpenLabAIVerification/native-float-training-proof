@@ -250,7 +250,7 @@
 //! `w_open` is `Θ(T·√N)` — `16·m_cols + T·8·m_rows + Merkle` at `T = 40`
 //! (`zkml-reduction/src/hash_pcs.rs:193-196`), of which the queried columns are
 //! 96.8%. No argument redesign escapes it; only a bigger instance (`1/√N`) or a
-//! polylog-opening PCS does. `FORWARD_ONLY.md:603` already stated the ceiling
+//! polylog-opening PCS does. `archive:forward-only:603` already stated the ceiling
 //! this violates: *"Ligero's fixed T = 40 caps the byte win at ≈6.4× across the
 //! four families."*
 //!
@@ -337,7 +337,7 @@ use crate::transcript::Transcript;
 use ark_ff::{Field, One, Zero};
 use rayon::prelude::*;
 
-/// **The verifier half lives in the boundary crate** — `VERIFIER_BOUNDARY.md`.
+/// **The verifier half lives in the boundary crate** — `archive:verifier-boundary`.
 /// Re-exported so every call site spells one path, exactly as
 /// `committed_requant` does. `FTreeVirtualProof` and [`verify_ftree_virtual`]
 /// are the VIRTUAL-witness seam the reveal-elimination families wire through;

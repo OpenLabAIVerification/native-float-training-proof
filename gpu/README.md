@@ -2,10 +2,11 @@
 
 This directory holds our GPU-resident verifiable training stack for Llama Nano 8M (an 8.66M-parameter Llama 3.2 model) on NVIDIA H100 (`sm_90`). Everything needed to provision a GPU, compile the prover and standalone verifier, generate datasets and initial weights, run the PyTorch baseline without proving, prove and verify chained training steps, run verification checks, and profile kernels lives here.
 
-The latest M1 and M2 runs use the `TVF8STPB` development proof format and
-standalone CPU verification. The verifier reports the remaining conditions,
-including privacy across two openings of the same commitment.
-[Latest H100 validation](#latest-h100-validation)
+The standalone CPU verifier accepted both steps of the
+[15 December H100 run](#latest-h100-validation) and verified their
+checkpoint handoff. Registered verification requires `TVF8STPC` and
+`TVOPT19v5` for every step. The earlier `TVF8STPB` proofs remain available
+for historical replay.
 
 ## Terms
 
@@ -20,7 +21,7 @@ including privacy across two openings of the same commitment.
 | `B3-L` / `B3-H` | Exact integer E4M3 backward proof sections for the 8 transformer layers (`B3-L`) and the output head/loss (`B3-H`) |
 | `OC6` | Open condition for the 2 GPU atomic multiplicity increments (`index = 2`) in `prover/cuda/tv/rg_table.cu` |
 | `Arm P` | Memory-poison gate running the composed prover with `0xa5` and `0x3c` fills across all three device pools (`OZAKI`, `AK3`, `DEVPOOL`) to catch uninitialized reads |
-| `TV-C01` / `C04` / `C11` | `C01` tracks the legacy v4 header query count `342`. `C04` tracks scale selection, including the exact dlogits and `gnf` checks required by `TVF8STPB`. `C11` tracks the open two-opening privacy argument. |
+| `TV-C01` / `C04` / `C11` | `C01` tracks the legacy v4 header query count `342`. `C04` tracks scale selection, including exact dlogits and `gnf` checks introduced in `TVF8STP7` and `TVF8STPA`, respectively. `C11` tracks the open two-opening privacy argument. |
 | `K1-7` / `K1-8` | Clean-room PyTorch recipe baselines without proving: `K1-7` is 12-binade clamped E4M3 (`max_k - 6`); `K1-8` emulates the full integer forward and backward prover |
 
 ![End-to-end run sequence from laptop CPU checks to H100 proving and profiling](docs/figures/workflow_deploy_to_verify.svg)
@@ -34,7 +35,7 @@ Every folder below has its own README explaining its files and commands.
 - [`deploy/README.md`](deploy/README.md): Interactive GPU setup wizard (`deploy_wizard.sh`) for RunPod, Scaleway, an existing SSH H100 box, or a local GPU, plus bootstrap helpers and a `14.6x` deterministic `nvcc` object cache.
 - [`experimental_setup/README.md`](experimental_setup/README.md): Model configuration (`model_config.json`), deterministic TinyStories/FineWeb/synthetic data and model generators (`setup_data.py`, `setup_model.py`), and the PyTorch baseline without proving (`baseline/`).
 - [`scripts/README.md`](scripts/README.md): One-command wrappers to build binaries, run 1-step, 2-step, or 25-step proofs, inspect historical verification checks, run CPU or GPU test suites, profile with `nsys`/`ncu`, and run SASS taint plus `4/4` `compute-sanitizer`.
-- [`experimental_results/README.md`](experimental_results/README.md) groups the registered M1 and M2 evidence, the baseline without proving, and the historical H100 performance and scaling measurements.
+- [`experimental_results/README.md`](experimental_results/README.md) groups the registered M2 run, the earlier M1 comparison, the baseline without proving, and historical H100 performance and scaling measurements.
 - [`prover/README.md`](prover/README.md): GPU prover package and workspace layout, explaining the two-crate verifier boundary (`zkml-verifier` statement/wire schemas `<--` `zkml-reduction` CPU verifier binaries `<--` `zkml-proto` GPU prover) and where the training code sits.
 - [`verifier/README.md`](verifier/README.md): Standalone CPU verifier crates and public statement schemas.
 - [`docs/README.md`](docs/README.md): Architecture guide, diagrams, protocol specifications, and pointer to the whole-system cross-model audit report.
@@ -51,33 +52,49 @@ CPU verifier checks each complete archive against the registration. The
 backward and optimizer proofs open the same `BR14` commitment, binding the
 proved gradients, floor exponents, and tied embedding scatter to the inputs
 AdamW uses. The verifier receives the batch token IDs and per-tensor weight
-scales. The five common backward operand grid exponents are also visible.
+scales. The development transcript also includes unmasked `d_rows` and
+`D_pub` denominators, 11 of 13 `C1b` parts, and, when present, the index,
+sign and magnitude in `MlpHalfProof::normed_exhibit`. Keep archives private.
+The privacy analysis for repeated commitment openings remains open.
+
+In `TVF8STPC` the head opening checks the masked final loss row
+(`masked_loss_row=1/1`). The verifier derives the five common backward grids
+(`operand_grids=5/5`) from the forward ledger and the FP8 format. Earlier
+archives supplied those grids directly. The derived settings are still
+computable from public information.
 [Backward-to-optimizer binding](docs/specs/b3_gradient_binding.md)
 
 ## Latest H100 validation
 
-The pinned 256-token M1 capture matched CPU replay across 859 recorded
-boundaries, with zero differences across 139,942,987 words. A separately
-implemented Python forward pass feeds the project's CPU backward and AdamW
-references. The GPU backward witness also uses cast and normalization inputs
-produced by the host backward reference.
-
-M2 used the same prover and verifier binaries. The standalone CPU verifier
-ran with `test_support=false` and reported the following proof checks.
+On 15 December 2026, an H100 generated two proofs for consecutive
+256-token Nano updates. The standalone CPU verifier ran with
+`stmt_dev=true` and `test_support=false`. It opened both proofs against
+the registration and passed all six handoff checks. Step 1's outgoing
+commitment to the FP32 master weights and both AdamW moments matched
+step 2's incoming commitment.
 
 | Check | Step 1 | Step 2 |
 | --- | --- | --- |
-| `TVF8STPB` archive | Accepted | Accepted |
+| `TVF8STPC` archive | Accepted | Accepted |
 | Registered dataset slot | 0 | 32 |
+| Masked loss row | 1/1 | 1/1 |
+| Derived operand grids | 5/5 | 5/5 |
 | Backward GEMM claims | 342/342 | 342/342 |
-| Floor blocks on both sides of `BR14` and embedding scatter | 9/9 and 1/1 | 9/9 and 1/1 |
-| SiLU derivative, `gnf` scales, and `x0_frac` | 8/8, 2/2, 1/1 | 8/8, 2/2, 1/1 |
+| Input-gradient GEMMs | 88/88 | 88/88 |
+| Forward operand joins | 112/112 | 112/112 |
 
-The registered chain opened both proofs and passed all six handoff checks.
-Step 1's outgoing checkpoint commitment matched step 2's incoming
-commitment. The updated standalone verifier on macOS accepted the same
-saved archives under the stricter registered proof policy.
-[M1 comparison and M2 verification](experimental_results/04_registered_nano_m1_m2/README.md) · [Validation and remaining work](docs/specs/b3_gradient_binding.md#validation-and-remaining-work)
+The [M2 run](experimental_results/05_registered_nano_m2_stpc/README.md)
+took 123.642 seconds including registration and per-step verification.
+The standalone verifier reported 6.116 seconds for the separate registered
+check. The [13 negative controls](experimental_results/05_registered_nano_m2_stpc/README.md#rejection-checks)
+all reached their expected rejection points. The run did not include an
+independent full-step numerical comparison.
+
+The [earlier M1 comparison](experimental_results/04_registered_nano_m1_m2/README.md)
+found zero differences across 139,942,987 words at 859 boundaries of a
+`TVF8STPB` step. A separate Python forward pass fed the project's CPU
+backward and AdamW references. The GPU backward witness also used inputs
+from that CPU backward reference. [Validation and remaining work](docs/specs/b3_gradient_binding.md#validation-and-remaining-work)
 
 ## Historical measurements (quiet H100 80GB SXM, `--release`)
 
@@ -86,7 +103,7 @@ These timings describe the original test-support verifier and prover-supplied ex
 - Single proved step (`M1`, `S = 256` tokens): `44.403 s` prove wall, `~51.65 MB` proof, `2.680 s` out-of-process verify (`experimental_results/02_proved_training_h100_sxm/prove.out`).
 - Two-step chain (`M2`, 2 distinct TinyStories batches): `95.439 s` total wall (`44.403 s` + `44.176 s`), `68,951 MiB` (`67.3 GiB`) in-process peak VRAM (`12.3 GiB` headroom on the `81,559 MiB` card; `200 ms` `nvidia-smi` sample `61,113 MiB` / `59.7 GiB`), `5.680 s` standalone `--f8-chain` verify (`6/6` obligations, pinned dataset slots `0, 32`).
 - Twenty-five consecutive chained steps: `1,158.8 s` with prover-launched per-step checks, 4 retained archives and `0 MiB` steady-state VRAM creep (`38,201 -> 38,199 MiB`).
-- The historical harness reported two accepted honest steps and nine refusal classes. The gradient control covered optimizer consistency with the committed gradient region. The harness can misclassify verifier errors or mismatched acceptance receipts. [Control diagnostics](scripts/README.md#exact-execution-order)
+- The historical harness reported two accepted honest steps and nine refusal classes. The gradient control covered optimizer consistency with the committed gradient region. That historical harness could misclassify verifier errors or mismatched acceptance receipts. [Control diagnostics](scripts/README.md#exact-execution-order)
 - GPU profiling and safety gates: `23.44%` `nsys` kernel-union GPU busy (`11.393 s / 48.615 s`, `252,486` kernels); `16/16` CUDA kernel files pass `lib` and `prod --device-c` `--strict` SASS taint with `0` spills (`1` documented `OC6` atomic multiplicity index in `rg_table.cu`); `16/16` standalone KAT harnesses (`64/64` 4-tool runs) pass `compute-sanitizer` with `0` errors; composed `--release` `memcheck`, `synccheck`, and `Arm P` `0xa5`/`0x3c` poison checks pass with `0` errors.
 - Training baseline without proving (`488` steps x `8,192` tokens, 3 seeds): our 12-binade clamped E4M3 recipe (`K1-7`) lands `-0.26%` vs BF16 on TinyStories and `-0.01%` on FineWeb-Edu with `0` wraps and `0` saturations.
 
@@ -103,14 +120,15 @@ All commands run from `gpu/` unless a block says otherwise. You do not need a GP
 | 2 Build | Linux H100 | Rust, g++, CUDA Toolkit |
 | 3 Data and model | Any of the above | Python environment. TinyStories and FineWeb-Edu also need network access to Hugging Face (public datasets, no token) |
 | 4 Baseline | CUDA GPU | Python environment |
-| 5 Prove and verify | Linux H100 and verifier host | Step 2 binaries, `nvidia-smi`, Python environment and verifier-controlled registration |
+| 5 Register, prove and verify | Linux H100 | Step 2 binaries, `nvidia-smi`, Python environment and approved training data digest |
+| 6 Verify the saved run | CPU verifier host | Standalone verifier, both proof archives and statements, and separately retained registration |
 | 7 Profile, taint, sanitizer | Linux H100 | `nsys` (`ncu` for `--mode ncu`), `compute-sanitizer`, `cuobjdump` |
 
 The first build and `uv sync` also need network access to crates.io and PyPI.
 
 ### Versions
 
-"Recorded run" is the H100 freeze behind the headline numbers below. "Fresh pod" is a check of this README on a new RunPod H100 on 4 December 2026. "Not recorded" means the logs do not hold that version.
+The table describes two historical runs. "Recorded run" refers to the [original H100 measurement bundle](experimental_results/02_proved_training_h100_sxm/README.md). "Fresh pod" refers to a check of this README on a new RunPod H100 on 4 December 2026. "Not recorded" means the logs do not hold that version. The [15 December M2 evidence](experimental_results/05_registered_nano_m2_stpc/README.md) identifies the build used for the registered result.
 
 | Component | Recorded run | Fresh pod | What to use |
 | --- | --- | --- | --- |
@@ -131,7 +149,12 @@ Taint and sanitizer notes: with the default 6 sanitizer jobs, 1 `synccheck` run 
 
 A different toolchain or build path can give binaries whose digests differ from `experimental_results/02_proved_training_h100_sxm/SHA256SUMS.txt`.
 
-Inputs: `setup_data.py --dataset tinystories` reproduces the recorded `train.bin` digest. `setup_model.py` gives the same `nano8m.zkll` on macOS and Linux, but **not** the recorded `nano8m.zkll`, so your run starts from other initial weights than the recorded run. The `nano8m.manifest` digest changes on each data preparation: it holds the SHA-256 of `tokenizer.model`, and that file stores a temporary input path. The fresh-pod run used the generated files.
+The 4 December reproduction used regenerated inputs. The TinyStories
+`train.bin` digest matched the earlier benchmark. The seeded
+`nano8m.zkll` matched across macOS and Linux but differed from the earlier
+benchmark checkpoint. The tokenizer stores a temporary path, so its
+digest and the manifest digest can change even with identical tokens.
+See [input generation](experimental_setup/README.md#generating-data-and-initial-weights).
 
 ### Install
 
@@ -271,6 +294,11 @@ bash scripts/run_m1_m2.sh \
 target/release/tv_m2_verify --f8-epoch ./artifacts/run_m2 \
   --registration ./artifacts/m2.registration
 
+# Optional regression checks on the H100 host after both honest steps verify
+bash scripts/run_forgeries.sh --run-dir ./artifacts/run_m2 \
+  --registration ./artifacts/m2.registration --model-dir ./artifacts/model \
+  --data ./artifacts/data/train.bin
+
 # 7. Optional: profile GPU busy (nsys/ncu) and run 16-file CUDA taint + 4/4 sanitizer
 bash scripts/profile_nsys_ncu.sh \
   --mode nsys --model-dir ./artifacts/model --data ./artifacts/data/train.bin --out ./artifacts/profile
@@ -288,7 +316,7 @@ checks the first step against the prover's starting root recorded there and
 checks the Nano design and ordered dataset slots. The proof does not establish
 that the chosen start came from the public seed-42 initializer.
 
-The registered `--f8-epoch` command requires `TVF8STPB` and `TVOPT19v5` for
+The registered `--f8-epoch` command requires `TVF8STPC` and `TVOPT19v5` for
 every step. Use `--f8-replay-epoch` to check supported historical archives
 under their original proof rules. Supply the step count and starting `OR14`
 commitment for replay. The command reports a historical verdict.

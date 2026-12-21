@@ -15,7 +15,7 @@
 //! This is not a modelling nicety, it is free wall-clock: on the 2026-07-29
 //! box session, pinning `RAYON_NUM_THREADS` to the quota moved a prove from
 //! 9.67 s to 8.41 s (~13%) with no other change. See
-//! `full_zkp_training@fc272c72:cpu/bench_logs/m0v2_box/`.
+//! `archive:m0v2_box`.
 //! It also distorts the *profile*, not just the total: spin time is billed to
 //! whichever bucket happens to hold the barrier, which is what inflated
 //! `train.attn` relative to `train.mlp` and produced the apparent
@@ -337,7 +337,7 @@ const S_CLASS_VARS: &[&str] = &[
     // in the tree reads either of them:
     //
     // * `ZKML_GKR_MLP` — deleted with the whole of `src/gkr.rs` (2026-08-12,
-    //   VERIFIER_BOUNDARY.md row 9), which had no reachable caller left.
+    //   archive:verifier-boundary row 9), which had no reachable caller left.
     // * `ZKML_REQUANT_ONLY` — never S-class at all. It was a BENCH-only A/B in
     //   the `sr-bench` harness selecting `legacy_prove_matrix` over the new
     //   path, deleted with that legacy prover in `ac9f989` ("REVEAL THE
@@ -467,7 +467,7 @@ const S_CLASS_VARS: &[&str] = &[
     "ZKML_COMMITTED_MLP_H",
     // The four bf16 RESIDUAL-STREAM casts (`attn.x2`, `mlp.xc`, `layer.x3`,
     // `mlp.out`) — the sites in
-    // `full_zkp_training@8ce4b36f:cpu/docs/findings/functional-extraction.md`
+    // `archive:functional-extraction`
     // measured as the complete forward trace surviving every other committed arm. On, three
     // of them run Design L over the bf16 grid (`committed_cast_lean::Alphabet::Bf16`)
     // and the identity cast `mlp.xc` is SKIPPED; the exponent ledger's six bf16
@@ -501,7 +501,7 @@ const S_CLASS_VARS: &[&str] = &[
 ///
 /// It exists because `S`/`.` had no cell for the failure that actually
 /// happened. `ZKML_LAZY_MIRROR` gates a CPU oracle GEMM worth 267.1 s — 17.9% of
-/// prove+witness — in `full_zkp_training@12c5badc:logs/seq4096_gpu/L11.log`, and it was not in the env
+/// prove+witness — in `archive:seq4096_gpu-L11.log`, and it was not in the env
 /// block, so the log could not tell a reader whether its number was comparable
 /// to the next run's. Same shape for `ZKML_CKPT` (an RSS law of 27.92 GiB/layer
 /// and one of 9.28 GiB/layer are both correct; they differ only by this knob)
@@ -691,7 +691,7 @@ const BUILD_TIME_FLAGS: &[&str] = &["ZKML_CUDA_ARCH"];
 
 #[cfg(test)]
 const RETIRED_INFERENCE_ARGUMENTS: &str =
-    "Historical settings of the removed standalone inference tools; see full_zkp_training@5a96b5bc:cpu/docs/maintenance/FLAGS.md.";
+    "Historical settings of the removed standalone inference tools; see archive:flags.";
 
 /// `ZKML_*` names a live doc or runbook is allowed to write down even though
 /// **no source file reads them**. Every entry is a deliberate act with a reason;
@@ -729,7 +729,7 @@ const DOC_ONLY_ENV_VARS: &[(&str, &str)] = &[
     ),
     (
         "ZKML_GKR_MLP",
-        "a HISTORICAL LEDGER ROW, not an instruction. VERIFIER_BOUNDARY.md row 9 records the \
+        "a HISTORICAL LEDGER ROW, not an instruction. archive:verifier-boundary row 9 records the \
          red-team gate `gkr::verify_mlp_spine_mixed` and says in the same cell that it was \
          DELETED 2026-08-12 with the whole of `src/gkr.rs`. The knob left `S_CLASS_VARS` on \
          2026-08-27 (see the note there) — but naming it in the record of what was deleted is \
@@ -753,7 +753,7 @@ const DOC_ONLY_ENV_VARS: &[(&str, &str)] = &[
     ("ZKML_Y", "see `ZKML_X`: the second metavariable of the same sentence."),
     (
         "ZKML_PAD_FFN",
-        "deliberately hypothetical. REFERENCE_CONFIGURATION.md §8 asks for a \
+        "deliberately hypothetical. archive:reference-configuration §8 asks for a \
          `ZKML_PAD_FFN`-EQUIVALENT on the native side of the 8B arm — it is naming work that does \
          not exist yet, which is exactly what the reader needs to know.",
     ),
@@ -1498,7 +1498,7 @@ mod tests {
     /// **EVERY KNOB IS CLASSIFIED, OR THE BLOCK IS NOT A CENSUS.**
     ///
     /// `ZKML_LAZY_MIRROR` gates 267.1 s of host GEMM — 17.9% of prove+witness in
-    /// `full_zkp_training@12c5badc:logs/seq4096_gpu/L11.log` — and was in NO class, so it did not print,
+    /// `archive:seq4096_gpu-L11.log` — and was in NO class, so it did not print,
     /// so the log could not say whether its seconds were comparable to the next
     /// run's. `ZKML_CKPT` was in the `.` class and produced two RSS laws that
     /// looked contradictory. Neither is a knob problem; both are census
@@ -1853,10 +1853,8 @@ mod tests {
     /// justify narrowing the gate a second time (it was already narrowed once,
     /// from 334 figures to 258, by requiring the block to CLAIM a measurement).
     ///
-    /// So the gate is a RATCHET rather than a clean bill: a new unsourced
-    /// measured figure fails, an existing one does not. `42.17 GB` could not
-    /// have landed — it would have pushed `REFERENCE_CONFIGURATION.md` and
-    /// `full_zkp_training@5a96b5bc:cpu/verifier/zkml-reduction/src/proof_wire.rs` above their entries here.
+    /// The test rejects any increase in the number of unsourced measurements
+    /// per file. Existing claims stay visible in the baseline below.
     ///
     /// Counts, not line numbers, so ordinary edits do not churn it. Lowering an
     /// entry is the only legal direction and the test tells you when to; raising
@@ -1965,8 +1963,8 @@ mod tests {
     /// Is there a POINTER in `block`, and is it alive?
     ///
     /// `Ok(true)` = a log/data file, a `file.ext:line` citation, a path with a
-    /// directory component, a git SHA, or a citation pinned to the original
-    /// repository's history. `Err(p)` = a repo-relative path that does not exist.
+    /// directory component, or a git SHA. Historical labels alone do not
+    /// qualify. `Err(p)` = a repo-relative path that does not exist.
     /// Absolute paths are accepted UNCHECKABLE: a box artefact outside the tree
     /// beats nothing, and that gap is the argument for landing `runs.tsv` in the
     /// repo.
@@ -1977,13 +1975,12 @@ mod tests {
             if t.is_empty() {
                 continue;
             }
-            // Original-repository citations remain valid after a workspace
-            // split, even if the new checkout has no copy of that history.
-            let revision = t
-                .strip_prefix("full_zkp_training@")
-                .and_then(|citation| citation.split_once(':'))
-                .filter(|(_, path)| !path.is_empty())
-                .map_or(t, |(revision, _)| revision);
+            // Historical labels can look like log files or paths. Skip only
+            // that token so independent citations in the same block still count.
+            if t.starts_with("archive:") {
+                continue;
+            }
+            let revision = t;
             // A git SHA: hex, long enough to be one, and not a decimal number.
             let hex = revision.len() >= 7
                 && revision.len() <= 40
@@ -2033,14 +2030,14 @@ mod tests {
     /// **A MEASURED BYTE FIGURE MUST CARRY A POINTER TO THE THING THAT
     /// MEASURED IT.**
     ///
-    /// `REFERENCE_CONFIGURATION.md` and `full_zkp_training@5a96b5bc:cpu/verifier/zkml-reduction/src/proof_wire.rs` both
-    /// carried "**42.17 GB** measured at L=15 seq 4096". No such run exists —
+    /// The regression example is "**42.17 GB** measured at L=15 seq 4096"
+    /// (unsourced: this is the invalid claim the test must catch). No such run exists —
     /// the deepest real-1B seq-4096 run is L=10 — and no log, sheet, CSV or
     /// deleted git object in any checkout carries the number. It was quoted for
     /// three days, made a MEASURED per-layer law look 1.35× high, and nearly
     /// bought a re-fit of a law that was correct to 0.5 %.
     ///
-    /// `full_zkp_training@12c5badc:FORWARD_ONLY.md` §3.2 is the prose fix: it says which of the three byte
+    /// `archive:forward-only` §3.2 is the prose fix: it says which of the three byte
     /// quantities a claim must quote and which flags it must name. **Prose
     /// cannot catch a number produced by nothing at all**, which is what this
     /// gate is for. It is the fourth member of the same family as
@@ -2153,8 +2150,8 @@ mod tests {
         assert!(
             dead.is_empty(),
             "A DOC CITES A REPO-RELATIVE SOURCE THAT DOES NOT EXIST:\n{}\n\nA dead pointer is the \
-             `42.17 GB` failure with extra steps. Fix the path; or if the artefact lives off-repo, \
-             write it ABSOLUTE so it is visibly uncheckable rather than falsely checkable.",
+             `42.17 GB` failure with extra steps. Fix the path or explain why the evidence is \
+             unavailable with an `unsourced:` note next to the figure.",
             dead.join("\n")
         );
 
@@ -2182,7 +2179,7 @@ mod tests {
              SHA. `[M]` is the CLAIM, not the evidence, and does not count. If the number is real \
              but its artefact is gone — a box that was never copied off — say so where a reader \
              will see it: `<!-- unsourced: why -->` in markdown, `unsourced:` in a doc comment. \
-             DO NOT RAISE THE BASELINE; it only goes down. See `FORWARD_ONLY.md` §3.2.",
+             DO NOT RAISE THE BASELINE; it only goes down. See `archive:forward-only` §3.2.",
             worse.len(),
             count.values().map(|(n, _)| n).sum::<usize>(),
             base.values().sum::<usize>(),
@@ -2262,11 +2259,17 @@ mod tests {
             "3.56 GiB measured, /var/log/example/benchmark.log",
             "3.56 GiB measured at `zkml-reduction/src/proof_codec.rs:1960`",
             "3.56 GiB measured, landed in 837d3aa",
+            "3.56 GiB measured, `archive:status` and `zkml-reduction/src/proof_codec.rs:1960`",
         ] {
             assert_eq!(source_token(ok, &root), Ok(true), "should be sourced: {ok}");
         }
+        // Archive labels provide context only, even when they resemble a
+        // valid file citation. They must not hide a broken live citation.
+        for label in ["archive:status", "archive:seq4096_gpu-L11.log", "archive:report.rs:42-43"] {
+            assert_eq!(source_token(&format!("1 GiB measured, see {label}"), &root), Ok(false), "{label}");
+        }
         assert_eq!(
-            source_token("1 GiB measured, see logs/nope-never-existed.log", &root),
+            source_token("1 GiB measured, see archive:status and logs/nope-never-existed.log", &root),
             Err("logs/nope-never-existed.log".to_string()),
             "a repo-relative path that does not exist is a DEAD POINTER, not a source"
         );
@@ -2302,7 +2305,7 @@ mod tests {
     ///
     /// Scoped to the `//!` runbooks in `src/` and `examples/`, which name ONE
     /// run target each. The `.md` files are excluded deliberately:
-    /// `full_zkp_training@12c5badc:FORWARD_ONLY.md` and `STATUS.md` legitimately discuss both families in
+    /// `archive:forward-only` and `STATUS.md` legitimately discuss both families in
     /// one file, and a file-level rule cannot tell a stanza from a paragraph
     /// about a stanza — which is how a gate ends up blocking its own fix.
     #[test]

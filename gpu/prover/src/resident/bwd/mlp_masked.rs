@@ -20,8 +20,10 @@
 
 use crate::goldilocks::{challenge_goldilocks2, Goldilocks};
 use crate::gpu_pipeline::{DeviceResident, GpuPipeline};
+#[cfg(feature = "field_k3")]
+use crate::resident::reduce::bwd_masked::{wire_raised_wds, wire_unit_from_masked_port};
 use crate::resident::reduce::bwd_masked::{
-    wire_raised_wds, wire_unit_from_masked_port, DmulPortProof, DrmsAuxResident, DrmsPortProof,
+    DmulPortProof, DrmsAuxResident, DrmsPortProof,
     DsiluPortProof, LayerBwdChainSink, MaskedClaim, MatmulBtMaskedProof, OuterDsProof, SlotDesc,
     SplitPortProof,
 };
@@ -30,6 +32,7 @@ use ark_ff::Zero;
 use zkml_reduction::fasr_next::msc::MscRaisedProof;
 use zkml_reduction::resident::mlp::sound::MlpHalfDims;
 use zkml_reduction::resident::reduce::masked_port::MaskedPort;
+#[cfg(feature = "field_k3")]
 use zkml_reduction::tv::m1_bwd_section::{WireMaskedUnit, WireRaisedWds};
 
 type B = Goldilocks;
@@ -479,9 +482,11 @@ fn prove_mlp_bwd_masked_impl(
     ))
 }
 
-/// Stage B.2 chained proof record for one layer's MLP backward half:
+#[cfg(feature = "field_k3")]
+/// Legacy Stage B.2 record for one layer's MLP backward half. The live
+/// `tv::bwd_engine` follows the ten-unit schedule in `bwd_graph::Graph`.
 /// - `3` raised degree-3 backward W-DS proofs (`gate_t`, `up_t`, `down_t`, zero clear finals)
-/// - `8` wire `WireMaskedUnit` entries (`13` finals) matching `bwd_port_units[..PORT_MLP_KINDS]`
+/// - `8` wire `WireMaskedUnit` entries (`13` finals) in the original format
 /// - `3` D-s wgrad proofs (`wg_down`, `wg_gate`, `wg_up`) on Oracle 6 `DsFrames`
 #[derive(Clone, Debug)]
 pub struct MlpBwdLayerChainProof {
@@ -500,14 +505,15 @@ pub struct MlpBwdLayerChainProof {
     pub bt_down: MscRaisedProof<E>,
     pub grad_out_batch: MaskedPort,
     pub normed_batch: MaskedPort,
-    /// Exact `8` MLP wire units (`13` finals) in `bwd_layer::bwd_port_units` order.
+    /// Eight legacy MLP wire units (13 finals).
     pub port_units: Vec<WireMaskedUnit>,
     /// Exact `3` raised backward W-DS wire entries (`gate_t`, `up_t`, `down_t`).
     pub wds_raised: Vec<WireRaisedWds>,
 }
 
+#[cfg(feature = "field_k3")]
 /// Pack one layer's MLP backward masked sub-proofs into the exact `8` [`WireMaskedUnit`]s
-/// (`13` finals) required by `bwd_layer::bwd_port_units[..PORT_MLP_KINDS]`:
+/// (13 finals) of the original resident helper:
 /// `drms_mlp`(2), `split_gate_up`(2), `batch_grad_gate`(1), `batch_grad_up`(1),
 /// `dsilu`(2), `dmul`(3), `batch_grad_out`(1), `batch_normed`(1).
 #[allow(clippy::too_many_arguments)]
@@ -573,7 +579,7 @@ pub fn build_mlp_port_units(
 ///   `up_t`, `down_t` in `schedule_ks_m1_exec_dims` order (zero `MaskedClaim::clear`).
 /// - Draws D-s `rho` on demand under `tv/ds_rho` (`g_down`, `g_gate`, `g_up`).
 /// - Emits the exact `8` MLP `WireMaskedUnit`s (`13` finals) + `3` `WireRaisedWds`.
-#[cfg(all(feature = "cuda_kernels", feature = "skel"))]
+#[cfg(all(feature = "cuda_kernels", feature = "skel", feature = "field_k3"))]
 #[allow(clippy::too_many_arguments)]
 pub fn prove_mlp_bwd_layer_chain(
     p: &mut GpuPipeline,
@@ -872,10 +878,12 @@ mod tests {
     use zkml_reduction::fasr_next::tags::SC_FINALS;
     use zkml_reduction::fasr_next::tview::TView;
     use zkml_reduction::skel::v4v::bwd::DS_RHO;
+    #[cfg(feature = "field_k3")]
     use zkml_reduction::skel::v4v::bwd_layer::{bwd_port_units, PORT_MLP_KINDS};
 
+    #[cfg(feature = "field_k3")]
     #[test]
-    fn mlp_bwd_layer_chain_port_units_match_bwd_port_units() {
+    fn legacy_mlp_port_units_retain_their_eight_unit_layout() {
         let dummy_port = |n_finals: usize| MaskedPort {
             mu_t: E::from(1u64),
             rounds: vec![vec![E::from(2u64), E::from(3u64)]],
@@ -922,16 +930,40 @@ mod tests {
             E::from(15u64),
             E::from(16u64),
         );
-        let want = bwd_port_units(4, 1, 4).unwrap();
-        let want_mlp = &want[..PORT_MLP_KINDS];
-        assert_eq!(units.len(), PORT_MLP_KINDS);
-        assert_eq!(units.len(), 8);
-        let mut total_finals = 0usize;
-        for (i, (u, q)) in units.iter().zip(want_mlp).enumerate() {
-            assert_eq!(u.finals.len(), q.2 as usize, "MLP unit {i} ({}) finals mismatch", q.0);
-            total_finals += u.finals.len();
+        // This retired helper predates the current three-part RMSNorm proof.
+        // Pin the actual values and ordering, including the two split legs.
+        let expected: &[&[u64]] = &[&[10, 11], &[5, 6], &[4], &[4], &[12, 13], &[14, 15, 16], &[4], &[4]];
+        assert_eq!(units.len(), expected.len());
+        for (unit, &values) in units.iter().zip(expected) {
+            assert_eq!(unit.finals, values.iter().copied().map(E::from).collect::<Vec<_>>());
         }
-        assert_eq!(total_finals, 13);
+    }
+
+    #[cfg(feature = "field_k3")]
+    #[test]
+    fn mlp_bwd_layer_chain_port_units_match_bwd_port_units() {
+        use zkml_reduction::fasr_next::c2p_verify::v4::PeGeo;
+        use zkml_reduction::skel::v4v::bwd_graph::Graph;
+
+        // The current prover follows Graph. Compare its unit names and finals
+        // at every layer with the schedule screened by the standalone verifier.
+        let shape = PeGeo::of_shape((1, 256, 8)).unwrap();
+        let graph = Graph::new(&shape, true).unwrap();
+        graph.check(&shape).unwrap();
+        let schedule = bwd_port_units(4, 1, 4).unwrap();
+        let mlp = &schedule[..PORT_MLP_KINDS];
+        assert_eq!(mlp.len(), 10);
+        assert_eq!(&mlp[..3], &[("drms_mlp", 0, 4), ("c3_mlp", 0, 4), ("batch_gn_mlp", 0, 1)]);
+        for layer in 0..shape.layers {
+            let mut finals = 0;
+            for &(name, index, count) in mlp {
+                let key = format!("{name}.{index}");
+                let spec = graph.port(layer, &key).unwrap();
+                assert_eq!(spec.nf, count as usize, "layer {layer}, unit {key}");
+                finals += spec.nf;
+            }
+            assert_eq!(finals, 20);
+        }
     }
 
     #[test]

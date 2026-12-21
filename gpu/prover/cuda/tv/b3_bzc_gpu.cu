@@ -42,7 +42,7 @@
 // CUDA errors: every launching entry refuses (BZ_ERR_LAUNCH) with an error
 // pending on entry, and reports, never clears, an error of its own launches.
 //
-// Build (tv-build1, CUDA 12.9):
+// Build (CUDA 12.9):
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -cubin -Xptxas -v -o b3_bzc_gpu.cubin b3_bzc_gpu.cu
 //   nvcc -O3 -std=c++17 -arch=sm_90 -lineinfo -DTV_B3_BZC_MAIN -o b3_bzc_kat b3_bzc_gpu.cu
 // Taint: python3 scripts/tv/sass_taint.py --strict --cubin b3_bzc_gpu.cubin

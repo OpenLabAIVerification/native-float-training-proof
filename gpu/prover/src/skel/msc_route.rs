@@ -15,6 +15,7 @@ use zkml_reduction::skel::msc_prove::{
     block_cells, cell_in_block, mask_counter, schedule_ks, schedule_ks_dims,
     schedule_ks_m1_exec_dims, MaskedSc, SchedDims, WdsExecEntry,
 };
+#[cfg(feature = "field_k3")]
 use zkml_reduction::tv::m1_bwd_section::WireRaisedWds;
 
 /// What 1 instance sends (spec 11.6 (d)): `mu_t`, the form (b) rounds, the activation final.
@@ -33,6 +34,7 @@ pub struct RaisedMsg {
     pub proof: MscRaisedProof<E>,
 }
 
+#[cfg(feature = "field_k3")]
 impl RaisedMsg {
     /// Convert to wire v2 `WireRaisedWds` for `M1BwdChainPayload::wds_bwd`.
     pub fn to_wire(&self) -> WireRaisedWds {

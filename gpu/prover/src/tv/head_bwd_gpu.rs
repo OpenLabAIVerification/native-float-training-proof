@@ -1272,6 +1272,11 @@ pub struct HeadWgradProducer {
     pub hn2: Option<(Hn2Proof, Hn2Claims)>,
 }
 
+// The supervised denominator uses a private mask home. The final row
+// has public dummy values, so its additional claim needs no second home.
+// The producer builds a fixed-size array with this same length.
+pub(super) const CE_HEAD_CLAIMS: usize = 2;
+
 pub struct HeadGradientHomes<'a> {
     pub floor: &'a [B; 4],
     pub scatter: &'a [[B; 4]; 2],
@@ -1905,11 +1910,11 @@ pub fn prove_with_wgrad(
     let expected = if c.has_bridge_homes { 3 + zkml_reduction::tv::b3_h6_handoff::H6_TIES } else { 0 }
         + 6 * usize::from(c.has_hn1_masks)
         + HEAD_TAIL_TIES * usize::from(c.has_head_tail_homes)
-        + usize::from(c.has_ce_denom_home)
+        + CE_HEAD_CLAIMS * usize::from(c.has_ce_denom_home)
         + usize::from(c.has_ce_numerator_home)
         + c.hn2_claims;
     if bridge.len() != expected {
-        return Err(err("head gradient bridge claims and committed mask homes differ"));
+        return Err(err(format!("expected {expected} head gradient bridge claims, received {}", bridge.len())));
     }
     let wgrad_claims = wgrad.map(|out| hb::head_b3_wgrad_claims(&c.lay, out).map_err(|e| err(e.why)))
         .transpose()?;

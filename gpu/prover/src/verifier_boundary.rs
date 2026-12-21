@@ -40,7 +40,7 @@
 //! (`tests/out_of_process_verify.rs`). What remains is a CODE-ORGANISATION
 //! residual, not a trust one: the reduction still lives in `zkml-proto`, so the
 //! auditor's binary contains prover code it never runs.
-//! `VERIFIER_BOUNDARY.md` §6.2 carries the honest status table and §9 step (b)
+//! `archive:verifier-boundary` §6.2 carries the honest status table and §9 step (b)
 //! sizes the split.
 //!
 //! # Derived, not declared
@@ -724,7 +724,7 @@ mod silu_derivation_gate {
         assert!(at < bin.find("write_proof_file_spilled(&path").expect("write"), "before the file write");
         assert!(bin[at..].contains("exit_wiped(2)"), "a fault exits 2 and writes no file");
     }
-    /// **THE FORGED-NONLINEARITY GATE.** `VERIFIER_BOUNDARY.md` finding (A).
+    /// **THE FORGED-NONLINEARITY GATE.** `archive:verifier-boundary` finding (A).
     ///
     /// # The attack, executed BEFORE the fix (2026-08-04, on `66b9ea5`)
     ///
@@ -835,9 +835,8 @@ mod silu_derivation_gate {
 
     /// The other half of the finding: the derived table is byte-for-byte what the
     /// prover's own public constructor produces, at BOTH formats, and the two are
-    /// genuinely different arrays (so choosing one silently would have been
-    /// choosing between two non-equivalent behaviours — the reason the previous
-    /// agent stopped rather than wiring `silu_spec_public` blind).
+    /// different arrays. A fixed choice of `silu_spec_public` would therefore
+    /// silently change the result for one of the two formats.
     #[test]
     fn the_two_silu_formats_are_different_tables_and_both_round_trip() {
         let fp8 = silu_table_of_format(zkml_verifier::sound_inference::SILU_FORMAT_FP8)
@@ -1153,7 +1152,7 @@ mod transcript_label_gate {
     /// asserted here rather than left to the type, because the type only stops
     /// the accident; a future `new_from_label(&decoded.something)` compiles fine.
     ///
-    /// The TRAINING side needs no separate check: `VERIFIER_BOUNDARY.md` §9(c)
+    /// The TRAINING side needs no separate check: `archive:verifier-boundary` §9(c)
     /// forbids a `TrainStepStatement` while unbound values remain, so there is no
     /// training statement and therefore no training wire label. Its
     /// `label: &'static [u8]` parameters are compile-time constants of the
@@ -1307,7 +1306,7 @@ mod head_row_scale_gate {
     /// together, consistently, and Fiat-Shamir binds them to the same lie.
     ///
     /// This gate is the refusal. It is NOT a certificate: nothing here says
-    /// `r = 1/sqrt(mean x^2)`, and `SOUNDNESS.md` (2026-08-04) prices the
+    /// `r = 1/sqrt(mean x^2)`, and `archive:soundness` (2026-08-04) prices the
     /// reduction that would. `crate::rowscale_certify` now BUILDS that
     /// reduction; it is not wired to this site.
     ///
@@ -1374,7 +1373,7 @@ mod head_row_scale_gate {
                 "a {tag} head row scale was ACCEPTED at the boundary. It deletes the \
                  final normalization for that row and zeroes its logits; \
                  `attn_r`/`mlp_rf` have refused this since f3b33f0 and `final_rf` did \
-                 not (VERIFIER_BOUNDARY.md finding #4)."
+                 not (archive:verifier-boundary finding #4)."
             );
         }
     }

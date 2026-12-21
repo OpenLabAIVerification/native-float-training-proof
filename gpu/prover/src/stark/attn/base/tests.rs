@@ -288,7 +288,7 @@ fn attention_inner_exp_table_must_be_the_exponential_goldilocks() {
 
 /// The SAME gate at BN254. The base spine is instantiated at both field
 /// sizes, so the canonical recompute must fail closed at both — the
-/// `SOUNDNESS.md` field-swap class is a u64 bound that is real over BN254 and
+/// `archive:soundness` field-swap class is a u64 bound that is real over BN254 and
 /// vacuous over Goldilocks, and this is what catches the converse too.
 #[test]
 fn attention_inner_exp_table_must_be_the_exponential_bn254() {

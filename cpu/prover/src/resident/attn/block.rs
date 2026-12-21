@@ -222,7 +222,7 @@ fn dyadic_ints(vals: &[B], frac: u32, site: &str) -> Vec<i128> {
 ///
 /// The hand-copied serial twin is GONE — `scale::quantized_frac` is the same
 /// function, and is where the early exit and the chunked reduction of
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/fp8-frac-the-next-lever-2026-09-23.md` §5.2 live. Bit-identical
+/// `archive:fp8-frac-the-next-lever-2026-09-23` §5.2 live. Bit-identical
 /// (`zkml-reduction/tests/quantized_frac_differential.rs`); an UNKEYED copy also
 /// spent its seconds in the profile residue, where nothing could read them.
 fn fp8_finest_frac(v: &[Fp8]) -> u32 {

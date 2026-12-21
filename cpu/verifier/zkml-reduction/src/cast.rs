@@ -691,7 +691,7 @@ pub const COMMITTED_CAST_MIN_VARS: usize = 18;
 /// prover, not at the gate.
 /// `the_w_bound_is_the_widest_one_that_cannot_wrap` is the gate that ties them.
 ///
-/// # WHY 40 AND NOT 38 — `full_zkp_training@12c5badc:docs/findings/private-weights-l16-ceiling.md`
+/// # WHY 40 AND NOT 38 — `archive:private-weights-l16-ceiling`
 ///
 /// **38 could not prove the real Llama-3.2-1B under `private-weights`.**
 /// `ZKML_COMMITTED_MLP_H=1` puts the `mlp.h` operand edge on this arm, and
@@ -789,7 +789,7 @@ pub fn committed_cast_site<T: Dyadic>(n_vars: usize, target_frac: u32) -> bool {
 /// A separate knob rather than a widening of version 1 because the two are
 /// measured against each other: version 1 alone is the arm every committed-cast
 /// number in `DISCHARGE_FLOOR.md` §8.11 and every `activation_leak` measurement
-/// was taken under, and `full_zkp_training@8ce4b36f:cpu/docs/findings/functional-extraction.md` measures what
+/// was taken under, and `archive:functional-extraction` measures what
 /// it LEAVES in plaintext. This knob is the closure of that channel.
 ///
 /// **VALUE-parsed, and it panics on anything else** — `FLAGS.md` incident 1.
@@ -850,7 +850,7 @@ impl Drop for CommittedBf16Override {
 /// `version_1` FS golden byte-identical. The frac clause of
 /// [`committed_cast_site`] is untouched: it is a completeness hatch, and its
 /// fallback is listed as a sibling in
-/// `full_zkp_training@8ce4b36f:cpu/docs/findings/cast-size-gate-privacy-2026-10-03.md` §4.
+/// `archive:cast-size-gate-privacy-2026-10-03` §4.
 pub fn committed_cast_min_vars() -> usize {
     #[cfg(any(test, feature = "test-support"))]
     if let Some(o) = CommittedCastOverride::get() {

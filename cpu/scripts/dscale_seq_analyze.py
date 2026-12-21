@@ -2,7 +2,7 @@
 """M0-B discriminating experiment: per-activation-element cost vs SEQ at fixed d.
 
 To analyze the historical sweep at
-`full_zkp_training@fc272c72:cpu/bench_logs/dscale_seq`, pass the directory
+`archive:dscale_seq`, pass the directory
 containing the archived logs as the first argument.
 
 If the per-activation-element cost rise seen in the d-sweep comes from the prover

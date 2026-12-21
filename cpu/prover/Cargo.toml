@@ -9,7 +9,7 @@ default = []
 # snapshots/probes only; normal builds retain the closed production interface.
 tiny-transformer-negative-tests = ["zkml-reduction/tiny-transformer-negative-tests"]
 # CUDA acceleration via ICICLE. Only buildable on a machine with the CUDA
-# toolkit + cmake. Historical setup: full_zkp_training@5a96b5bc:cpu/scripts/setup_gpu_vm.sh.
+# toolkit + cmake. Historical setup: archive:setup_gpu_vm.sh.
 # The local dev machine has no NVIDIA GPU, so this stays off by default
 # and CI/tests run the rayon-parallel CPU backend.
 cuda = ["dep:icicle-runtime", "dep:icicle-core", "dep:icicle-bn254", "dep:icicle-hash", "icicle-bn254/pull_cuda_backend"]

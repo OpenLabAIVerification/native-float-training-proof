@@ -2239,7 +2239,7 @@ fn transpose_faithful_steps(
 //    returns a TUPLE, not an `Option`: it is total and structurally cannot reject
 //    `lr = 0` or `lr < 0`.
 //
-// See `VERIFIER_BOUNDARY.md` §3 for the full parameter-by-parameter inventory.
+// See `archive:verifier-boundary` §3 for the full parameter-by-parameter inventory.
 //
 // THE SOUND PATH IS `resident::model::train_sound::verify_train_step_sound`
 // (production-reachable via `examples/resident_sound_train_bench.rs` and
@@ -2262,7 +2262,7 @@ fn transpose_faithful_steps(
 //     and_rejects` (unit level) and by `run_faithful_gqa_full_sgd_batched`'s own
 //     tampered-E' arms (whole-model level, twice: reveal and LogUp discharge).
 //   * the blind-PCS demonstration -> moot; the function it demonstrated is gone.
-//     `VERIFIER_BOUNDARY.md` §3 keeps the executed result on record.
+//     `archive:verifier-boundary` §3 keeps the executed result on record.
 //
 // The BATCHED twin (`verify_model_faithful_gqa_full_sgd_batched_ext`) SURVIVES
 // deliberately and is NOT a recommendation. It shares this construction, but it

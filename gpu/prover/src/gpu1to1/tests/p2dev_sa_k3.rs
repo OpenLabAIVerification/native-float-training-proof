@@ -1,6 +1,6 @@
 #![cfg(test)]
 //! Second-author tests of the refusal and scrub path of the cast witness twin (item LIFTP2-P2A; credit: Deepak Buddha).
-//! Written from the page `experiments/wp/S2/LIFTP2/brief_second_author.txt` (the spec S1 to S5 and the interface), before reading
+//! Written from the independent test brief (the spec S1 to S5 and the interface), before reading
 //! `src/gpu1to1/p2dev.rs`, its test hooks or the code author's tests. Device tests: they need a GPU, `cuda_kernels` and `field_k3`.
 //!
 //! What is tested, through `p2dev::build_casts` (the layer entry) under the profile switch of the test thread:

@@ -3,7 +3,7 @@
 //! These were `zkml-proto/tests/redteam_auditor_gates.rs` and
 //! `zkml-proto/src/verifier_boundary.rs`'s `tests` module — i.e. the gates that
 //! certify the auditor's trusted computing base lived in the crate the split
-//! exists to make UNTRUSTED. `REDTEAM_AUDITOR_CRATE.md` §4 (F6) is the general
+//! exists to make UNTRUSTED. `archive:redteam-auditor-crate` §4 (F6) is the general
 //! form of that mistake: *the boundary was drawn for the compile graph and never
 //! for the test graph.* They are MOVED, not duplicated — a second copy of a gate
 //! is the thing that goes stale when the layout changes, and this repo has
@@ -53,7 +53,7 @@ fn the_scan_substrate_sees_every_source_file_in_the_workspace() {
                 //                 enter the auditor's TCB. It depends on
                 //                 `zkml-reduction` by path and never the reverse, so
                 //                 the arrow this substrate protects is intact.
-                //                 Measurement only — see KAPPA_SPIKE.md.
+                //                 Measurement only — see archive:kappa-spike.
                 if matches!(name.as_str(), "target" | "vendor" | ".git" | "scripts" | "kappa-spike") {
                     continue;
                 }
@@ -970,7 +970,7 @@ fn the_auditor_crates_carry_their_own_gates() {
     assert!(
         total >= 189,
         "the auditor crates' own gates fell to {total} ({per_crate:?}). A gate moved OUT of the \
-         TCB makes the TCB less self-certifying, which REDTEAM_AUDITOR_CRATE.md §4 says is \
+         TCB makes the TCB less self-certifying, which archive:redteam-auditor-crate §4 says is \
          already too far: three mutants deleting the Ligero query-count check, the RS \
          codeword-consistency check and the base scale binding all survived \
          `cargo test -p zkml-reduction -p zkml-verifier` when it carried 148."

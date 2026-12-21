@@ -1,7 +1,7 @@
 //! **THE OUT-OF-PROCESS GATE.** A proof written to a file by one process,
 //! verified by a second process that has never seen a prover object.
 //!
-//! `VERIFIER_BOUNDARY.md` §6.2 stated the limit of what the type-level boundary
+//! `archive:verifier-boundary` §6.2 stated the limit of what the type-level boundary
 //! achieved: "the compile-time property is that the auditor's INPUT cannot contain
 //! a prover handle. It is not yet: the auditor is a separate process." This file
 //! is the second half.
@@ -1274,8 +1274,8 @@ fn a_private_prompt_proof_verifies_out_of_process_and_its_statement_names_no_pro
 /// 1. the prover GENERATES from `prompt_len = 61` of a 64-wide window under
 ///    `ZKML_PRIVATE_PROMPT=1` + `ZKML_HIDE=x0`, and the file verifies in a
 ///    process told nothing;
-/// 2. its statement names no prompt and publishes the exact `prompt_len` — the
-///    one new leak, accepted (Pierre 2026-09-23);
+/// 2. the statement omits the prompt and exposes its exact `prompt_len`
+///    (a disclosure introduced on 2026-09-23),
 /// 3. a `--private-prompt` expectation over the same `prompt_len` and response
 ///    BINDS it, and one over a different response is refused BY NAME.
 ///
@@ -1818,7 +1818,7 @@ fn a_rotation_chain_carries_a_registration_to_a_new_commitment_out_of_process() 
 
 /// The prover binary reports a MEASURED file size, and it equals the file.
 ///
-/// `VERIFIER_BOUNDARY.md` §8: every proof-size figure in this repository was a
+/// `archive:verifier-boundary` §8: every proof-size figure in this repository was a
 /// structural count, and two incompatible byte conventions were in use. This pins
 /// the reported number to `stat`.
 #[test]
@@ -3414,8 +3414,8 @@ fn a_checkpoint_named_by_zkml_llama_zkll_proves_and_verifies_out_of_process() {
 /// **THE OPERATOR'S OWN PROMPT REACHES BOTH BINARIES** — `ZKML_TOKEN_IDS`,
 /// out of process, on a checkpoint file.
 ///
-/// The chat demo's whole point: Pierre types a message, and the ids it
-/// tokenizes to are what gets proved. The variable is read in
+/// The proof must cover the token IDs of the operator's message.
+/// Both binaries read the variable in
 /// `ToyModel::from_zkll` — one recipe, read by the prover AND by the auditor's
 /// producer — so the gate is that the two AGREE when they are given the same
 /// ids and DISAGREE, by name, when they are not. An expectation that read the

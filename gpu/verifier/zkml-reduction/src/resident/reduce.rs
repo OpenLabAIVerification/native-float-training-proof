@@ -80,7 +80,7 @@ pub const ROWSCALE_TAG: &[u8] = b"zkml/rowscale-vector/v1";
 /// `AttnPublic::attn_r` and `verify_mlp_half_sound_general`'s `rf` reach the
 /// verifier as ARGUMENTS, so a prover and a verifier could agree on a wrong row
 /// scale and be wrong together — the same "BINDS without VALIDATING" shape the
-/// exponent ledger closed for the fracs (`SOUNDNESS.md`, net (2)), and the same
+/// exponent ledger closed for the fracs (`archive:soundness`, net (2)), and the same
 /// unbound-public-parameter class as the Ligero opening and `WideExpConfig`.
 ///
 /// Absorbing here does NOT certify that `scale` is the true per-row rsqrt — only
@@ -932,11 +932,8 @@ pub fn verify_cast_reduce_blocked<T: crate::dyadic::Dyadic>(
     t: &mut Transcript,
     proof: &CastReduceProof<T>,
 ) -> Option<EvalClaim<E>> {
-    // NOT KEYED, deliberately: `cast_reduce_blocked` and its verifier are the
-    // wall-#7 agent's hot zone (`TRAIN_PORT_PLAN.md` §3 sequencing constraint,
-    // RED list). Lever #3 (sharding the down-GEMM) moves this function, so I2
-    // leaves it alone and `vfy.cast` under-reports the per-block operand cast by
-    // exactly this call. Close it with wave 4.
+    // This call is uninstrumented. The `vfy.cast` timer undercounts the
+    // per-block operand cast by exactly this call.
     if wide_frac > FRAC_DOMAIN_MAX || tensor_frac > FRAC_DOMAIN_MAX {
         return None;
     }
@@ -973,7 +970,7 @@ impl LookupReduceProof {
 /// public pointwise `spec`, range-checks the perm, recomputes both vectors from
 /// the table, checks the out-claim, and returns the values claim.
 ///
-/// **`spec` IS MANDATORY** (`VERIFIER_BOUNDARY.md` finding #6, closed
+/// **`spec` IS MANDATORY** (`archive:verifier-boundary` finding #6, closed
 /// 2026-08-04). This was a bare passthrough to `verify_lookup_chained_ext`, the
 /// delegate marked "UNSOUND FOR A PROVER-SUPPLIED TABLE" — the unbound twin of
 /// the very function whose spec check closed the A5 constant-42-SiLU forgery

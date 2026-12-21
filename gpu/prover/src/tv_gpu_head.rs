@@ -11,9 +11,7 @@
 //! - Every output device buffer holding secret activations, shifted targets, or
 //!   gradients is wrapped via `GpuMatrix::from_device_secret` so it is scrubbed
 //!   and zeroed on drop across every exit path, with an empty host mirror.
-//! - Lead integration hook: register `SITE_CE_GRAD`, `SITE_TGT_SHIFT`, and
-//!   `SITE_SCATTER_ADD` in `src/gpu_dispatch.rs::SITES` (and wire `pub mod tv_gpu_head;`
-//!   in `src/lib.rs`, plus `cuda/tv/{ce_grad,scatter_add}.cu` in `build.rs`).
+//! - `build.rs` compiles `cuda/tv/{ce_grad,scatter_add}.cu` for these wrappers.
 
 use crate::goldilocks::Goldilocks as B;
 use crate::gpu_pipeline::{DeviceResident, GpuPipeline};
@@ -23,7 +21,7 @@ use ark_ff::PrimeField;
 pub const GL_P: u64 = 0xFFFF_FFFF_0000_0001u64;
 
 /// Residency census / profile keys for Lane 4 device kernels.
-/// Lead registers these in `src/gpu_dispatch.rs::SITES` (leaf prefix `res.`).
+/// Registered in `src/gpu_dispatch.rs::SITES` (leaf prefix `res.`).
 pub const SITE_CE_GRAD: &str = "res.tv_ce_grad";
 pub const SITE_TGT_SHIFT: &str = "res.tv_tgt_shift";
 pub const SITE_SCATTER_ADD: &str = "res.tv_scatter_add";

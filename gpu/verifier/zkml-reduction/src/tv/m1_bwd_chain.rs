@@ -83,6 +83,7 @@ struct NanoWgradStage {
     head_model: Option<([u8; 32], u32)>,
     dgrad_context: Option<crate::tv::b3_dgrad::DgradContext>,
     h_shifts: Option<[i32; crate::tv::f8_contract::N_LAYERS]>,
+    operand_fracs: Option<[u8; crate::tv::b3_forward_operands::GRID_COUNT]>,
     hn2_source: Option<(u32, u32, crate::tv::deg5_zc::AtomSpec)>,
     gradient_bridge: Option<StagedGradientBridge>,
 }
@@ -488,7 +489,22 @@ pub fn verify_chain(v: &mut V4Verifier, t: &mut Transcript, root6: Option<Root6>
             } else {
                 (None, None)
             };
-            Some(NanoWgradStage { payload, root, step_context, gradient_bridge, head_model, hn2_source, dgrad_context, h_shifts })
+            // Capture the checked ledger here, before the parallel layer workers.
+            let operand_fracs = if let Some(op) = gradient_bridge.as_ref().and_then(|b| b.payload.forward_operands()) {
+                Some(match op.legacy_frac {
+                    Some(grids) => grids,
+                    None => {
+                        let rows = (0..crate::tv::f8_contract::N_LAYERS)
+                            .map(crate::skel::v4drv::layer_operand_ledger)
+                            .collect::<Option<Vec<_>>>()
+                            .ok_or_else(|| err(V4Site::Statement)("missing forward operand ledger".into()))?;
+                        crate::tv::b3_forward_operands::nano_operand_fracs(&rows).map_err(err(V4Site::Statement))?
+                    }
+                })
+            } else {
+                None
+            };
+            Some(NanoWgradStage { payload, root, step_context, gradient_bridge, head_model, hn2_source, dgrad_context, h_shifts, operand_fracs })
         }
         Some(_) => return no(V4Site::TranscriptOrder, format!("{NAME_NANO_WGRADS}: unexpected proof phase or boundary root")),
         None => None,
@@ -1902,6 +1918,7 @@ pub mod head_b3 {
         pub opening_bytes: usize,
         pub h6_handoff_checked: bool,
         pub head_norms_checked: bool,
+        pub masked_row_checked: bool,
         pub backward_joins_checked: bool,
     }
 
@@ -2027,6 +2044,7 @@ pub mod head_b3 {
             gradient_source.extend(h6.claims);
         }
         let mut backward_joins_checked = false;
+        let mut masked_row_checked = false;
         if let Some(stage) = stage
             && let Some(bridge) = &stage.gradient_bridge
             && let Some(messages) = &bridge.payload.head_norms
@@ -2062,6 +2080,10 @@ pub mod head_b3 {
                 let ce = CeDenomContext { step: stage.step_context, br14: stage.root, head_roots: st.wire.roots };
                 let claims = ce.claims(&lay, joined.ce_denom)?;
                 gradient_source.push(claims.head);
+                if joined.forward_operands.as_ref().is_some_and(|op| op.legacy_frac.is_none()) {
+                    gradient_source.push(ce.masked_row(&lay)?);
+                    masked_row_checked = true;
+                }
                 head_norm_end.push(claims.end);
                 if let Some(bytes) = &joined.loss_numerators {
                     use crate::tv::b3_ce_numerators::{CeJoinContext, scope::{CeWire, stage as stage_ce}};
@@ -2084,6 +2106,7 @@ pub mod head_b3 {
         sum.h6_handoff_checked = h6_handoff_checked;
         sum.head_norms_checked = head_norm_end.len() >= 2;
         sum.backward_joins_checked = backward_joins_checked;
+        sum.masked_row_checked = masked_row_checked;
         *lock(&DONE) = Some(sum);
         Ok(subset.map(|g| (g, gradient_end, head_norm_end, loss_end)))
     }
@@ -2149,6 +2172,7 @@ pub mod head_b3 {
             opening_bytes: w.opening.len(),
             h6_handoff_checked: false,
             head_norms_checked: false,
+            masked_row_checked: false,
             backward_joins_checked: false,
         })
     }
@@ -2917,7 +2941,7 @@ pub mod layers_b3 {
                     let ctx = forward::Context {
                         step: &stage.step_context, br14: &stage.root, roots: &lw.roots,
                         geo: &geo, h_shift: stage.h_shifts.ok_or_else(|| Refused { site: V4Site::Input, why: "missing H shifts".into() })?[layer],
-                        common: &payload.frac,
+                        common: stage.operand_fracs.as_ref().ok_or_else(|| Refused { site: V4Site::Input, why: "missing operand grids".into() })?,
                     };
                     for index in 0..PER_LAYER {
                         let join = forward::join(&ctx, &layout, index, |_, _| Ok(payload.values[layer][index]))?;

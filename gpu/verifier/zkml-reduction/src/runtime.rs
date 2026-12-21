@@ -292,7 +292,7 @@ pub fn effective_cpu_quota() -> CpuBudget {
 /// because the banner happens to print the *derived* dims, so every S-class
 /// knob NOT reflected in a derived value was unrecorded — `ZKML_ATTN_BATCH`,
 /// `ZKML_LOGUP_CAST`, `ZKML_REQUANT_ITERS`/`_ONLY`, `ZKML_OZAKI*`,
-/// `ZKML_INFERENCE_FOLD_HEAD`, `ZKML_BATCH*`, and `ZKML_OPERAND_GROUPS` (only
+/// `ZKML_INFERENCE_FOLD_HEAD`, `ZKML_BATCH_REVEAL`, and `ZKML_OPERAND_GROUPS` (only
 /// partially, via the block shape). A result sheet that cannot say what was
 /// proven is not a result sheet.
 ///
@@ -302,31 +302,17 @@ const S_CLASS_VARS: &[&str] = &[
     // GPU-resident layer prover interfaces (GR-1): declared, unwired, default off.
     "ZKML_GPURES",
     "ZKML_GPURES_COMPARE",
-    // Model shape. Two accepted spellings each for d_model / d_ff / head, read
-    // by DIFFERENT benches — a shape set for one is silently ignored by the
-    // other, which then falls back to its own default. Both spellings are
-    // recorded so that mismatch is visible in the log.
+    // The shared binaries use both long and short feed-forward width options.
     "ZKML_LAYERS",
     "ZKML_SEQ_VARS",
     "ZKML_D_MODEL_VARS",
-    "ZKML_DM_VARS",
     "ZKML_D_FF_VARS",
     "ZKML_FF_VARS",
     "ZKML_HEAD_VARS",
-    "ZKML_D_HEAD_VARS",
     "ZKML_Q_HEADS",
     "ZKML_KV_HEADS",
     "ZKML_VOCAB_VARS",
-    // WHICH logits row the proof reveals. Not a shape and not a cost: a proof
-    // at a different `out_pos` claims a different token at a different
-    // position, so two runs differing only here are not the same measurement.
-    "ZKML_OUT_POS",
-    // WHERE THE RESPONSE STARTS, and therefore HOW MANY logits rows the proof
-    // reveals and argmaxes: `R = seq_len - prompt_len + 1`. Same grounds as
-    // `ZKML_OUT_POS` and then some — it moves both the STATEMENT (a different
-    // set of claimed positions, a different response) and the SIZE (the reveal
-    // is linear in R). Two runs differing only here are not the same
-    // measurement and are not the same claim.
+    // Prompt length fixes where the response starts and the number of revealed rows.
     "ZKML_PROMPT_LEN",
     // **WHERE THE RESPONSE MAY STOP** — the PUBLIC end-of-sequence set, comma
     // separated ids, and a field of the statement (`wire::VERSION` 29). Unset =
@@ -381,11 +367,6 @@ const S_CLASS_VARS: &[&str] = &[
     "ZKML_TOKEN_IDS",
     // Numerics that change the statement (r_frac=0 makes RMSNorm the identity).
     "ZKML_R_FRAC",
-    "ZKML_X0_FRAC",
-    // The grid `stark_train_model_bench` restates its residual stream on. It
-    // defaults to `RmsNormParams::max_in_frac`; moving it moves the model.
-    "ZKML_RS_GRID",
-    "ZKML_SILU_BF16",
     // Which weights.
     "ZKML_LLAMA_ZKLL",
     // **WHICH MODULE OF THE STACK THIS RUN IS** — `open` (the default),
@@ -483,7 +464,7 @@ const S_CLASS_VARS: &[&str] = &[
     // in the tree reads either of them:
     //
     // * `ZKML_GKR_MLP` — deleted with the whole of `src/gkr.rs` (2026-08-12,
-    //   VERIFIER_BOUNDARY.md row 9), which had no reachable caller left.
+    //   archive:verifier-boundary row 9), which had no reachable caller left.
     // * `ZKML_REQUANT_ONLY` — never S-class at all. It was a BENCH-only A/B in
     //   the `sr-bench` harness selecting `legacy_prove_matrix` over the new
     //   path, deleted with that legacy prover in `ac9f989` ("REVEAL THE
@@ -501,7 +482,6 @@ const S_CLASS_VARS: &[&str] = &[
     "ZKML_OZAKI_GRAD",
     "ZKML_OZAKI_GPU",
     "ZKML_INFERENCE_FOLD_HEAD",
-    "ZKML_BATCH",
     "ZKML_BATCH_REVEAL",
     // The one that must never be honoured on a sound path: it stubs every
     // O(2^n) mirror with ZEROS.
@@ -639,22 +619,15 @@ const S_CLASS_VARS: &[&str] = &[
     // what is demanded, which is a change to the statement the auditor accepts.
     "ZKML_MIN_PCS_QUERIES",
     "ZKML_MIN_SOUNDNESS_EPOCH",
-    // The TRAINING step being proven: the optimiser hyperparameters and the
-    // fixed-point grids the update is carried out on.
-    "ZKML_LR",
+    // Training mode, backward proof sections and negative controls.
     "ZKML_STEPS",
-    "ZKML_MASTER_FRAC",
-    "ZKML_SOFTMAX_FRAC",
-    "ZKML_W_EXP",
-    // The training bench's FIXTURE — the weights it proves a step about. The
-    // pair `-4` + unsigned restores the old fixture law exactly, which is a
-    // different witness, not a different speed.
-    "ZKML_FIXTURE_UNSIGNED",
-    "ZKML_FIXTURE_W_EXP",
-    // Red-team arms. `TAMPER_WPRIME` corrupts W' on purpose and `BENCH_JOINS`
-    // drops the chain joins: a run with either set is an attack, not a result.
-    "ZKML_BENCH_TAMPER_WPRIME",
-    "ZKML_BENCH_JOINS",
+    "ZKML_M1_CHAIN",
+    "ZKML_TRAINING_MODE",
+    "ZKML_HEAD_B3",
+    "ZKML_LAYERS_B3",
+    "ZKML_FWD_TIE_MUTANT",
+    "ZKML_HEAD_B3_TAMPER",
+    "ZKML_LAYERS_B3_TAMPER",
     // Retired name of `ZKML_STMT_DESIGN`: a set value exits 2.
     "ZKML_SKEL",
 ];
@@ -720,18 +693,6 @@ const C_CLASS_VARS: &[&str] = &[
     // wall from a `ZKML_GEN_ONLY=1` run is not comparable to a full run's, and
     // that is exactly what this class is for. Refuses unless `ZKML_RIW=0`.
     "ZKML_GEN_ONLY",
-    // **THE QUANTISED DRAFTER'S WEIGHT CACHE DIRECTORY** (`DRAFT=1`, the
-    // speculative path). `$ZKML_QDRAFT_CACHE` -> `$HF_HOME/zkml-qdraft` ->
-    // `~/.cache/huggingface/zkml-qdraft`; read by `python/decode_tokens.py`,
-    // which `scripts/chat_prove.sh` runs IN THIS RUN'S WALL — so it is not the
-    // `NATIVE` `.`-class case, which is about a separate DENOMINATOR process.
-    // C and not S because the cache cannot change a proven statement or a
-    // proof's bytes: the file it names is keyed by a SHA-256 over the
-    // quantisation rule's own source plus `r_frac`, the layer count and the
-    // dtype, so a hit is bit-identical to the miss it replaces and a stale rule
-    // misses instead of lying. What it moves is the wall — a warm directory
-    // skips re-quantising the drafter — which is the whole of this class.
-    "ZKML_QDRAFT_CACHE",
     // ---- oracle / checkpoint modes: same transcript, different wall & RSS ----
     // The SOUND no-oracle mode (`GpuPipeline::skip_witness_oracle` /
     // `skip_crypto_oracle`). Skips the O(2^n) CPU mirror and materializes only
@@ -867,18 +828,16 @@ const C_CLASS_VARS: &[&str] = &[
     // `the_block_size_does_not_move_the_image`; it moves only the staging cost.
     "ZKML_ABSORB_BLOCK",
     "ZKML_COMMIT_BATCH_MB",
-    // ---- the harness's own bookkeeping around a measurement ----
-    // The training bench's preflight: whether the run is allowed to start, and
-    // under what memory budget. A skipped preflight is a different run shape.
-    "ZKML_MEM_BUDGET_GIB",
-    "ZKML_SKIP_PREFLIGHT",
-    // THE DENOMINATOR. These do not change a single measured second — they
-    // change the native baseline the printed overhead RATIO is divided by, so
-    // two logs quoting "Nx" under different values of these are not comparable
-    // even though every measured number in them is.
-    "ZKML_NATIVE_MS",
-    "ZKML_NATIVE_BF16_MS",
-    "ZKML_FIELD_OPS_PER_SEC",
+    // Extra checks, host witness preparation, parallelism and pinned transfers.
+    "ZKML_BWD_SELFCHECK",
+    "ZKML_FWD_TIE_CHECK",
+    "ZKML_HEAD_B3_PARITY",
+    "ZKML_HEAD_B3_SELFCHECK",
+    "ZKML_LAYERS_B3_PARITY",
+    "ZKML_LAYERS_B3_PAR_ARMS",
+    "ZKML_LAYERS_B3_PINNED",
+    "ZKML_LAYERS_B3_PREP",
+    "ZKML_LAYERS_B3_SELFCHECK",
     // Skel full path: new arguments on the AK3 device prover (same bytes).
     "ZKML_C3_DEV",
     // Skel full path: P2 exp witness built on the device (same bytes).
@@ -1029,36 +988,21 @@ const PRESENCE_ONLY_FLAGS: &[&str] = &[
 /// Delete this list, and the arm of [`env_note`] that reads it, once the
 /// transition is old news.
 const POLARITY_FLIPPED_2026_09_03: &[&str] = &[
-    "ZKML_BATCH_PROFILE",
-    "ZKML_BATCH_REVEAL_PROBE",
-    "ZKML_CAST_HIST",
     "ZKML_CKPT",
-    "ZKML_DM_VARS",
     "ZKML_EXP_TRACE",
     "ZKML_FAITHFUL_TRACE",
-    "ZKML_FC_FOLDONLY",
-    "ZKML_FC_QUICK",
-    "ZKML_FIXTURE_UNSIGNED",
     "ZKML_FRAC_PROBE",
     "ZKML_FRAC_TRACE",
-    "ZKML_HEAD_SCALE_DEBUG",
     "ZKML_INFERENCE_FOLD_HEAD",
     "ZKML_LAZY_MIRROR",
-    "ZKML_MEASURE_CALIB",
-    "ZKML_MEASURE_COMMIT",
-    "ZKML_NATIVE_MS",
     "ZKML_OPERAND_GROUPS",
     "ZKML_OZAKI",
     "ZKML_OZAKI_GRAD",
     "ZKML_OZAKI_SCALES",
     "ZKML_OZAKI_STATS",
-    "ZKML_PROBE_BIG",
     "ZKML_PROFILE",
     "ZKML_RSQRT_TRACE",
     "ZKML_RUN_WALL_IS_EXPECTED",
-    "ZKML_SILU_BF16",
-    "ZKML_SKIP_PREFLIGHT",
-    "ZKML_SPINE_BIG",
     "ZKML_TIMING_ONLY",
     "ZKML_WEXP_DELTA_CENSUS",
 ];
@@ -1075,6 +1019,11 @@ const BUILD_TIME_FLAGS: &[&str] = &["ZKML_CUDA_ARCH"];
 /// Guarded by `env_var_names_in_docs_are_read_by_something`.
 #[cfg(test)]
 const DOC_ONLY_ENV_VARS: &[(&str, &str)] = &[
+    ("ZKML_TEST", "prefix reserved by the standalone verifier, never read as a bare setting"),
+    ("ZKML_BATCH", "former benchmark name in the shared batch-axis proofs and tests"),
+    ("ZKML_BATCH_REVEAL_PROBE", "former benchmark cited by the reveal implementation"),
+    ("ZKML_OUT_POS", "legacy logits position option cited by the response regression"),
+    ("ZKML_SILU_BF16", "legacy name of the public SiLU lookup table"),
     (
         "ZKML_GPURES_TXC",
         "declared by the GR-1 interfaces (src/gpu1to1/gpures/mod.rs) as a step name of the \
@@ -1137,7 +1086,7 @@ const DOC_ONLY_ENV_VARS: &[(&str, &str)] = &[
     ),
     (
         "ZKML_GKR_MLP",
-        "a HISTORICAL LEDGER ROW, not an instruction. VERIFIER_BOUNDARY.md row 9 records the \
+        "a HISTORICAL LEDGER ROW, not an instruction. archive:verifier-boundary row 9 records the \
          red-team gate `gkr::verify_mlp_spine_mixed` and says in the same cell that it was \
          DELETED 2026-08-12 with the whole of `src/gkr.rs`. The knob left `S_CLASS_VARS` on \
          2026-08-27 (see the note there) — but naming it in the record of what was deleted is \
@@ -1161,14 +1110,14 @@ const DOC_ONLY_ENV_VARS: &[(&str, &str)] = &[
     ("ZKML_Y", "see `ZKML_X`: the second metavariable of the same sentence."),
     (
         "ZKML_PAD_FFN",
-        "deliberately hypothetical. REFERENCE_CONFIGURATION.md §8 asks for a \
+        "deliberately hypothetical. archive:reference-configuration §8 asks for a \
          `ZKML_PAD_FFN`-EQUIVALENT on the native side of the 8B arm — it is naming work that does \
          not exist yet, which is exactly what the reader needs to know.",
     ),
 ];
 
-/// `(run target, the spelling it READS, the spelling it does NOT)` for the three
-/// doubly-spelled shape knobs. Only the MINORITY side is listed: every target
+/// `(run target, the spelling it READS, the spelling it does NOT)` for the two
+/// spellings of the feed-forward width. Only the MINORITY side is listed: every target
 /// absent from this table reads `ZKML_D_FF_VARS` / `ZKML_D_MODEL_VARS` /
 /// `ZKML_HEAD_VARS`, so a stanza pairing one of those with the other spelling is
 /// setting a variable nothing reads and the shape falls back to a DEFAULT.
@@ -1187,8 +1136,6 @@ const SHAPE_SPELLING: &[(&str, &str, &str)] = &[
     ("zkml_verify_file", "ZKML_FF_VARS", "ZKML_D_FF_VARS"),
     ("zkml_train_run_prove", "ZKML_FF_VARS", "ZKML_D_FF_VARS"),
     ("stark_train_model_bench", "ZKML_FF_VARS", "ZKML_D_FF_VARS"),
-    ("stark_train_model_bench", "ZKML_DM_VARS", "ZKML_D_MODEL_VARS"),
-    ("resident_faithful_model_bench", "ZKML_D_HEAD_VARS", "ZKML_HEAD_VARS"),
 ];
 
 /// The trailing warning a flag's line carries, or `""`. `v` is the value as the
@@ -1668,7 +1615,10 @@ mod tests {
             "ZKML_OZAKI_GRAD",
             "ZKML_OZAKI_GPU",
             "ZKML_INFERENCE_FOLD_HEAD",
-            "ZKML_BATCH",
+            "ZKML_M1_CHAIN",
+            "ZKML_HEAD_B3",
+            "ZKML_LAYERS_B3",
+            "ZKML_TRAINING_MODE",
             "ZKML_BATCH_REVEAL",
             "ZKML_OPERAND_GROUPS",
             "ZKML_TIMING_ONLY",
@@ -1688,14 +1638,9 @@ mod tests {
                  census is recording a setting that cannot have had an effect."
             );
         }
-        // Both spellings of the doubly-named shape knobs, so a shape set for
-        // one bench and ignored by another is visible in the log.
-        for (a, b) in [
-            ("ZKML_D_MODEL_VARS", "ZKML_DM_VARS"),
-            ("ZKML_D_FF_VARS", "ZKML_FF_VARS"),
-            ("ZKML_HEAD_VARS", "ZKML_D_HEAD_VARS"),
-        ] {
-            assert!(seen.contains(a) && seen.contains(b), "both spellings of {a}/{b} must be recorded");
+        // The feed-forward width still has two spellings in the exported binaries.
+        for k in ["ZKML_D_MODEL_VARS", "ZKML_HEAD_VARS", "ZKML_D_FF_VARS", "ZKML_FF_VARS"] {
+            assert!(seen.contains(k), "shape setting {k} must be recorded");
         }
         // And it actually prints, unset vars included.
         print_zkml_env();
@@ -1825,7 +1770,6 @@ mod tests {
             .into_iter()
             .filter(|p| p.parent() == Some(root.as_path()))
             .collect();
-        doc_files.extend(files_with_ext(&root.join("perf_log"), &["md"]));
         for d in ["src", "examples", "tests", "../verifier/zkml-reduction/src", "../verifier/zkml-reduction/tests"] {
             doc_files.extend(files_with_ext(&root.join(d), &["rs"]));
         }
@@ -1886,11 +1830,6 @@ mod tests {
              code) takes it, which needs its own commit.";
     const BUILT: &str = "not an input: `build.rs` EMITS it as a `rustc-env`, and the code reads it \
                          back with `env!` at compile time. Setting it in a shell does nothing.";
-    const NATIVE: &str = "read by the PYTHON native-baseline harness under `python/`, a separate \
-                          process the prover binary never launches. It shapes the DENOMINATOR run, \
-                          not this one; the knob that carries its answer across is the C-class \
-                          `ZKML_NATIVE_MS` / `ZKML_NATIVE_BF16_MS`.";
-
     /// **THE `.` CLASS, WITH REASONS.** Every `ZKML_*` a source file reads that
     /// is deliberately neither [`S_CLASS_VARS`] nor [`C_CLASS_VARS`] — i.e. it
     /// is printed in the env block only when it is actually set, because an
@@ -1901,6 +1840,11 @@ mod tests {
     /// reader has been deleted fails too.
     #[cfg(test)]
     const DOT_CLASS_VARS: &[(&str, &str)] = &[
+        ("ZKML_BWD_MUTANT", CHILD),
+        ("ZKML_BWD_STMT_PIN", CHILD),
+        ("ZKML_TEST_NANO_HN1_TEMPLATE", "checkpoint path for the Nano extraction test"),
+        ("ZKML_TEST_STARTUP_POLICY_CHECK", CHILD),
+        ("ZKML_TV_OOP_MODEL_DIR", "model directory for the out-of-process integration test"),
         (
             "ZKML_TEST_ABORT_AT",
             "read only in a `seed_probe` build (T-SEED-3): it panics or fails at 1 named point so the \
@@ -1993,70 +1937,37 @@ mod tests {
         ("ZKML_E1_FT", COSTONLY),
         ("ZKML_E1FT_EQDEV", COSTONLY),
         ("ZKML_BENCH_THREADS", PROBE),
-        ("ZKML_ACC_REPS", PROBE),
-        ("ZKML_ACC_SEQ", PROBE),
-        ("ZKML_BATCH_PROFILE", TRACE),
-        ("ZKML_BATCH_REVEAL_PROBE", PROBE),
         ("ZKML_CAST_CENSUS", TRACE),
-        ("ZKML_CAST_HIST", TRACE),
         ("ZKML_CERT_COL_VARS", PROBE),
         ("ZKML_CERT_ITERS", PROBE),
         ("ZKML_CERT_ROW_VARS", PROBE),
-        ("ZKML_COMMIT_REPS", PROBE),
-        ("ZKML_PROBE_MAX_NV", PROBE),
         ("ZKML_CUDA_ARCH_BUILT", BUILT),
         ("ZKML_CUDA_KERNELS_BUILT", BUILT),
         ("ZKML_EXP_TRACE", TRACE),
         ("ZKML_FAITHFUL_TRACE", TRACE),
-        ("ZKML_FC_FOLDONLY", PROBE),
-        ("ZKML_FC_QUICK", PROBE),
         ("ZKML_FRAC_PROBE", TRACE),
         ("ZKML_FRAC_TRACE", TRACE),
-        ("ZKML_FWD_ONLY", NATIVE),
         ("ZKML_GEMM_GATE_PARTIAL_CHILD", CHILD),
         (
             "ZKML_GRAD_CAP",
             "the gradient headroom instrument. `report` warns and `strict` PANICS, so it can end a \
              run — but it never changes a value, and a run it did not end is the same run.",
         ),
-        ("ZKML_HEAD_SCALE_DEBUG", TRACE),
-        ("ZKML_LIGERO_T", PROBE),
-        ("ZKML_M1_NO_EDGE_CACHE", NATIVE),
-        ("ZKML_MEASURE_CALIB", PROBE),
-        ("ZKML_MEASURE_COMMIT", PROBE),
         ("ZKML_MEASURE_NVARS", PROBE),
-        ("ZKML_NATIVE_DTYPE", NATIVE),
-        ("ZKML_NL", NATIVE),
-        ("ZKML_PAD_VOCAB", NATIVE),
-        ("ZKML_PROBE_BIG", PROBE),
-        ("ZKML_PROBE_ELEM_VARS", PROBE),
-        ("ZKML_PROBE_FRAC", PROBE),
-        ("ZKML_PROBE_MAX_VARS", PROBE),
         ("ZKML_PROBE_NKV", PROBE),
         ("ZKML_PROBE_NQ", PROBE),
-        ("ZKML_PROBE_REPS", PROBE),
-        ("ZKML_PROBE_S1", PROBE),
-        ("ZKML_PROBE_S2", PROBE),
-        ("ZKML_PROBE_SEQ_VARS", PROBE),
-        ("ZKML_PROBE_SIZES", PROBE),
-        ("ZKML_PROBE_T", PROBE),
-        ("ZKML_PROBE_THREADS", PROBE),
-        ("ZKML_PROBE_VARS", PROBE),
         ("ZKML_REDTEAM_GEMM_CHILD", CHILD),
         (
             "ZKML_REQUIRE_AVX512",
             "read only by the `simd_dot` unit test: on a CPU with no avx512f it turns the skip of the AVX-512 arm into a \
              FAILURE (the step of a box that has the silicon). It feeds no value, no check and no binary.",
         ),
-        ("ZKML_RHO_FRAC", PROBE),
-        ("ZKML_RHO_PROVE_REPS", PROBE),
         ("ZKML_RSQRT_TRACE", TRACE),
         (
             "ZKML_RUN_WALL_IS_EXPECTED",
             "acknowledges a mantissa-ceiling wall that has already been printed, so the training \
              binary exits 0 instead of non-zero. It changes an EXIT CODE and nothing else.",
         ),
-        ("ZKML_SPINE_BIG", PROBE),
         ("ZKML_V13_CENSUS", TRACE),
         ("ZKML_WEXP_DELTA_CENSUS", TRACE),
     ];
@@ -2389,11 +2300,8 @@ mod tests {
     /// The flags named by the `S` and `C` quoting-rule tables of `FLAGS.md`, as
     /// `(class, flag)` pairs taken from the FIRST cell of each table row.
     ///
-    /// Anchored to the `## S …` and `## C …` headings on purpose. The file also
-    /// carries a marker-legend table and prose that name flags — `FLAGS.md`
-    /// names `ZKML_LAZY_MIRROR` twice in its incident list, 100 lines above its
-    /// row — so a "some row mentions the name" match would accept a mention as
-    /// a rule, and the legend table's rows would be read as flag rows. A
+    /// Anchored to the `## S …` and `## C …` headings on purpose. A mention
+    /// in the profile table cannot stand in for a comparison rule. A
     /// heading rename breaks this scan, and that is the correct failure: the
     /// sections ARE the classes.
     ///
@@ -2475,8 +2383,7 @@ mod tests {
              block prints S and C even when unset, so every one of them appears in every log — \
              and a reader who meets it there has nowhere to learn what it makes a run comparable \
              to. Add a row to `FLAGS.md` in this commit, in the section matching the class, \
-             copying the shape of its neighbours: name, parsed as, default, what it changes, and \
-             the QUOTING RULE, which is the cell the incidents were about. If the flag's read is \
+             including what it changes and how to compare it. If the flag's read is \
              presence-only, say `=0` turns it ON.",
             wrong.join("\n")
         );
@@ -2511,7 +2418,7 @@ mod tests {
     ///
     /// So the gate is a RATCHET rather than a clean bill: a new unsourced
     /// measured figure fails, an existing one does not. `42.17 GB` could not
-    /// have landed — it would have pushed `REFERENCE_CONFIGURATION.md` and
+    /// have landed — it would have pushed `archive:reference-configuration` and
     /// `zkml-reduction/src/proof_wire.rs` above their entries here.
     ///
     /// Counts, not line numbers, so ordinary edits do not churn it. Lowering an
@@ -2519,14 +2426,6 @@ mod tests {
     /// one is what the escape hatch is for, and the escape hatch has to be typed
     /// into the document where a reader will see it.
     const UNSOURCED_BASELINE: &[(&str, usize)] = &[
-        ("FORWARD_ONLY.md", 5),
-        ("GATE_DISCIPLINE.md", 1),
-        ("HIDING_PCS_SPIKE.md", 8),
-        ("MUTATION_LEDGER.md", 1),
-        ("REFERENCE_CONFIGURATION.md", 6),
-        ("RESIDENT_PROVER_ARCH.md", 2),
-        ("STATUS.md", 6),
-        ("TCB_SPLIT_MAP.md", 1),
         ("src/backend.rs", 1),
         ("src/gpu_dispatch.rs", 1),
         ("src/gpu_ntt.rs", 1),
@@ -2665,7 +2564,14 @@ mod tests {
             if path.starts_with('/') || path.contains(['{', '}', '*', '?']) || !path.contains('/') {
                 continue;
             }
-            if !root.join(path).exists() {
+            // The original prover root and verifier crates now live in sibling
+            // directories. Resolve only the two exact pre-split crate prefixes.
+            let target = if path.starts_with("zkml-reduction/") || path.starts_with("zkml-verifier/") {
+                root.join("../verifier").join(path)
+            } else {
+                root.join(path)
+            };
+            if !target.is_file() {
                 return Err(path.to_string());
             }
         }
@@ -2675,14 +2581,14 @@ mod tests {
     /// **A MEASURED BYTE FIGURE MUST CARRY A POINTER TO THE THING THAT
     /// MEASURED IT.**
     ///
-    /// `REFERENCE_CONFIGURATION.md` and `zkml-reduction/src/proof_wire.rs` both
+    /// `archive:reference-configuration` and `zkml-reduction/src/proof_wire.rs` both
     /// carried "**42.17 GB** measured at L=15 seq 4096". No such run exists —
     /// the deepest real-1B seq-4096 run is L=10 — and no log, sheet, CSV or
     /// deleted git object in any checkout carries the number. It was quoted for
     /// three days, made a MEASURED per-layer law look 1.35× high, and nearly
     /// bought a re-fit of a law that was correct to 0.5 %.
     ///
-    /// `FORWARD_ONLY.md` §3.2 is the prose fix: it says which of the three byte
+    /// `archive:forward-only` §3.2 is the prose fix: it says which of the three byte
     /// quantities a claim must quote and which flags it must name. **Prose
     /// cannot catch a number produced by nothing at all**, which is what this
     /// gate is for. It is the fourth member of the same family as
@@ -2748,9 +2654,6 @@ mod tests {
             .into_iter()
             .filter(|p| p.parent() == Some(root.as_path()))
             .collect();
-        // One PERF_LOG row per file under `perf_log/` — same citation ratchet as the
-        // root docs (each file's baseline is the absent-entry default, 0).
-        files.extend(files_with_ext(&root.join("perf_log"), &["md"]));
         for d in ["src", "examples", "../verifier/zkml-reduction/src", "../verifier/zkml-verifier/src"] {
             files.extend(files_with_ext(&root.join(d), &["rs"]));
         }
@@ -2787,7 +2690,9 @@ mod tests {
                 }
             }
         }
-        assert!(checked > 100, "only {checked} measured byte figures found — the walk did not run");
+        // The training package contains 71 figures after the old benchmark
+        // reports were removed. The per-file ratchet below is independent.
+        assert!(checked >= 71, "only {checked} measured byte figures found — check the source walk");
         assert!(
             dead.is_empty(),
             "A DOC CITES A REPO-RELATIVE SOURCE THAT DOES NOT EXIST:\n{}\n\nA dead pointer is the \
@@ -2820,7 +2725,7 @@ mod tests {
              SHA. `[M]` is the CLAIM, not the evidence, and does not count. If the number is real \
              but its artefact is gone — a box that was never copied off — say so where a reader \
              will see it: `<!-- unsourced: why -->` in markdown, `unsourced:` in a doc comment. \
-             DO NOT RAISE THE BASELINE; it only goes down. See `FORWARD_ONLY.md` §3.2.",
+             DO NOT RAISE THE BASELINE; it only goes down. See `archive:forward-only` §3.2.",
             worse.len(),
             count.values().map(|(n, _)| n).sum::<usize>(),
             base.values().sum::<usize>(),
@@ -2836,18 +2741,24 @@ mod tests {
         );
     }
 
-    /// **THE PERF_LOG ROW FILES MUST STAY ONE ROW EACH.** `perf_log/*.md` replaced
-    /// the append-at-top table (every concurrent perf PR conflicted on it); the
-    /// two doc lints above scan the directory, and this runs the layout check.
+    /// The GPU workspace ships measurement bundles. Check the recorded training
+    /// logs and digests, including when running the library tests outside CI.
     #[test]
-    fn perf_log_files_are_one_row_each() {
-        let root = crate::tcb_scan::prover_crate().dir;
+    fn recorded_training_results_bundle_is_consistent() {
+        let root = crate::tcb_scan::workspace_root();
         let out = std::process::Command::new("python3")
-            .arg(root.join("scripts/perf_log_render.py"))
-            .arg("--check")
+            .arg(root.join("scripts/lint_results_bundle.py"))
+            .arg("--bundle-dir")
+            .arg(root.join("experimental_results/02_proved_training_h100_sxm"))
             .output()
             .expect("python3 must be on PATH");
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+        assert!(
+            out.status.success(),
+            "results check failed ({})\n{}\n{}",
+            out.status,
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr),
+        );
     }
 
     /// **THE GATE ABOVE MUST FIRE ON THE THING IT WAS BUILT FOR.**
@@ -2911,7 +2822,7 @@ mod tests {
     ///
     /// Scoped to the `//!` runbooks in `src/` and `examples/`, which name ONE
     /// run target each. The `.md` files are excluded deliberately:
-    /// `FORWARD_ONLY.md` and `STATUS.md` legitimately discuss both families in
+    /// `archive:forward-only` and `STATUS.md` legitimately discuss both families in
     /// one file, and a file-level rule cannot tell a stanza from a paragraph
     /// about a stanza — which is how a gate ends up blocking its own fix.
     #[test]
@@ -3009,7 +2920,7 @@ pub fn require_strict_verifier() -> Result<(), &'static str> {
     }
     if std::env::vars_os().any(|(key, _)| {
         let key = key.to_string_lossy();
-        key.starts_with("ZKML_SKEL_") || key.starts_with("ZKML_TEST_")
+        key == "ZKML_SKEL" || key.starts_with("ZKML_SKEL_") || key.starts_with("ZKML_TEST_")
     }) {
         return Err("remove skeleton and test environment overrides before running the verifier");
     }
